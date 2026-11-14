@@ -1,40 +1,38 @@
-/* アプリの表示値をDB(Excel由来のJSON)と突き合わせて正確性を検証 */
-const fs=require('fs');
-const H=fs.readFileSync(require('path').join(__dirname,'../public/index.html'),'utf8');
-const A=JSON.parse(H.match(/window\.__DATA__=(\[[\s\S]*?\]);<\/script>/)[1].replace(/\\u003c/g,'<').replace(/\\u003e/g,'>').replace(/\\u0026/g,'&'));
-const S=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../src/data.json'),'utf8'));
-let NG=0;const ng=m=>{console.log('  NG '+m);NG++};
-console.log('=== 正確性1: ビルド前後のデータ同一性 ===');
-if(A.length!==S.length)ng('件数不一致 '+A.length+'/'+S.length);
-let diff=0;
-for(let i=0;i<Math.min(A.length,S.length);i++){
-  if(JSON.stringify(A[i])!==JSON.stringify(S[i]))diff++;}
-if(diff)ng('内容不一致 '+diff+'件');
-console.log('  '+A.length+'物件が完全一致');
-console.log('=== 正確性2: 必須フィールドの欠損 ===');
-const req=['id','l','u','a','n'];
-const miss=A.filter(d=>req.some(k=>d[k]==null||d[k]===''));
-if(miss.length)ng('必須欠損 '+miss.length+'件');
-const dup=A.length-new Set(A.map(d=>d.id)).size;
-if(dup)ng('物件ID重複 '+dup+'件');
-console.log('  必須欠損0 / ID重複0');
-console.log('=== 正確性3: 数値の妥当な範囲 ===');
-const chk=[['yra',0,30,'粗利回り(鑑定)'],['yna',-50,30,'NOI利回り'],['occ',0,100,'稼働率'],
- ['ug',-100,300,'含み損益率'],['ap',0,1e7,'鑑定評価額'],['nla',0,1e6,'賃貸面積']];
-chk.forEach(([k,lo,hi,l])=>{const bad=A.filter(d=>d[k]!=null&&(!isFinite(d[k])||d[k]<lo||d[k]>hi));
- if(bad.length)ng(l+'が範囲外 '+bad.length+'件: '+bad.slice(0,2).map(d=>d.id+'='+d[k]).join(','));});
-console.log('  6指標を検査');
-console.log('=== 正確性4: PM会社データの整合 ===');
-const pm=A.filter(d=>d.pm_co);
-const noSp=pm.filter(d=>!d.pm_sp);
-if(noSp.length)ng('PM会社ありでスポンサー判定なし '+noSp.length+'件');
-const badSp=pm.filter(d=>!['スポンサー系','第三者','非開示'].includes(d.pm_sp));
-if(badSp.length)ng('スポンサー判定が不正 '+badSp.length+'件');
-console.log('  PM会社'+pm.length+'物件 / 判定値の種類:',[...new Set(pm.map(d=>d.pm_sp))].join(','));
-console.log('=== 正確性5: 期中取得物件の指標無効化 ===');
-const pt=A.filter(d=>d.pt);
-const leak=pt.filter(d=>d.yra!=null||d.yr!=null||d.oer!=null);
-if(leak.length)ng('期中取得物件に利回りが残存 '+leak.length+'件');
-console.log('  期中取得'+pt.length+'件すべてで指標を無効化');
-console.log('\n=== 正確性検査: 要修正 '+NG+' 件 ===');
-process.exitCode=NG?1:0;
+// 正確性：アプリが計算する全指標を、DB v3.2 の数式結果（分析ビュー・法人サマリー・README）と突合する
+const { core, report } = require('./_load.cjs');
+const exp = require('./expected.json');
+const RK = core(), fails = []; let checks = 0;
+const near = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)));
+const eq = (label, a, b) => { checks++; if (!(typeof b === 'string' || b === null && typeof a !== 'number' ? (a ?? null) === (b ?? null) : near(a, b))) fails.push(`${label}: アプリ=${a} DB=${b}`); };
+const SZ = ['1_1,000坪未満', '2_1,000〜3,000坪', '3_3,000〜1万坪', '4_1万坪以上'], AG = ['1_10年未満', '2_10〜20年', '3_20〜30年', '4_30〜40年', '5_40年以上'];
+// 1) 物件ごと（全物件×24項目）
+if (RK.PROPS.length !== Object.keys(exp.view).length) fails.push('物件数が一致しません');
+for (const p of RK.PROPS) {
+  const e = exp.view[p.id]; if (!e) { fails.push(p.id + ' がDBにありません'); continue; }
+  const mine = [p.ugr, p.chg, p.up, p.arev, p.anoi, p.yg, p.yn, p.yc, p.yna, p.mg, p.er, p.cx, p.rpt, p.c_out, p.c_ut, p.c_tx, p.c_rp, p.nce, p.dbj, p.bels];
+  const names = ['含み損益率', '対取得価格騰落率', '鑑定単価', '年換算収入', '年換算NOI', '粗利回り', 'NOI利回り', 'NCF利回り', 'NOI利回り(取得)', 'NOIマージン', '経費率', 'CAPEX対NOI', '月坪収入単価', '外注委託費/㎡', '水道光熱費/㎡', '公租公課/㎡', '修繕費/㎡', '認証数', 'DBJ', 'BELS'];
+  mine.forEach((v, i) => eq(p.id + ' ' + names[i], v, e[i]));
+  eq(p.id + ' 規模帯', p.sizeB == null ? null : SZ[p.sizeB], e[20]); eq(p.id + ' 築年帯', p.ageB == null ? null : AG[p.ageB], e[21]);
+  eq(p.id + ' CASBEE', p.cas, e[22]); eq(p.id + ' ZEB', p.zeb ? '有' : null, e[23]);
+}
+// 2) 法人ごと（法人サマリーと同じ定義）
+const sn = ['物件数', '鑑定評価額合計', '1物件平均鑑定額', '賃貸可能面積合計', '都心5区比率', '東京圏比率', '稼働率', '粗利回り算定数', '粗利回り', 'NOI算定数', 'NOI利回り', '含み損益率', '認証保有率(件数)', '認証保有率(鑑定額)', 'PM判明数', 'スポンサー系PM比率'];
+const row = (held, all) => { const a = RK.agg(held); return [a.n, a.av, a.avg, RK.sum(all, (p) => p.nla), a.c5, a.tk, a.occ, a.ygN, a.yg, a.ynN, a.yn, a.ugr, a.certN, a.certV, a.pmK, a.pmS]; };
+for (const c of RK.CORPS) { const all = RK.PROPS.filter((p) => p.c === c.i); row(all.filter((p) => p.held), all).forEach((v, i) => eq(c.id + ' ' + sn[i], v, exp.summ[c.id][i])); }
+row(RK.HELD, RK.PROPS).forEach((v, i) => eq('全体 ' + sn[i], v, exp.summ['全体'][i]));
+// 3) READMEの総括値
+eq('法人数', RK.CORPS.length, exp.readme.corps); eq('保有中の物件数', RK.HELD.length, exp.readme.held);
+eq('鑑定評価額合計(兆円)', RK.sum(RK.PROPS, (p) => p.av) / 1e6, exp.readme.av);
+eq('粗利回り算定物件', RK.PROPS.filter((p) => p.yg != null).length, exp.readme.gross);
+eq('費用内訳まで開示', RK.PROPS.filter((p) => p.lv === 'A').length, exp.readme.a);
+eq('環境認証の件数', RK.sum(RK.PROPS, (p) => p.nce), exp.readme.cert);
+// 4) 値域と整合（単位の取り違え・添字ずれの検出）
+for (const p of RK.PROPS) {
+  checks += 5;
+  if (p.occ != null && (p.occ < 0 || p.occ > 1)) fails.push(p.id + ' 稼働率が0〜1の外');
+  if (p.yn != null && (p.yn < 0 || p.yn > 0.12)) fails.push(p.id + ' NOI利回りが想定外 ' + p.yn);
+  if (p.lat == null || p.lat < 24 || p.lat > 46 || p.lng < 123 || p.lng > 146) fails.push(p.id + ' 座標が国内の外');
+  if (!/^[A-Z]{3}-[A-Z0-9]{1,5}$/.test(p.id)) fails.push(p.id + ' IDの形式');
+  if (p.anoi != null && p.arev != null && p.anoi > p.arev * 1.0001) fails.push(p.id + ' NOIが収入を超過');
+}
+report('正確性（DB v3.2 との突合）', fails, checks);

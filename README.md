@@ -1,142 +1,77 @@
-# 利瞰 RIKAN — J-REIT Yield Anatomy
+# 利瞰 RIKAN
 
-J-REITオフィス系16法人・1,257物件の開示データベースを、AM・PM・BM・建築の視点で解剖する分析ダッシュボード。
+J-REIT 28投資法人が保有するオフィスビル967棟を、**地図・相場・銘柄・査定**の4つの入口から、一棟ずつの数字で確かめるアプリです。
+外部への通信を一切行わない、単一HTMLの静的サイトです（データベース v3.2）。
 
-外部CDN・外部フォント・外部APIを一切使用しない**完全自己完結型の静的サイト**です。ビルド成果物は `public/index.html` の1ファイルのみ（約395KB）で、通信は初回のHTML取得だけで完結します。
+## 画面
 
----
+| 画面 | 答える問い | 主な利用者 |
+|---|---|---|
+| 俯瞰 | 何から見ればよいか（4つの問いから各画面へ） | はじめての人 |
+| 地図 | あのビル・あの街はどんな数字か | 金融・営業・コンサル、総務 |
+| 相場 | このエリアの賃料・坪単価・利回りはいくらか（エリア×築年） | 総務・経営企画、CRE |
+| 銘柄 | この銘柄はどんなビルを持っているか（立地・築年・含み益・PM・費用・認証） | 個人投資家、金融 |
+| 査定 | 似たビルはいくらで評価されているか | CRE・経理 |
+
+どの画面からも、ビルを選ぶと同じ「物件カード」が開きます。右上の「探す」は、ビル名・住所・エリア・銘柄名・証券コードに対応します。
 
 ## 構成
 
 ```
-rikan-app/
-├── build.mjs              ビルド（結合・CSPハッシュ生成・自己検証）
-├── netlify.toml           Netlifyのビルド設定とリダイレクト
-├── src/
-│   ├── 01_head.html       <head>・CSS・アイコン（データURI）
-│   ├── 02_body.html       画面構造（5タブ）
-│   ├── 03_chart.js        自前の描画エンジン（Canvas）
-│   ├── 04_help.js         用語ヘルプ38項目
-│   ├── 05_app.js          アプリ本体（状態管理・集計・描画）
-│   └── data.json          1,257物件の分析用データセット
-├── public/                ← ビルド生成物（コミット対象）
-│   ├── index.html
-│   ├── _headers           セキュリティヘッダー（CSPを含む・自動生成）
-│   └── robots.txt
-└── tests/                 実DOM（jsdom）による自動テスト
+src/01_head.html   スタイル（CSS）
+src/02_body.html   画面の骨組み
+src/10_core.js     データの展開、指標の計算、統計、DOM生成
+src/20_map.js      地図エンジン（境界データを自前で描画。外部タイルなし）
+src/30_ui.js       ルーター、検索、シート、物件カード
+src/40_views.js    5つの画面
+src/data.json      物件・法人・市場指標（tools/build_data.py が生成）
+src/map.json       市区町村・都道府県の境界（tools/build_map.cjs が生成）
+build.mjs          結合して public/index.html と public/_headers を生成
+tests/             正確性・静的検査・座標・操作・ペネトレーションテスト
+tools/             データ生成、確認用サーバー
 ```
 
-## 開発
+**`public/index.html` を直接編集しないでください。** CSPのハッシュが一致しなくなり、画面が表示されなくなります。必ず `src/` を編集して `npm run build` を実行します。
+
+## コマンド
 
 ```bash
-npm install          # jsdom（テスト用）のみ
-npm run build        # public/index.html と public/_headers を生成
-npm test             # 全11本の自動テストを実行
-npm run check        # 生成物のCSPハッシュ整合を検証
+npm run build         # public/ を生成
+npm test              # ビルド＋正確性（DBとの全件突合）＋静的検査＋座標検査（依存パッケージ不要）
+npm run serve         # http://127.0.0.1:8080 で確認（本番と同じヘッダーを付与）
+npm run test:browser  # 操作試験とペネトレーションテスト（要 playwright：npm i --no-save playwright）
 ```
 
-### 自動テストの構成
+ビルド・配信・基本の試験は **Node.js だけで動き、npm パッケージを一つも使いません**。
 
-| テスト | 検査内容 |
-|---|---|
-| functional | 機能17項目（ナビ・用途スコープ・評価セレクタ・ヘルプ・一覧など） |
-| stability | 20巡の反復操作で状態やリスナーが蓄積しないか |
-| security | 汚染データ経由のXSS・プロトタイプ汚染 |
-| security2 | CSPハッシュ整合・危険なコードパターン・HTTPヘッダー |
-| security3 | PM会社名など新規フィールドの攻撃面・DOM改ざん耐性 |
-| accuracy | ビルド前後のデータ同一性・欠損・数値範囲・PM判定・期中取得の無効化 |
-| integrity | 関数と宣言の重複・欠落（置換ミスの検出） |
-| docs | 説明文の数値と実データの照合・旧仕様の残存 |
-| consistencyA/B | KPI・評価基準・提言・PMペインなど全10観点の整合性 |
-| layout | 文字とバブルの重なり（複数画面幅） |
+## 公開（Netlify）
 
-`src/` を編集したら **必ず `npm run build` を実行**してください。インラインスクリプトのSHA-256ハッシュをCSPに埋め込んでいるため、ビルドせずに `public/index.html` を直接編集すると、ブラウザがスクリプトを拒否して画面が表示されなくなります。ビルドはハッシュの再計算と整合検証を自動で行います。
+GitHub の main ブランチへ push すると、Netlify が `node build.mjs` を実行して `public/` を公開します。
+設定は `netlify.toml`、HTTPヘッダーは `public/_headers`（自動生成）です。
 
----
-
-## デプロイ手順
-
-### 1. GitHubへ公開
+## データを更新するとき
 
 ```bash
-cd rikan-app
-git init
-git add .
-git commit -m "利瞰 RIKAN 初期リリース"
-git branch -M main
-git remote add origin https://github.com/<ユーザー名>/rikan-app.git
-git push -u origin main
+python3 tools/export.py     <DBのxlsx>              # 分析ビューの数式と全項目を突合しながら work/raw.json を作る
+python3 tools/geocode.py    <Geolonia latest.csv>   # 住所 → 町丁目の代表点
+node    tools/build_map.cjs <N03-21_210101.json>    # 境界データ（対象の市区町村が変わったときだけ）
+python3 tools/build_data.py <DBのxlsx>              # src/data.json と tests/expected.json
+npm test
+python3 tools/crosscheck.py <DBのxlsx> tests/crosscheck.json   # 画面固有の集計を Excel から独立に再計算して照合
 ```
 
-`public/` はビルド生成物ですが、**コミット対象に含めています**。Netlifyのビルドが失敗しても直前の成果物で配信を継続できるようにするためです。
+## 指標の定義（DB v3.2「分析ビュー」「法人サマリー」と同一）
 
-### 2. Netlifyと連携
+- 利回りと含み損益は**期末の鑑定評価額**が基準。年換算は「×12÷期間月数」で、期中取得・譲渡などの物件は算定から除外
+- 月坪収入単価＝賃貸事業収入÷月数÷賃貸可能面積（坪）。共益費・駐車場・水道光熱費の収入を含み、契約賃料・募集賃料とは異なる
+- 銘柄の値は Σ分子÷Σ分母（鑑定評価額または面積による加重）。エリアの相場は物件ごとの値の中央値で、3棟未満は表示しない
+- 空欄は「開示なし・未収録」で、0ではない。環境認証・PM会社を収録していない銘柄は「収録なし」と表示する
+- 環境認証は DB の認証名称（CASBEE-不動産、CASBEE-ウェルネスオフィス、BELS、DBJ Green Building認証、LEED O+M など）で扱い、「CASBEE」単独では表示しない
 
-1. [Netlify](https://app.netlify.com/) にGitHubアカウントでログイン
-2. **Add new site → Import an existing project → GitHub** を選び、`rikan-app` を選択
-3. ビルド設定は `netlify.toml` から自動で読み込まれます（手入力は不要）
-   - Build command: `node build.mjs`
-   - Publish directory: `public`
-4. **Deploy site** を押すと、1〜2分で `https://<ランダム名>.netlify.app` に公開されます
+## 出典・ライセンス
 
-以降は `main` ブランチへpushするたびに自動で再ビルド・再デプロイされます。プルリクエストにはプレビューURLが自動発行されます。
+- 物件データ：各投資法人の決算短信・有価証券報告書・公式サイト（データベース v3.2）
+- 境界：国土数値情報（行政区域データ、国土交通省）を加工（スマートニュース メディア研究所の軽量化データを利用）
+- 位置：Geolonia 住所データ（CC BY 4.0）。町丁目の代表点であり、番地の位置ではない
 
-### 3. 独自ドメインの紐付け
-
-Netlifyの **Site configuration → Domain management → Add a domain** で取得済みドメインを入力し、DNSを設定します。
-
-**A. ドメインをNetlify DNSで管理する場合（推奨）**
-
-Netlifyが表示する4つのネームサーバー（例 `dns1.p01.nsone.net` 〜 `dns4.p01.nsone.net`）を、レジストラ（お名前.com、Cloudflare、Google Domainsなど）のネームサーバー設定に登録します。反映まで数分〜48時間。
-
-**B. 外部DNSのままにする場合**
-
-レジストラのDNSに以下を追加します。
-
-| 種別 | ホスト | 値 |
-|---|---|---|
-| A | `@`（apex） | `75.2.60.5` |
-| CNAME | `www` | `<サイト名>.netlify.app` |
-
-※ apexのA レコードのIPはNetlifyの案内画面に表示される値を使用してください（変更される場合があります）。ALIAS/ANAMEに対応しているDNSであれば、Aレコードの代わりに apex を `<サイト名>.netlify.app` へ向けるほうが堅牢です。
-
-**C. HTTPS**
-
-ドメイン検証が完了すると Let's Encrypt 証明書が自動発行されます。**Domain management → HTTPS → Force HTTPS** を有効化してください。`netlify.toml` の設定により `www` は apex へ301リダイレクトされ、`Strict-Transport-Security` によって以降のアクセスは常にHTTPSになります。
-
-> HSTSの `preload` を有効にしたまま公開すると、ブラウザのプリロードリストに登録申請できる状態になります。**サブドメインを含めて常時HTTPS化する確証がない場合は、`build.mjs` の `writeHeaders()` から `preload` と `includeSubDomains` を外してください。** 一度プリロードされると取り消しに数か月かかります。
-
----
-
-## セキュリティ設計
-
-| 脅威 | 対策 |
-|---|---|
-| XSS（保存型・DOM型） | データ由来の文字列はすべて `esc()` でHTMLエスケープ（`& < > " ' / \` =`）。ツールチップは `innerHTML` を使わずDOM APIで構築。`innerHTML` に変数を直接代入する箇所はゼロ |
-| スクリプト注入 | CSP `script-src` はインライン4本のSHA-256ハッシュのみ許可。`'unsafe-inline'` `'unsafe-eval'` を使用せず、`eval` / `new Function` / `document.write` も不使用 |
-| データ持ち出し | CSP `connect-src 'none'` / `default-src 'none'`。fetch・XHR・WebSocket・postMessageのコードも存在しない |
-| クリックジャッキング | CSP `frame-ancestors 'none'` ＋ `X-Frame-Options: DENY` |
-| URL書き換え | CSP `base-uri 'none'`（`<base>`注入の無効化）、`form-action 'none'` |
-| MIMEスニッフィング | `X-Content-Type-Options: nosniff` |
-| 中間者攻撃 | `Strict-Transport-Security`（2年・サブドメイン含む）、`upgrade-insecure-requests` |
-| 情報漏えい | `Referrer-Policy: no-referrer`、`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy` |
-| 端末機能の悪用 | `Permissions-Policy` でカメラ・マイク・位置情報など全機能を無効化 |
-| プロトタイプ汚染 | `data-h` 属性は正規表現と `hasOwnProperty` で検証。物件IDは既知集合との照合を通過した値のみ採用 |
-| 個人情報 | Cookie・localStorage・sessionStorageを一切使用せず、収集・保存する情報なし |
-
-### スコープ外（既知の受容リスク）
-
-- `style-src 'unsafe-inline'`：グラフのバー幅などをstyle属性で表現しているため必要です。CSSからのスクリプト実行は不可能で、`connect-src 'none'` により外部送信もできないため、実害はありません。
-- 本アプリは公開情報のみを扱い、認証・入力フォーム・サーバーサイド処理を持ちません。攻撃対象領域は「HTMLの配信」のみです。
-
----
-
-## データの出典と限界
-
-各投資法人の決算短信・決算説明資料・有価証券報告書・ESG開示（2024年11月末〜2026年6月末時点、法人により異なる）。利回りは直近開示期の年換算値÷取得価格による簡便値で、鑑定NOI利回りや実勢キャップレートとは異なります。物件別収支の開示方針は法人ごとに違い、テナントの同意が得られない物件は非開示です。したがって本アプリは「開示されている範囲での比較」であり、母集団は市場全体を代表するものではありません。
-
-本アプリは情報提供を目的としたものであり、投資勧誘ではありません。
-
----
-
-© 利瞰 RIKAN
+情報の整理を目的としたもので、投資判断の助言ではありません。セキュリティの方針と検査結果は `SECURITY.md` を参照してください。

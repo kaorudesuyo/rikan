@@ -8,12 +8,22 @@
 [build.environment]
   NODE_VERSION = "20"
 
-# セキュリティヘッダーとキャッシュ制御は build.mjs が public/_headers を生成する。
-# CSPのハッシュはビルドごとに変わるため、手書きせず必ずビルド生成物を使用すること。
+# HTMLの後加工（圧縮・書き換え）を止める。加工されるとCSPのハッシュが一致しなくなり、画面が表示されなくなる
+[build.processing]
+  skip_processing = true
+
+# セキュリティヘッダーは build.mjs が public/_headers に生成する（CSPのハッシュがビルドごとに変わるため手書きしない）
 
 # www → apex へ正規化（独自ドメイン運用時）
 [[redirects]]
   from = "https://www.:domain.:tld/*"
   to = "https://:domain.:tld/:splat"
   status = 301
+  force = true
+
+# このサイトにサーバー側のプログラムは存在しない。探索目的のアクセスには一律で404を返す
+[[redirects]]
+  from = "/*.php"
+  to = "/404.html"
+  status = 404
   force = true

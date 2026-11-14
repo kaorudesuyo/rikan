@@ -1,0 +1,356 @@
+'use strict';
+/* 利瞰 RIKAN — 5つの画面（俯瞰・地図・相場・銘柄・査定） */
+(function () {
+  const { h, s, icon, F, nil, HELD, CORPS, CORP_BY, PROP_BY, AREAS, AGE_L, SIZE_L } = RK;
+  const U = RK.ui, MET = U.MET, ALL = U.ALL, B = U.builders;
+  const keep = { mapMetric: 'rpt', mapCert: '', areaMetric: 'rpt', areaMode: 'class', reitMetric: 'av', holdSort: 'av', comps: { ci: '港区', age: 25, tsubo: 1500, noi: '' } };
+  const byCorp = new Map(CORPS.map((c) => [c.id, HELD.filter((p) => p.c === c.i)]));
+  const AGG = new Map(CORPS.map((c) => [c.id, RK.agg(byCorp.get(c.id))]));
+  const C5 = HELD.filter((p) => p.ar === 0);
+  const ends = CORPS.map((c) => c.end).sort();
+  const span = F.ym(ends[0]) + '期〜' + F.ym(ends[ends.length - 1]) + '期';
+  const cityList = (function () { const m = new Map(); for (const p of HELD) { if (!m.has(p.ci)) m.set(p.ci, { name: p.ci, ar: p.ar, list: [] }); m.get(p.ci).list.push(p); } return [...m.values()].sort((a, b) => a.ar - b.ar || b.list.length - a.list.length); })();
+  const head = (title, lead) => h('div', null, h('h2', null, title), lead && h('p', { class: 'lead' }, lead));
+
+  /* ═════════ 俯瞰（ホーム） ═════════ */
+  /* 問いごとの小さな予告図：行き先の画面で何が見られるかを、実データで先に見せる */
+  function mini(kind) {
+    const svg = s('svg', { class: 'qv', viewBox: '0 0 96 56', 'aria-hidden': 'true', focusable: 'false' });
+    if (kind === 'reit') {
+      const top = CORPS.map((c) => AGG.get(c.id).av).sort((a, b) => b - a).slice(0, 6);
+      top.forEach((v, i) => svg.appendChild(s('rect', { x: 0, y: 2 + i * 9, width: Math.max(3, (v / top[0]) * 96), height: 5, rx: 2.5, fill: RK.ramp(1 - i * 0.14) })));
+    } else if (kind === 'area') {
+      const vs = []; for (let a = 0; a < 6; a++) for (let b = 0; b < 5; b++) { const v = RK.vals(HELD.filter((p) => p.ar === a && p.ageB === b), (p) => p.rpt); vs.push(v.length >= 3 ? RK.quant(v, 0.5) : null); }
+      const ok = vs.filter((v) => v !== null), lo = Math.min(...ok), hi = Math.max(...ok);
+      vs.forEach((v, i) => svg.appendChild(s('rect', { x: (i % 5) * 19.6, y: Math.floor(i / 5) * 9.5, width: 17.6, height: 7.5, rx: 1.5, fill: v === null ? '#1b1c20' : RK.ramp((v - lo) / (hi - lo)) })));
+    } else if (kind === 'comps') {
+      const v = RK.vals(HELD.filter((p) => p.ci === '港区'), (p) => p.up), lo = RK.quant(v, 0.03), hi = RK.quant(v, 0.97), X = (x) => 3 + Math.max(0, Math.min(1, (x - lo) / (hi - lo))) * 90;
+      svg.appendChild(s('line', { x1: 0, x2: 96, y1: 28, y2: 28, stroke: '#34373d', 'stroke-width': 1 }));
+      svg.appendChild(s('rect', { x: X(RK.quant(v, 0.25)), y: 19, width: X(RK.quant(v, 0.75)) - X(RK.quant(v, 0.25)), height: 18, rx: 3, fill: 'rgba(200,163,95,.26)' }));
+      v.filter((_, i) => i % 5 === 0).forEach((x) => svg.appendChild(s('circle', { cx: X(x), cy: 28, r: 2.2, fill: '#c8a35f' })));
+      svg.appendChild(s('line', { x1: X(RK.quant(v, 0.5)), x2: X(RK.quant(v, 0.5)), y1: 12, y2: 44, stroke: '#ecd5a4', 'stroke-width': 1.6 }));
+    } else {
+      for (const p of C5) { if (nil(p.lat)) continue; const x = ((p.lng - 139.685) / 0.105) * 96, y = 56 - ((p.lat - 35.625) / 0.09) * 56; if (x < 0 || x > 96 || y < 0 || y > 56) continue; svg.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (0.55 + Math.sqrt((p.av || 600) / 1000) * 0.22).toFixed(2), fill: '#ecd5a4', 'fill-opacity': 0.72 })); }
+    }
+    return svg;
+  }
+  B.home = function () {
+    const G = RK.geo, cv = h('canvas', { 'aria-hidden': 'true' });
+    const hudPos = h('span', { class: 'num' }), hudCap = h('span', { class: 'hud-c' });
+    const Q = [
+      ['reit', 'この銘柄は、どんなビルを持っている？', '古いビルや地方のビルが多くないか。含み益はどのくらいか。' + CORPS.length + '銘柄を同じ物差しで並べます。', () => U.go('reit')],
+      ['area', 'このエリアの賃料や坪単価は、いくらが相場？', 'エリアと築年数の掛け合わせで、賃料水準・評価単価・利回りを一覧にします。', () => U.go('area')],
+      ['comps', 'このビルを売るとしたら、いくらになる？', '場所・築年数・広さの近いビルが、いくらで評価されているかを探します。', () => U.go('comps')],
+      ['map', 'あのビルやあの街を、数字で話したい。', '取引先の入るビルや話題のエリアを、名前で探すか地図から選びます。', () => U.go('map')],
+    ];
+    const hero = h('section', { class: 'hero' }, cv,
+      h('p', { class: 'hud', 'aria-hidden': 'true' }, hudPos, hudCap),
+      h('div', { class: 'hero-copy' }, h('div', { class: 'wrap' },
+        h('h1', null, h('span', { class: 'ln' }, h('span', null, 'J-REITのオフィスビル')), h('span', { class: 'ln' }, h('span', null, F.n(HELD.length) + '棟を、')), h('span', { class: 'ln' }, h('span', null, '一棟ずつ俯瞰する。'))),
+        h('p', { class: 'rise' }, CORPS.length + 'の投資法人が決算で開示した数字を、物件ごとにそろえました。灯りのひとつひとつが保有ビルで、大きさは鑑定評価額です。'),
+        h('button', { class: 'ask rise', type: 'button', onclick: () => U.openFind() }, icon('search'), h('span', null, 'ビル名・エリア・銘柄で探す')))));
+    const el = h('div', { class: 'view' }, hero,
+      h('div', { class: 'wrap' },
+        h('section', { class: 'sec' }, head('知りたいことから始める'),
+          h('ul', { class: 'qs' }, Q.map(([k, q, d, f]) => h('li', null, h('button', { type: 'button', onclick: f }, h('span', { class: 'qt' }, h('b', null, q), h('span', null, d)), mini(k)))))),
+        h('footer', { class: 'foot' },
+          h('div', null, h('h3', null, '収録'), h('p', null, CORPS.length + '投資法人が保有するオフィス' + F.n(HELD.length) + '棟（データベース ' + RK.RAW.ver + '）。各投資法人の決算短信・有価証券報告書・公式サイトの開示値で、決算期は法人により' + span + 'と異なります。その後の取得・譲渡は反映していません。')),
+          h('div', null, h('h3', null, '数字の読み方'), h('p', null, '利回りと含み損益は期末の鑑定評価額を基準にしています。鑑定評価額は実際の売買価格とは異なります。空欄（—）は「開示なし・未収録」で、0ではありません。')),
+          h('div', null, h('h3', null, '地図'), h('p', null, '境界は国土数値情報（行政区域データ、国土交通省）を加工して作成。物件の位置は Geolonia 住所データ（CC BY 4.0）による町丁目の代表点です。このアプリは情報の整理を目的としたもので、投資判断の助言ではありません。')))));
+    /* 俯瞰の巡回：東京から主要都市へ、ゆっくり視点を移す */
+    const stops = [['東京都心', '東京都心', 1, C5], ['横浜', '横浜', 1.5, HELD.filter((p) => p.ci === '横浜市')], ['名古屋', '名古屋', 1.7, HELD.filter((p) => p.ci === '名古屋市')], ['大阪', '大阪', 1.6, HELD.filter((p) => p.ci === '大阪市')], ['福岡', '福岡', 1.8, HELD.filter((p) => p.ci === '福岡市')], ['札幌', '札幌', 1.8, HELD.filter((p) => p.ci === '札幌市')], ['仙台', '仙台', 1.8, HELD.filter((p) => p.ci === '仙台市')]];
+    let ti = 0, timer = 0, seen = true;
+    const map = RK.MapView(cv, { ambient: true, onMove: (lng, lat) => { hudPos.textContent = lat.toFixed(3) + '°N  ' + lng.toFixed(3) + '°E'; } }); map.setData(HELD);
+    const fly = (i, ms) => {
+      const st = stops[i], pr = G.PRESET[st[1]], W = cv.clientWidth, H = cv.clientHeight, k = Math.max(520, Math.min(1500, W * 1.15)) * st[2];
+      map.to(pr[0] - (W >= 900 ? (W * 0.13) / k : 0), G.latOf(G.wy(pr[1]) + (H * 0.14) / k), k, ms);
+      hudCap.textContent = st[0] + '　' + F.n(st[3].length) + '棟　' + F.oku(RK.sum(st[3], (p) => p.av));
+    };
+    const io = new IntersectionObserver((es) => { seen = es[0].isIntersecting; }); io.observe(hero);
+    const begin = () => { hero.classList.add('in'); fly(0, 3400); if (!U.calm) timer = setInterval(() => { if (seen && !document.hidden) { ti = (ti + 1) % stops.length; fly(ti, 3600); } }, 8200); };
+    setTimeout(() => { map.resize(); map.preset('全国', 0); if (U.ready) setTimeout(begin, 250); else U.onReady = () => setTimeout(begin, 200); }, 0);
+    return { el, destroy() { U.onReady = null; clearInterval(timer); io.disconnect(); map.destroy(); } };
+  };
+
+  /* ═════════ 地図 ═════════ */
+  const CERT_ORDER = RK.CERT.slice().sort((a, b) => 'CBDL'.indexOf(a.charAt(0)) - 'CBDL'.indexOf(b.charAt(0)) || RK.CERT.indexOf(a) - RK.CERT.indexOf(b));
+  const rankLabel = (name, v) => (v === 0 ? 'ランクの記載なし' : name.charAt(0) === 'C' ? { 5: 'S', 4: 'A', 3: 'B+', 2: 'B-', 1: 'C' }[v] : name.charAt(0) === 'L' ? { 4: 'Platinum', 3: 'Gold', 2: 'Silver', 1: 'Certified' }[v] : '★' + v);
+  B.map = function (arg) {
+    let metric = keep.mapMetric, corp = arg || '';
+    const cv = h('canvas', { tabindex: '0', role: 'application', 'aria-label': '保有ビルの地図。ドラッグで移動、ピンチやホイールで拡大・縮小。灯りを選ぶとビルの数字、区を選ぶとその区の相場を表示します。' });
+    const card = h('div'), leg = h('div', { class: 'map-leg' }), tip = h('div', { class: 'map-tip', hidden: true, 'aria-hidden': 'true' });
+    const selCorp = h('select', { 'aria-label': '銘柄で絞り込む', onchange: () => { corp = selCorp.value; paint(); hide(); if (corp) map.fit(list(), 900, 6000); } }, h('option', { value: '' }, 'すべての銘柄'), CORPS.map((c) => h('option', { value: c.id, selected: c.id === corp }, c.short)));
+    const selGo = h('select', { 'aria-label': 'エリアへ移動', onchange: () => { if (selGo.value) { map.preset(selGo.value, 1500); selGo.value = ''; } } }, h('option', { value: '' }, 'エリアへ移動'), Object.keys(RK.geo.PRESET).map((k) => h('option', { value: k }, k)));
+    const el = h('div', { class: 'view mapv' }, cv, tip,
+      h('div', { class: 'map-top' },
+        U.chips([['rpt', '賃料水準'], ['up', '評価単価'], ['yn', 'NOI利回り'], ['age', '築年数'], ['cert', '環境認証']], metric, (k) => { metric = keep.mapMetric = k; hide(); paint(); }, '色分けする指標'),
+        h('div', { class: 'map-sel' }, selCorp, selGo)),
+      leg,
+      h('div', { class: 'map-zoom' }, h('button', { type: 'button', 'aria-label': '拡大', onclick: () => map.zoom(1.8) }, '+'), h('button', { type: 'button', 'aria-label': '縮小', onclick: () => map.zoom(1 / 1.8) }, '−'), h('button', { class: 'jp', type: 'button', 'aria-label': '全国を表示', onclick: () => map.preset('全国', 1100) }, '全国')),
+      card);
+    const list = () => (corp ? byCorp.get(corp) : HELD);
+    const hide = () => { card.replaceChildren(); el.classList.remove('has-card'); map.select(null); map.selectWard(null); };
+    const show = (n) => { RK.put(card, n); el.classList.add('has-card'); };
+    const x = () => h('button', { class: 'x', type: 'button', 'aria-label': '閉じる', onclick: hide }, icon('x'));
+    const tri = (a) => h('dl', { class: 'tri' }, a.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))));
+    /* いま色分けしている指標での、そのビルの値（マウスを重ねたときの案内に使う） */
+    function valueOf(p) {
+      if (metric !== 'cert') { const m = MET[metric], v = m.f(p); return m.label + ' ' + (nil(v) ? '開示なし' : m.fmt(v)); }
+      if (keep.mapCert) { const v = RK.certOf(p, keep.mapCert); return keep.mapCert + ' ' + (v === null ? '収録なし' : rankLabel(keep.mapCert, v)); }
+      return p.nce ? [...new Set(p.ce.map((c) => c.name))].join('、') : '環境認証の収録なし';
+    }
+    function hover(p, px, py) {
+      if (!p) { tip.hidden = true; return; }
+      RK.put(tip, h('b', null, p.n), h('span', null, p.corp.short + '｜' + valueOf(p)));
+      tip.hidden = false; const w = tip.offsetWidth, W = cv.clientWidth;
+      tip.style.setProperty('left', Math.max(8, Math.min(W - w - 8, px + 14)) + 'px'); tip.style.setProperty('top', Math.max(8, py - tip.offsetHeight - 12) + 'px');
+    }
+    function pickProp(p) {
+      map.selectWard(null); map.select(p); tip.hidden = true;
+      show(h('div', { class: 'map-card' }, h('div', { class: 'mc-h' }, h('h3', null, p.n, h('small', null, p.corp.short + '｜' + p.ward + '｜' + F.age(p.age))), x()),
+        tri([['鑑定評価額', F.oku(p.av)], ['NOI利回り', F.pct(p.yn, 2)], ['月坪収入単価', F.yen(p.rpt)]]),
+        h('button', { class: 'go', type: 'button', onclick: () => U.openProp(p) }, 'このビルをくわしく見る')));
+    }
+    function pickWard(g) {
+      if (!g) { hide(); return; }
+      const w = U.WARDS.find((q) => q.key === g.p + g.n);
+      map.select(null); map.selectWard(g);
+      if (!w) { show(h('div', { class: 'map-card' }, h('div', { class: 'mc-h' }, h('h3', null, g.p + g.n, h('small', null, 'この区域に収録ビルはありません')), x()))); return; }
+      const md = (k) => { const a = RK.vals(w.list, MET[k].f); return a.length >= 3 ? MET[k].fmt(RK.quant(a, 0.5)) : RK.ND; };
+      show(h('div', { class: 'map-card' }, h('div', { class: 'mc-h' }, h('h3', null, w.pf + w.name, h('small', null, '収録 ' + F.n(w.list.length) + '棟の中央値' + (w.list.length < 3 ? '（3棟未満のため非表示）' : ''))), x()),
+        tri([['月坪収入単価', md('rpt')], ['評価単価（坪）', md('up')], ['NOI利回り', md('yn')]]),
+        h('button', { class: 'go', type: 'button', onclick: () => U.openList(w.pf + w.name, '収録 ' + F.n(w.list.length) + '棟', w.list, metric === 'cert' ? 'av' : metric) }, F.n(w.list.length) + '棟を一覧で見る')));
+    }
+    const map = RK.MapView(cv, { onPick: pickProp, onArea: pickWard, onHover: hover });
+    function paint() {
+      map.setData(list());
+      requestAnimationFrame(() => { const on = leg.querySelector('.chips [aria-pressed=true]'); if (on) on.parentNode.scrollLeft = Math.max(0, on.offsetLeft - 14); });
+      if (metric === 'cert') {
+        /* 認証は種類ごとに分けて見られる。CASBEE は必ず「CASBEE-不動産」などの種別まで示す */
+        const sel = keep.mapCert, pick = U.chips([['', 'すべて']].concat(CERT_ORDER.map((n) => [n, n])), sel, (k) => { keep.mapCert = k; paint(); }, '認証の種類');
+        if (!sel) {
+          map.setColor((p) => (p.nce > 0 ? '#ecd5a4' : null), null);
+          RK.put(leg, h('b', null, '環境認証'), pick, h('p', null, '明るい灯り＝いずれかの認証あり（' + F.n(list().filter((p) => p.nce > 0).length) + '棟）　白抜き＝収録なし'), h('p', null, '大きさ＝鑑定評価額。一部の銘柄は認証を収録していません'));
+        } else {
+          const cnt = new Map(); for (const p of list()) { const v = RK.certOf(p, sel); if (v !== null) cnt.set(v, (cnt.get(v) || 0) + 1); }
+          const ranks = [...cnt.keys()].sort((a, b) => b - a), rk = ranks.filter((v) => v > 0), hi = Math.max(...rk, 1), lo = Math.min(...rk, hi);
+          const col = (v) => (v === 0 ? '#74767d' : RK.ORD5[Math.min(4, rk.indexOf(v))]);   /* 上位のランクほど明るい金。ランクの記載がないものは灰色 */
+          map.setColor((p) => { const v = RK.certOf(p, sel); return v === null ? null : col(v); }, null);
+          RK.put(leg, h('b', null, sel), pick,
+            ranks.length ? h('ul', { class: 'lg' }, ranks.map((v) => h('li', null, h('i', { css: { background: col(v) } }), rankLabel(sel, v), h('b', null, F.n(cnt.get(v)) + '棟')))) : h('p', null, 'この条件に当てはまるビルはありません'),
+            h('p', null, '白抜き＝この認証の収録なし　大きさ＝鑑定評価額'));
+        }
+      } else {
+        const m = MET[metric], am = new Map();
+        for (const w of U.WARDS) { const a = RK.vals(w.list, m.f); if (a.length >= 3) am.set(w.key, RK.ramp(U.tOf(m, RK.quant(a, 0.5)))); }
+        map.setColor((p) => { const t = U.tOf(m, m.f(p)); return t === null ? null : RK.ramp(t); }, am);
+        RK.put(leg, h('b', null, m.long), h('div', { class: 'ramp' }, h('span', { class: 'num' }, m.fmt(m.lo)), h('i'), h('span', { class: 'num' }, m.fmt(m.hi))), h('p', null, '大きさ＝鑑定評価額　白抜き＝開示なし　区の色＝3棟以上の中央値'));
+      }
+    }
+    setTimeout(() => {
+      map.resize(); paint(); const f = U.focus; U.focus = null;
+      if (f && f.prop) { map.to(f.prop.lng, f.prop.lat, 5200, 0); pickProp(f.prop); }
+      else if (f && f.ward) { map.preset('全国', 0); map.fit(f.ward.list, 0, 7000); pickWard(RK.geo.wardBy.get(f.ward.key) || null); }
+      else if (corp) { map.preset('全国', 0); map.fit(list(), 1000, 6000); }
+      else { map.preset('全国', 0); map.preset('東京都心', 1300); }
+    }, 0);
+    return { el, destroy() { map.destroy(); } };
+  };
+
+  /* ═════════ 相場（エリア×築年） ═════════ */
+  B.area = function () {
+    let mk = keep.areaMetric, mode = keep.areaMode;
+    const box = h('div');
+    const el = h('div', { class: 'view' }, h('div', { class: 'wrap' }, h('section', { class: 'sec' },
+      head('エリア×築年数で見る相場', 'REITが持つビルの中央値です。マスを選ぶと、そこに入るビルの一覧が開きます。'),
+      h('div', { class: 'ctl' }, U.chips([['rpt', '賃料水準'], ['up', '評価単価'], ['yn', 'NOI利回り'], ['occ', '稼働率']], mk, (k) => { mk = keep.areaMetric = k; draw(); }, '指標'),
+        U.seg([['class', 'エリア区分'], ['city', '市・区']], mode, (k) => { mode = keep.areaMode = k; draw(); }, '行の切り口')),
+      box)));
+    function cellVal(list) {
+      if (mk === 'occ') { const r = RK.ratio(list, (p) => (nil(p.occ) ? null : p.nla * p.occ), (p) => (nil(p.occ) ? null : p.nla)); return { v: r.v, n: r.n }; }
+      const a = RK.vals(list, MET[mk].f); return { v: RK.quant(a, 0.5), n: a.length };
+    }
+    function draw() {
+      const m = MET[mk];
+      const rows = mode === 'class' ? AREAS.map((a, i) => ({ name: a, list: HELD.filter((p) => p.ar === i), cls: true })) : cityList.filter((c) => c.list.length >= 5).map((c) => ({ name: c.name, list: c.list, cls: false }));
+      const data = rows.map((r) => ({ r, cells: [0, 1, 2, 3, 4].map((b) => { const l = r.list.filter((p) => p.ageB === b); return Object.assign({ list: l }, cellVal(l)); }), all: Object.assign({ list: r.list }, cellVal(r.list)) }));
+      const vs = []; data.forEach((d) => d.cells.concat([d.all]).forEach((c) => { if (c.n >= 3) vs.push(c.v); })); vs.sort((a, b) => a - b);
+      const lo = RK.quant(vs, 0.04), hi = RK.quant(vs, 0.96);
+      const td = (c, title, isAll) => {
+        if (c.n < 3) return h('td', null, h('span', { title: '3棟未満のため非表示' }, RK.ND, h('small', null, c.n ? c.n + '棟' : '')));
+        const t = Math.max(0, Math.min(1, (c.v - lo) / (hi - lo || 1)));
+        return h('td', { class: isAll ? 'all' : null }, h('button', { type: 'button', 'aria-label': title + ' ' + m.long + ' ' + m.fmt(c.v) + '、' + c.n + '棟', css: { background: RK.ramp(t), color: t > 0.52 ? '#0a0a0a' : '#e8e6e1' }, onclick: () => U.openList(title, m.long + 'の' + (mk === 'occ' ? '面積加重平均 ' : '中央値 ') + m.fmt(c.v) + '（' + c.n + '棟）', c.list, mk === 'occ' ? 'av' : mk) }, m.cell(c.v), h('small', null, c.n + '棟')));
+      };
+      RK.put(box, 
+        h('div', { class: 'mxwrap' }, h('table', { class: 'mx' },
+          h('caption', { class: 'sr' }, m.long + '（' + m.su + '）のエリア×築年数の表'),
+          h('thead', null, h('tr', null, h('th', { class: 'r', scope: 'col' }, h('span', { class: 'sr' }, 'エリア')), ['築10年未満', '10–20年', '20–30年', '30–40年', '40年以上'].map((a) => h('th', { scope: 'col' }, a)), h('th', { scope: 'col' }, '全体'))),
+          h('tbody', null, data.map((d) => h('tr', null, h('th', { class: 'r', scope: 'row' }, d.r.name, h('small', null, F.n(d.r.list.length) + '棟')), d.cells.map((c, i) => td(c, d.r.name + '・築' + AGE_L[i], false)), td(d.all, d.r.name + '（全築年）', true)))))),
+        h('div', { class: 'ramp' }, h('span', null, '低い'), h('i'), h('span', null, '高い')), h('p', { class: 'note', css: { margin: '6px 0 0' } }, '単位は' + m.su + '。小さな数字は棟数で、3棟未満のマスは表示していません。'),
+        h('p', { class: 'note' }, mk === 'rpt' ? '賃料水準は、半年間の賃貸事業収入を月・坪あたりに直した「実際の収入」です。共益費・駐車場・水道光熱費の収入を含むため、募集賃料や契約賃料とは一致しません。'
+          : mk === 'up' ? '評価単価は、期末の鑑定評価額を賃貸可能面積（坪）で割った値です。区分所有や共有のビルは、分子と分母の範囲が法人の開示基準によって異なります。'
+            : mk === 'yn' ? 'NOI利回りは、年換算したNOIを期末の鑑定評価額で割った値です。期中に取得・譲渡したビルと、NOIを開示していない法人のビルは含みません。'
+              : '稼働率は、賃貸可能面積で重みづけした平均です（期末時点）。'),
+        mode === 'city' && h('p', { class: 'note' }, '収録が5棟以上の市・区を表示しています。政令指定都市は市全体でまとめています。'));
+      let i = 0; for (const tr of box.querySelectorAll('tbody tr')) { let j = 0; for (const c of tr.querySelectorAll('td > *')) c.style.setProperty('--d', Math.min(520, i * 16 + j++ * 26) + 'ms'); i++; }
+    }
+    draw();
+    return { el };
+  };
+
+  /* ═════════ 銘柄 ═════════ */
+  const RM = {
+    av: ['資産規模', (a) => a.av, (v) => F.oku(v), 'オフィスの鑑定評価額の合計'],
+    ugr: ['含み益率', (a) => a.ugr, (v) => F.spct(v, 1), '鑑定評価額÷帳簿価額−1。帳簿価額を物件別に開示しているビルで計算'],
+    c5: ['都心5区比率', (a) => a.c5, (v) => F.pct(v, 0), '鑑定評価額に占める千代田・中央・港・新宿・渋谷の割合'],
+    old: ['築30年以上の比率', (a) => a.old, (v) => F.pct(v, 0), '鑑定評価額に占める築30年以上のビルの割合'],
+    yn: ['NOI利回り', (a) => a.yn, (v) => F.pct(v, 2), '年換算NOIの合計÷鑑定評価額の合計。NOIを物件別に開示していない銘柄は空欄'],
+    occ: ['稼働率', (a) => a.occ, (v) => F.pct(v, 1), '賃貸可能面積で重みづけした期末稼働率'],
+    certV: ['環境認証の比率', (a) => (a.certK ? a.certV : null), (v) => F.pct(v, 0), '鑑定評価額に占める認証取得ビルの割合。認証を収録していない銘柄は空欄'],
+    pmS: ['スポンサー系PM', (a) => a.pmS, (v) => F.pct(v, 0), 'PM会社が判明したビルのうち、スポンサーグループの会社が管理する割合（棟数）'],
+  };
+  B.reit = function (arg) { return arg ? reitProfile(CORP_BY.get(arg)) : reitList(); };
+  function reitList() {
+    let mk = keep.reitMetric; const box = h('div');
+    const el = h('div', { class: 'view' }, h('div', { class: 'wrap' }, h('section', { class: 'sec' },
+      head(CORPS.length + '銘柄を同じ物差しで並べる', '銘柄を選ぶと、保有ビルの中身（立地・築年・含み益・費用・PM会社）が開きます。数字はオフィス物件だけで計算しています。'),
+      h('div', { class: 'ctl' }, U.chips(Object.keys(RM).map((k) => [k, RM[k][0]]), mk, (k) => { mk = keep.reitMetric = k; draw(true); }, '並べる物差し')), box)));
+    const rank = h('div', { class: 'rank' }), foot = h('p', { class: 'note' }), els = new Map();
+    for (const c of CORPS) { const o = { rk: h('span', { class: 'rk num' }), bar: h('i'), mark: h('u'), val: h('span', { class: 'v num' }) }; o.btn = h('button', { type: 'button', onclick: () => U.go('reit', c.id) }, o.rk, h('span', { class: 'nm' }, c.short), h('span', { class: 'tr' }, o.bar, o.mark), o.val); els.set(c.id, o); }
+    RK.put(box, rank, foot);
+    function draw(move) {
+      const [, f, fmt, note] = RM[mk];
+      const rows = CORPS.map((c) => ({ c, v: f(AGG.get(c.id)) })).sort((a, b) => (nil(b.v) ? -1e18 : b.v) - (nil(a.v) ? -1e18 : a.v));
+      const max = Math.max(...rows.map((r) => r.v || 0)), all = mk === 'av' ? null : f(ALL);
+      const from = new Map(); if (move) els.forEach((o, id) => from.set(id, o.btn.getBoundingClientRect().top));
+      rows.forEach((r, i) => {
+        const o = els.get(r.c.id), na = nil(r.v);
+        o.rk.textContent = na ? '' : String(i + 1); o.btn.classList.toggle('na', na);
+        o.bar.style.setProperty('width', na ? '0%' : Math.max(0.5, (Math.max(0, r.v) / max) * 100) + '%');
+        o.mark.hidden = nil(all); if (!nil(all)) o.mark.style.setProperty('left', Math.min(100, (all / max) * 100) + '%');
+        o.val.textContent = na ? '収録なし' : fmt(r.v); rank.appendChild(o.btn);
+      });
+      if (move && !U.calm) els.forEach((o, id) => { const d = from.get(id) - o.btn.getBoundingClientRect().top; if (d) o.btn.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+      foot.textContent = note + '。' + (nil(all) ? '' : '細い縦線は' + CORPS.length + '銘柄全体の値（' + fmt(all) + '）です。') + '決算期は銘柄により' + span + 'と異なります。';
+    }
+    draw(); return { el };
+  }
+  function reitProfile(c) {
+    const list = byCorp.get(c.id), a = AGG.get(c.id);
+    const mA = RK.mix(list, (p) => p.ar, 6), mAll = RK.mix(HELD, (p) => p.ar, 6), mG = RK.mix(list, (p) => p.ageB, 5), mGall = RK.mix(HELD, (p) => p.ageB, 5), mS = RK.mix(list, (p) => p.sizeB, 4), mSall = RK.mix(HELD, (p) => p.sizeB, 4);
+    const vs = (x, y, d) => (nil(x) || nil(y) ? '' : Math.abs(x - y) < d ? '全体並み' : x > y ? '全体より高い' : '全体より低い');
+    const kv = (k, v, sub) => h('div', null, h('dt', null, k), h('dd', null, v), sub && h('p', null, sub));
+    const top = list.slice().sort((x, y) => (y.av || 0) - (x.av || 0));
+    const top5 = RK.sum(top.slice(0, 5), (p) => p.av) / (a.av || 1);
+    /* PM会社 */
+    const pmc = new Map(); for (const p of list) if (p.pm && (p.pms === 'S' || p.pms === 'T')) { const o = pmc.get(p.pm) || { n: 0, s: p.pms }; o.n++; pmc.set(p.pm, o); }
+    const pms = [...pmc.entries()].sort((x, y) => y[1].n - x[1].n);
+    /* 費用（㎡・年あたりの中央値） */
+    const CK = [['外注委託費', 'c_out'], ['水道光熱費', 'c_ut'], ['公租公課', 'c_tx'], ['修繕費', 'c_rp'], ['その他', 'c_ot']];
+    const costOf = (l) => CK.map(([, k]) => { const v = RK.vals(l, (p) => p[k]); return v.length >= 3 ? RK.quant(v, 0.5) : null; });
+    const cc = costOf(list), ca = costOf(HELD), ccT = cc.reduce((x, y) => x + (y || 0), 0), caT = ca.reduce((x, y) => x + (y || 0), 0), cMax = Math.max(ccT, caT) || 1;
+    /* 認証 */
+    const cm = new Map(); let zebN = 0;
+    for (const p of list) { if (p.zeb) zebN++; for (const name of new Set(p.ce.map((x) => x.name))) { const v = RK.certOf(p, name), o = cm.get(name) || new Map(); o.set(v, (o.get(v) || 0) + 1); cm.set(name, o); } }
+    const certRows = CERT_ORDER.filter((n) => cm.has(n)).map((n) => [h('dt', null, n), h('dd', null, [...cm.get(n).entries()].sort((x, y) => y[0] - x[0]).map(([v, k]) => rankLabel(n, v) + ' ' + k + '棟').join('・'))]);
+    let sortK = keep.holdSort; const hold = h('div');
+    const drawHold = () => { const m = MET[sortK]; RK.put(hold, U.propList(list.slice().sort((x, y) => (nil(m.f(y)) ? -1e18 : m.f(y)) - (nil(m.f(x)) ? -1e18 : m.f(x))), sortK, 12)); };
+    const sold = RK.PROPS.filter((p) => p.c === c.i && !p.held);
+
+    const el = h('div', { class: 'view' }, h('div', { class: 'wrap' },
+      h('section', { class: 'sec' },
+        h('button', { class: 'back', type: 'button', onclick: () => U.go('reit') }, icon('back'), '銘柄の一覧へ'),
+        h('h2', null, c.name.split('投資法人').reduce((acc, t, i) => acc.concat(i ? [h('span', { class: 'nb' }, '投資法人'), t] : [t]), [])), h('p', { class: 'lead' }, '証券コード ' + c.code + '｜' + c.type + '｜スポンサー：' + c.sponsor),
+        h('p', { class: 'say' }, 'オフィスは', h('b', null, F.n(a.n) + '棟・' + F.oku(a.av)), '。鑑定評価額の', h('b', null, F.pct(a.c5, 0)), 'が都心5区、', h('b', null, F.pct(1 - a.tk, 0)), 'が東京圏の外にあります。築30年以上は', h('b', null, F.pct(a.old, 0)), '、含み益率は', h('b', null, F.spct(a.ugr, 1)), 'です。'),
+        h('dl', { class: 'kv' },
+          kv('含み益率', F.spct(a.ugr, 1), '全体 ' + F.spct(ALL.ugr, 1)), kv('NOI利回り', nil(a.yn) ? RK.ND : F.pct(a.yn, 2), nil(a.yn) ? 'NOIの物件別開示なし' : '全体 ' + F.pct(ALL.yn, 2) + '（' + a.ynN + '棟で算定）'),
+          kv('稼働率', F.pct(a.occ, 1), '全体 ' + F.pct(ALL.occ, 1)), kv('粗利回り', nil(a.yg) ? RK.ND : F.pct(a.yg, 2), nil(a.yg) ? '収入の物件別開示なし' : '全体 ' + F.pct(ALL.yg, 2)),
+          kv('1棟あたりの鑑定評価額', F.oku(a.avg), '全体 ' + F.oku(ALL.avg)), kv('上位5棟への集中', F.pct(top5, 0), '鑑定評価額に占める割合')),
+        h('p', { class: 'note' }, '収録決算期：' + c.period + '（期末 ' + c.end.replace(/-/g, '/') + '）。利回りと含み益は期末の鑑定評価額が基準です。')),
+      h('section', { class: 'sec' }, head('どこに、どんなビルを持っているか', '上の帯がこの銘柄、下の細い帯が' + CORPS.length + '銘柄全体です（鑑定評価額ベース）。'),
+        h('div', { class: 'two' },
+          h('div', null, h('h3', null, '立地'), U.stack(mA, RK.ORD6), U.stack(mAll, RK.ORD6, true), U.legend(AREAS, mA, RK.ORD6)),
+          h('div', null, h('h3', null, '築年数'), U.stack(mG, RK.ORD5), U.stack(mGall, RK.ORD5, true), U.legend(AGE_L, mG, RK.ORD5)),
+          h('div', null, h('h3', null, 'ビルの規模（賃貸可能面積）'), U.stack(mS, RK.ORD5), U.stack(mSall, RK.ORD5, true), U.legend(SIZE_L, mS, RK.ORD5)),
+          h('div', null, h('h3', null, '鑑定評価額の大きいビル'), h('div', { class: 'rows' }, top.slice(0, 5).map((p) => U.propRow(p, 'av'))))),
+        h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: () => U.go('map', c.id) }, '保有ビルを地図で見る'))),
+      h('section', { class: 'sec' }, head('だれが管理し、いくら掛かっているか'),
+        h('div', { class: 'two' },
+          h('div', null, h('h3', null, 'PM会社'),
+            a.pmK ? [U.stack([a.pmS, 1 - a.pmS], [RK.CAT[0], RK.CAT[1]]), U.legend(['スポンサー系', '第三者'], [a.pmS, 1 - a.pmS], [RK.CAT[0], RK.CAT[1]]),
+              h('dl', { class: 'dl pm' }, pms.slice(0, 6).map(([n, o]) => [h('dt', null, n), h('dd', null, o.n + '棟・' + (o.s === 'S' ? 'スポンサー系' : '第三者'))])),
+              h('p', { class: 'note' }, '有価証券報告書の個別物件表に記載された管理会社です（' + a.pmK + '棟で判明）。全体のスポンサー系比率は' + F.pct(ALL.pmS, 0) + '。')]
+              : h('p', { class: 'note' }, 'この銘柄のPM会社は、物件別には収録されていません。')),
+          h('div', null, h('h3', null, '費用のかかり方', h('small', { css: { 'font-family': 'var(--sans)', 'font-weight': '400', 'font-size': '12px', color: 'var(--mut)', 'margin-left': '8px' } }, '賃貸可能面積1㎡・年あたり')),
+            ccT > 0 ? [h('div', { css: { width: (ccT / cMax) * 100 + '%' } }, U.stack(cc.map((v) => (v || 0) / ccT), RK.CAT)), h('div', { css: { width: (caT / cMax) * 100 + '%' } }, U.stack(ca.map((v) => (v || 0) / caT), RK.CAT, true)),
+              U.legend(CK.map((x) => x[0]), cc, RK.CAT, (v) => (nil(v) ? '開示なし' : F.yen(v))),
+              h('p', { class: 'note' }, '各費目はビルごとの値の中央値で、帯の長さは5費目の合計（この銘柄 ' + F.yen(ccT) + '、全体 ' + F.yen(caT) + '）。減価償却費は含みません。費目の定義は法人により異なるため、優劣ではなく目安として読んでください。')]
+              : h('p', { class: 'note' }, 'この銘柄は、費用の内訳を物件別には開示していません。')),
+          h('div', null, h('h3', null, '環境認証'),
+            a.certK ? [h('dl', { class: 'dl' }, [h('dt', null, '認証のあるビル'), h('dd', null, a.certK + '棟（棟数の' + F.pct(a.certN, 0) + '、鑑定評価額の' + F.pct(a.certV, 0) + '）')],
+              certRows, zebN ? [h('dt', null, 'ZEB評価のあるビル'), h('dd', null, zebN + '棟')] : null),
+              h('p', { class: 'note' }, '全体では鑑定評価額の' + F.pct(ALL.certV, 0) + 'が認証取得ビルです（認証を収録していない銘柄を含む）。')]
+              : h('p', { class: 'note' }, 'この銘柄の環境認証は、本データベースに収録されていません（取得していないという意味ではありません）。')))),
+      h('section', { class: 'sec' }, head('保有ビルの一覧', F.n(list.length) + '棟。行を選ぶと、ビルごとの数字が開きます。'),
+        h('div', { class: 'ctl' }, U.chips([['av', '鑑定評価額'], ['age', '築年数'], ['yn', 'NOI利回り'], ['ugr', '含み損益率'], ['rpt', '賃料水準']], sortK, (k) => { sortK = keep.holdSort = k; drawHold(); }, '並び替え')), hold,
+        sold.length ? [h('h3', { css: { 'margin-top': '28px' } }, '期中に動きのあったビル'), h('div', { class: 'rows' }, sold.map((p) => U.propRow(p, 'av')))] : null)));
+    drawHold();
+    return { el };
+  }
+
+  /* ═════════ 査定（似たビルから） ═════════ */
+  B.comps = function (arg) {
+    const base = arg ? PROP_BY.get(arg) : null, q = keep.comps;
+    if (base && base.held && !nil(base.up)) { q.ci = base.ci; q.age = Math.round(base.age); q.tsubo = Math.round(base.tsubo); q.noi = ''; }
+    const out = h('div');
+    const selCi = h('select', { id: 'c-ci', onchange: () => { q.ci = selCi.value; run(); } }, AREAS.map((a, i) => { const cs = cityList.filter((c) => c.ar === i); return cs.length ? h('optgroup', { label: a }, cs.map((c) => h('option', { value: c.name, selected: c.name === q.ci }, c.name + '（' + c.list.length + '棟）'))) : null; }));
+    const num = (id, v, min, max, on) => { const e = h('input', { id, type: 'number', inputmode: 'decimal', min, max, step: 'any', value: v, oninput: () => { on(e.value); run(); } }); return e; };
+    const inAge = num('c-age', q.age, 0, 80, (v) => { q.age = v; }), inTs = num('c-ts', q.tsubo, 30, 60000, (v) => { q.tsubo = v; }), inNoi = num('c-noi', q.noi, 0, 100000, (v) => { q.noi = v; });
+    inNoi.setAttribute('placeholder', '任意');
+    const fld = (id, lab, e, c) => h('label', { class: 'fld' + (c ? ' ' + c : ''), for: id }, h('span', null, lab), e);
+    const el = h('div', { class: 'view' }, h('div', { class: 'wrap' }, h('section', { class: 'sec' },
+      head('似たビルは、いくらで評価されているか', '場所・築年数・広さを入れると、条件の近いREIT保有ビルを探し、評価額と利回りの目安を出します。'),
+      base && h('p', { class: 'warn' }, '「' + base.n + '」の条件を入れました（このビル自身は比較対象から除いています）。'),
+      h('div', { class: 'form' }, fld('c-ci', '場所', selCi, 'w2'), fld('c-age', '築年数（年）', inAge), fld('c-ts', '賃貸面積（坪）', inTs), fld('c-noi', '年間NOI（百万円）', inNoi), h('button', { class: 'btn q', type: 'button', onclick: () => U.openFind((p) => U.go('comps', p.id)) }, '収録ビルから選ぶ')),
+      out)));
+    function run() {
+      const age = parseFloat(q.age), ts = parseFloat(q.tsubo), noi = parseFloat(q.noi), city = cityList.find((c) => c.name === q.ci);
+      if (!city || !(age >= 0 && age <= 80) || !(ts >= 30 && ts <= 60000)) { RK.put(out, h('p', { class: 'empty' }, '築年数は0〜80年、面積は30〜60,000坪の範囲で入力してください。')); return; }
+      const sc = []; for (const p of HELD) {
+        if (p === base || nil(p.up) || nil(p.age) || !p.tsubo) continue;
+        const dA = p.ci === city.name ? 0 : p.ar === city.ar ? 1 : (p.ar <= 2) === (city.ar <= 2) ? 2.4 : 3.6;
+        sc.push({ p, d: dA + Math.abs(Math.log2(p.tsubo / ts)) * 0.8 + (Math.abs(p.age - age) / 10) * 0.7 });
+      }
+      sc.sort((x, y) => x.d - y.d);
+      let pick = sc.filter((x) => x.d <= 2.6).slice(0, 15); const thin = pick.length < 6; if (thin) pick = sc.slice(0, 6);
+      const cp = pick.map((x) => x.p), up = RK.vals(cp, (p) => p.up), yn = RK.vals(cp, (p) => p.yn), rp = RK.vals(cp, (p) => p.rpt);
+      const Q = (a, t) => RK.quant(a, t), val = (u) => (u * ts) / 100;
+      const lo = up[0], hi = up[up.length - 1], sp = hi - lo || 1, X = (v) => 8 + ((v - lo) / sp) * 324;
+      const dist = s('svg', { class: 'dist', viewBox: '0 0 340 66', role: 'img', 'aria-label': '似たビルの評価単価の分布。最小 ' + F.man(lo) + '、中央値 ' + F.man(Q(up, 0.5)) + '、最大 ' + F.man(hi) },
+        s('text', { x: Math.max(40, Math.min(300, X(Q(up, 0.5)))), y: 11, fill: '#e8e6e1', 'font-size': 10.5, 'text-anchor': 'middle' }, '中央値 ' + F.man(Q(up, 0.5))),
+        s('line', { x1: 8, x2: 332, y1: 34, y2: 34, stroke: '#34373d', 'stroke-width': 1 }),
+        s('rect', { x: X(Q(up, 0.25)), y: 26, width: Math.max(1, X(Q(up, 0.75)) - X(Q(up, 0.25))), height: 16, rx: 3, fill: 'rgba(200,163,95,.28)' }),
+        up.map((v) => s('circle', { cx: X(v), cy: 34, r: 4, fill: '#c8a35f', stroke: '#111214', 'stroke-width': 1.5 })),
+        s('line', { x1: X(Q(up, 0.5)), x2: X(Q(up, 0.5)), y1: 18, y2: 48, stroke: '#ecd5a4', 'stroke-width': 2 }),
+        s('text', { x: 8, y: 62, fill: '#8a8f98', 'font-size': 10.5 }, '最小 ' + F.man(lo)), s('text', { x: 332, y: 62, fill: '#8a8f98', 'font-size': 10.5, 'text-anchor': 'end' }, '最大 ' + F.man(hi)));
+      const sim = (d) => h('span', { class: 'sim', role: 'img', 'aria-label': '条件の近さ ' + (d < 1 ? '高' : d < 2 ? '中' : '低') }, [0, 1, 2].map((i) => h('i', { class: (d < 1 ? 3 : d < 2 ? 2 : 1) > i ? 'on' : null })));
+      RK.put(out, 
+        h('div', { class: 'est' }, h('p', { class: 'mut', css: { margin: '0', 'font-size': '13px' } }, '評価額の目安（似たビル' + cp.length + '棟の評価単価 × ' + F.n(ts) + '坪）'),
+          h('p', { class: 'big', css: { margin: '4px 0 0' } }, F.oku(val(Q(up, 0.25))).replace('億円', '') + '〜' + F.oku(val(Q(up, 0.75))), h('small', null, '中央値 ' + F.oku(val(Q(up, 0.5))))),
+          thin && h('p', { class: 'warn' }, '条件の近いビルが少ないため、範囲を広げて近い順に6棟を使っています。目安の幅は大きめに見てください。'),
+          dist,
+          h('dl', { class: 'kv k3' },
+            h('div', null, h('dt', null, '評価単価（坪）'), h('dd', null, F.man(Q(up, 0.5))), h('p', null, F.man(Q(up, 0.25)) + '〜' + F.man(Q(up, 0.75)))),
+            h('div', null, h('dt', null, 'NOI利回り'), h('dd', null, yn.length >= 3 ? F.pct(Q(yn, 0.5), 2) : RK.ND), h('p', null, yn.length >= 3 ? F.pct(Q(yn, 0.25), 2) + '〜' + F.pct(Q(yn, 0.75), 2) + '（' + yn.length + '棟）' : '算定できるビルが3棟未満')),
+            h('div', null, h('dt', null, '月坪収入単価'), h('dd', null, rp.length >= 3 ? F.yen(Q(rp, 0.5)) : RK.ND), h('p', null, rp.length >= 3 ? F.yen(Q(rp, 0.25)) + '〜' + F.yen(Q(rp, 0.75)) : '算定できるビルが3棟未満'))),
+          noi > 0 && yn.length >= 3 && h('p', { class: 'say' }, '年間NOI ', h('b', null, F.n(noi) + '百万円'), ' を似たビルの利回りで割ると、', h('b', null, F.oku(noi / Q(yn, 0.75)) + '〜' + F.oku(noi / Q(yn, 0.25))), '（中央値 ' + F.oku(noi / Q(yn, 0.5)) + '）になります。'),
+          h('p', { class: 'note' }, '範囲は似たビルの中央の50%（25〜75%点）です。鑑定評価額は実際の売買価格ではなく、REITが持つビルは市場の平均より質が高い傾向があります。個別の査定には、建物の状態・契約内容・権利関係の確認が欠かせません。')),
+        h('h3', { css: { 'margin-top': '28px' } }, '比較に使ったビル'),
+        h('div', { class: 'rows' }, pick.map((x) => U.propRow(x.p, 'up', sim(x.d)))));
+    }
+    run();
+    return { el };
+  };
+
+  U.boot();
+})();
