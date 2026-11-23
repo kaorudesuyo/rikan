@@ -36,6 +36,22 @@ for cid,o in A['corp'].items():
     for i,a in enumerate(SZ): eq(f'{cid} mixS {a}',o['mixS'][i],sum(av(r) for r in l if r['規模帯']==a)/Ts)
     for i,col in enumerate(['外注委託費_円/㎡年','水道光熱費_円/㎡年','公租公課_円/㎡年','修繕費_円/㎡年']):
         xs=[r[col] for r in l if num(r[col])]; eq(f'{cid} cost {col}',o['cost'][i],med(xs) if len(xs)>=3 else None)
+# 系列画面：デベロッパーマスタ／物件マスタから独立に再計算
+if 'デベロッパー物件マスタ' in wb.sheetnames:
+    ws2=wb['デベロッパー物件マスタ']; it2=ws2.iter_rows(values_only=True); h2=next(it2); DV=[dict(zip(h2,r)) for r in it2 if r[0]]
+    ws3=wb['物件マスタ']; it3=ws3.iter_rows(values_only=True); h3=next(it3); PM={r[0]:dict(zip(h3,r)) for r in it3 if r[0]}
+    def summ(rows, age, fl, bk, area, ageband):
+        n=len(rows); ages=[age(r) for r in rows if num(age(r))]; fls=[fl(r) for r in rows if num(fl(r))]; bks=[bk(r) for r in rows if num(bk(r))]
+        fb=lambda v: 0 if v<10 else 1 if v<20 else 2 if v<30 else 3
+        ab=lambda v: 0 if v<10 else 1 if v<20 else 2 if v<30 else 3 if v<40 else 4
+        o=[n,sum(bks),med(bks),sum(1 for r in rows if area(r)=='都心5区')/n,med(ages),sum(1 for a in ages if a>=30)/len(ages),med(fls),sum(1 for f in fls if f>=20)/len(fls)]
+        o+=[sum(1 for r in rows if area(r)==a)/n for a in AREA]; o+=[sum(1 for a in ages if ab(a)==i)/len(ages) for i in range(5)]; o+=[sum(1 for f in fls if fb(f)==i)/len(fls) for i in range(4)]
+        return o
+    for did,g in A['group'].items():
+        dv=[r for r in DV if r['デベロッパーID']==did]; rv=[r for r in H if r['法人ID']==g['reit']]
+        for lab,mine,ref in [('dev',g['dev'],summ(dv,lambda r:r['築年数'],lambda r:r['地上階数'],lambda r:r['期末帳簿価額_百万円'],lambda r:r['エリア区分'],None)),
+                             ('reit',g['re'],summ(rv,lambda r:r['築年数_年'],lambda r:PM[r['物件ID']]['地上階数'],lambda r:PM[r['物件ID']]['期末帳簿価額_百万円'],lambda r:r['エリア区分'],None))]:
+            for i,(x,y) in enumerate(zip(mine,ref)): eq(f'group {did} {lab} #{i}',x,y)
 print(('NG' if fails else 'OK')+f'  独立再計算との照合: {n}項目、不一致 {len(fails)}'); [print('   -',f) for f in fails[:15]]
 g=A['geo']; print(f"OK  座標: {g['n']}件中 境界の内側 {g['inside']}、境界から300m以内 {g['near']}、外れ {len(g['bad'])}", g['bad'][:10])
 sys.exit(1 if fails or g['bad'] else 0)

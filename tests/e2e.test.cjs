@@ -16,7 +16,7 @@ let S;
     let t = await text();
     ok(t.includes(RK.HELD.length + '棟') && t.includes(RK.CORPS.length + 'の投資法人'), tag + '俯瞰：棟数・法人数の表示');
     ok(!/市場のいま|募集賃料|期待利回り|三鬼商事/.test(t), tag + '俯瞰：市場比較の欄が残っている');
-    ok((await page.locator('.qs .qv').count()) === 4 && (await page.locator('.hud').innerText()).includes('棟'), tag + '俯瞰：4つの問いの予告図と現在地の表示');
+    ok((await page.locator('.qs .qv').count()) === 5 && (await page.locator(w < 900 ? '#tabs button' : '#desk button').count()) === 6 && (await page.locator('.hud').innerText()).includes('棟'), tag + '俯瞰：4つの問いの予告図と現在地の表示');
     await noOverflow('俯瞰');
     ok(await page.evaluate(() => document.querySelectorAll('h1').length === 1), tag + '俯瞰：h1は1つ');
 
@@ -57,6 +57,32 @@ let S;
     await page.click('.seg button:has-text("市・区")'); ok((await page.locator('.mx tbody tr').count()) > 15, tag + '相場：市・区の切り口');
     t = await text(); ok(!/市場と重ねる|期待利回り|三鬼商事|不動産投資家調査/.test(t), tag + '相場：市場比較の欄が残っている');
     await noOverflow('相場（市・区）');
+
+    // ── 系列：デベロッパーの自社保有と、グループREITの比較
+    await nav('group'); t = await text();
+    ok((await page.locator('.ctl .chip').count()) === RK.DEVS.length && (await page.locator('.mirror .mr').count()) === 9, tag + '系列：デベロッパー7社と比較9項目');
+    for (const d of RK.DEVS) {
+      await page.click(`.ctl .chip:text-is("${d.short}")`); await page.waitForTimeout(220); t = await text();
+      const L = RK.DPROPS.filter((p) => p.d === d.i), R = RK.HELD.filter((p) => p.corp === d.reit), a = RK.side(L), b = RK.side(R), e = exp.dev[d.id];
+      const mt = await page.locator('.mirror').innerText();
+      ok(page.url().endsWith('#/group/' + d.id) && mt.includes(e[0] + '棟') && mt.includes(R.length + '棟') && mt.includes(pct(e[3] / e[0], 0)) && mt.includes(pct(b.c5, 0)) && mt.includes('+' + pct(e[4], 0)) && mt.includes('+' + pct(exp.summ[d.reit.id][11], 0)), tag + '系列：' + d.short + '×' + d.reit.short + ' の数字がDBと一致');
+      ok(mt.includes(Math.round(a.age) + '年') && mt.includes(Math.round(a.fl) + '階') && t.includes(d.short) && t.includes(d.reit.short), tag + '系列：' + d.short + ' の築年・階数');
+    }
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await noOverflow('系列');
+    const lit2 = await page.evaluate(() => { const c = document.querySelector('.gmap canvas'), dd = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let g = 0, bl = 0; for (let i = 0; i < dd.length; i += 16) { if (dd[i] > 180 && dd[i + 1] > 150 && dd[i + 2] < 200) g++; if (dd[i + 2] > 200 && dd[i] < 190) bl++; } return [g, bl]; });
+    ok(lit2[0] > 5 && lit2[1] > 5, tag + '系列：地図に金（REIT）と青（デベロッパー）の灯り ' + lit2);
+    await page.click('.two > div:first-child .rows button >> nth=0'); await page.waitForSelector('#psheet .sheet');
+    const ds = await page.locator('#psheet').innerText();
+    ok(/~D-[A-Z]{3}-\d\d$/.test(page.url()) && ds.includes('の自社保有') && ds.includes('帳簿価額') && ds.includes('有価証券報告書') && !/鑑定評価額の坪単価|NOI利回り/.test(ds), tag + '系列：デベロッパー保有ビルのカード');
+    await noOverflow('デベロッパー保有ビルのカード'); await page.keyboard.press('Escape'); await page.waitForSelector('#psheet', { state: 'detached' });
+    await page.goto(S.base + '/#/group/MOR~D-MOR-07'); await page.waitForSelector('#psheet .sheet');
+    ok((await page.locator('#psheet').innerText()).includes('六本木ヒルズ森タワー'), tag + '系列：同じ名前のREIT保有ビルへの案内');
+    await page.click('#psheet .rows button >> nth=0'); await page.waitForTimeout(250);
+    ok(page.url().endsWith('~MHR-01') && (await page.locator('#psheet').innerText()).includes('同じ名前のデベロッパー保有ビル'), tag + '系列：REIT側のカードからも相互に辿れる');
+    await page.click('#psheet button:has-text("スポンサーの森ビルと比べる")'); await page.waitForTimeout(250); ok(page.url().includes('#/group/MOR'), tag + '物件カード→系列');
+    await page.goto(S.base + '/#/reit/NBF'); await page.waitForTimeout(250); await page.click('button:has-text("スポンサーの三井不動産の自社保有と比べる")'); await page.waitForTimeout(250); ok(page.url().endsWith('#/group/MFR'), tag + '銘柄→系列');
+    await page.click('#sbtn'); await page.fill('.find input', '三菱地所'); ok((await page.locator('.find-b').innerText()).includes('デベロッパー'), tag + '検索：デベロッパー名');
+    await page.fill('.find input', '丸の内ビル'); ok((await page.locator('.find .rows button:has-text("自社保有")').count()) >= 1, tag + '検索：デベロッパー保有ビル'); await page.keyboard.press('Escape');
 
     // ── 利用者③：査定
     await nav('comps');
@@ -99,5 +125,5 @@ let S;
     ok(log.length === 0, tag + 'コンソールに警告・エラー：' + log.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  await S.stop(); report('操作試験（4つの利用シーン × 3画面幅）', fails, checks);
+  await S.stop(); report('操作試験（4つの利用シーン＋系列比較 × 3画面幅）', fails, checks);
 })().catch(async (e) => { console.error(e); try { if (S) await S.stop(); } catch { } process.exit(1); });

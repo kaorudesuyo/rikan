@@ -18,7 +18,7 @@ ok(!/\son[a-z]+\s*=|javascript:|\sstyle\s*=/i.test(noScript), 'インライン�
 ok(!/(src|href)\s*=\s*"(?!data:)/i.test(noScript), '外部参照（src/href）がある');
 // スクリプトの書き方
 const scripts = [...H.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]), code = scripts.slice(1).join('\n');
-for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'localStorage', 'sessionStorage', 'document.cookie', 'indexedDB', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource', 'importScripts', 'window.open', 'postMessage', 'srcdoc', '.src =', 'location.href =', 'location.assign', 'location.replace', 'setAttribute(\'on', 'Function(']) ok(!code.includes(bad), 'コードに ' + bad + ' がある');
+for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'localStorage', 'sessionStorage', 'document.cookie', 'indexedDB', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource', 'importScripts', 'window.open', 'postMessage', 'srcdoc', '.src =', 'location.search', 'document.referrer', 'window.name', 'document.domain', "addEventListener('message'", 'navigator.clipboard', 'navigator.geolocation', 'Notification', 'serviceWorker', 'location.href =', 'location.assign', 'location.replace', 'setAttribute(\'on', 'Function(']) ok(!code.includes(bad), 'コードに ' + bad + ' がある');
 const urls = [...code.matchAll(/https?:\/\/[^\s'"`)]+/g)].map((m) => m[0]);
 ok(urls.every((u) => u === 'http://www.w3.org/2000/svg'), 'コードに外部URLがある: ' + urls.filter((u) => u !== 'http://www.w3.org/2000/svg').join(','));
 ok(!/<\/script|<!--|\u2028|\u2029/.test(scripts[0]), '埋め込みデータにHTMLとして解釈されうる文字がある');
@@ -26,6 +26,9 @@ ok(!/setTimeout\(\s*['"`]|setInterval\(\s*['"`]/.test(code), '文字列を実行
 // データ：文字列にタグ・制御文字が混入していないこと（表示は textContent だが二重に確認）
 const RK = core();
 for (const p of RK.PROPS) for (const k of ['id', 'n', 'ad', 'pf', 'ci', 'ward', 'own', 'pm', 'pmg', 'nr', 'cau']) { const v = p[k]; if (v == null) continue; checks++; if (/[<>\u0000-\u001f\u007f\u2028\u2029]|javascript:/i.test(v)) fails.push(`${p.id}.${k} に不正な文字: ${String(v).slice(0, 30)}`); }
+for (const p of RK.DPROPS) for (const k of ['id', 'n', 'ad', 'pf', 'ci', 'ward', 'own', 'use', 'basis', 'hold']) { const v = p[k]; if (v == null) continue; checks++; if (/[<>\u0000-\u001f\u007f\u2028\u2029]|javascript:/i.test(v)) fails.push(`${p.id}.${k} に不正な文字: ${String(v).slice(0, 30)}`); }
+for (const d of RK.DEVS) for (const k of ['id', 'name', 'short', 'code', 'period']) { checks++; if (/[<>\u0000-\u001f]/.test(d[k])) fails.push(d.id + '.' + k + ' に不正な文字'); }
+ok(new Set(RK.DPROPS.map((p) => p.id)).size === RK.DPROPS.length && !RK.DPROPS.some((p) => RK.PROP_BY.has(p.id)), 'デベロッパー物件IDが重複');
 for (const c of RK.CORPS) for (const k of ['id', 'code', 'name', 'short', 'type', 'sponsor', 'period']) { checks++; if (/[<>\u0000-\u001f]/.test(c[k])) fails.push(c.id + '.' + k + ' に不正な文字'); }
 ok(new Set(RK.PROPS.map((p) => p.id)).size === RK.PROPS.length, '物件IDが重複');
 // リポジトリ：サーバー側で動くもの・秘密情報・不要な配布物がないこと
@@ -48,5 +51,8 @@ ok(readme.includes(RK.CORPS.length + '投資法人') && readme.includes(RK.HELD.
 const toml = fs.readFileSync(path.join(ROOT, 'netlify.toml'), 'utf8');
 ok(/skip_processing = true/.test(toml) && /publish = "public"/.test(toml), 'netlify.toml の設定が想定と違う');
 const ci = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+const uses = [...ci.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
+ok(uses.length >= 2 && uses.every((u) => /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/.test(u)), 'CIのActionsがコミットSHAで固定されていない: ' + uses.join(','));
 ok(/permissions:\s*\n\s*contents: read/.test(ci) && !/npm (ci|install|i)\b/.test(ci.replace(/#.*/g, '')) && !/pull_request_target|secrets\./.test(ci), 'CIの権限・手順が想定と違う');
+{ const { execFileSync } = require('child_process'), crypto = require('crypto'); const hash = () => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'public', 'index.html'))).digest('hex'); const h1 = hash(); execFileSync(process.execPath, [path.join(ROOT, 'build.mjs')], { stdio: 'ignore' }); ok(hash() === h1, '同じソースから異なるHTMLが生成される（ビルドが再現可能でない）'); }
 report('静的検査（CSP・コード・データ・配布物）', fails, checks);

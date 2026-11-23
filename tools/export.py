@@ -119,6 +119,26 @@ for r in CM:
                       end=r['収録期末日'].strftime('%Y-%m-%d'),lv=r['物件別収支の主な開示水準']))
 summ={r['法人ID']:{k:r[k] for k in r if k not in('法人ID','投資法人名')} for r in S}
 lump=[{k:(v.strftime('%Y-%m-%d') if isinstance(v,datetime.datetime) else v) for k,v in r.items() if k not in('出典','備考')} for r in LB]
-json.dump(dict(base=BASE.strftime('%Y-%m-%d'),areas=AREA,corps=corps,props=out,summ=summ,lump=lump),open(os.path.join(WORK,'raw.json'),'w'),ensure_ascii=False)
+# デベロッパー（スポンサー）が自社で保有するオフィス（v3.3〜）。物件別の時価・稼働率・収支は開示がない
+DM=rows('デベロッパーマスタ'); DP=rows('デベロッパー物件マスタ')
+devs=[dict(id=r['デベロッパーID'],n=r['会社名'],code=r['証券コード'],reit=r['関連J-REIT'],per=r['収録決算期'],end=r['収録期末日'].strftime('%Y-%m-%d'),
+           fbk=num(r['賃貸等不動産_期末BS計上額_百万円']),fmv=num(r['賃貸等不動産_期末時価_百万円']),
+           x_n=r['収録物件数'],x_gfa=num(r['延床面積合計_㎡']),x_bk=num(r['帳簿価額合計_百万円']),x_c5=r['都心5区の物件数'],x_ug=num(r['賃貸等不動産_含み益率'])) for r in DM]
+assert all(d['reit'] in {c['id'] for c in corps} for d in devs)
+dprops=[]
+for r in DP:
+    assert r['保有状況']=='保有中' and r['関連J-REIT']=={d['id']:d['reit'] for d in devs}[r['デベロッパーID']], r['物件ID']
+    same=[x.strip() for x in (r['J-REIT同名物件_物件ID'] or '').split('、') if x.strip()]
+    assert all(x in V for x in same), (r['物件ID'],same)
+    b,l,o_=num(r['建物帳簿価額_百万円']),num(r['土地帳簿価額_百万円']),num(r['その他帳簿価額_百万円'])
+    if None not in (b,l,o_) and abs(b+l+o_-r['期末帳簿価額_百万円'])>1.5: print('  内訳と合計の差',r['物件ID'],b+l+o_-r['期末帳簿価額_百万円'],r['帳簿価額の基準'])
+    yr=r['竣工年']; age=r['築年数']
+    if yr is not None: assert age==BASE.year-yr, (r['物件ID'],yr,age)
+    dprops.append(dict(id=r['物件ID'],d=r['デベロッパーID'],n=r['物件名'],pf=r['都道府県'],ci=r['市区町村'],ad=r['住所詳細'],ar=AREA.index(r['エリア区分']),rg=0 if r['エリア大区分']=='東京圏' else 1,
+        own=r['所有形態'],site=num(r['敷地面積_㎡']),gfa=num(r['延床面積_㎡']),fl=num(r['地上階数']),bf=num(r['地下階数']),by=r['竣工年月'].strftime('%Y-%m') if r['竣工年月'] else None,yr=yr,age=age,
+        bk=num(r['期末帳簿価額_百万円']),bkb=b,bkl=l,bko=o_,use=r['用途_原表記'],basis=r['面積の基準'],gfa_all=num(r['延床面積_建物全体_㎡']),site_all=num(r['敷地面積_建物全体_㎡']),
+        hold=r['保有会社_原表記'],chk=1 if r['確認ステータス']=='要確認' else 0,same=same,x_ppm=num(r['延床あたり帳簿価額_万円/㎡'])))
+print(len(devs),'developers',len(dprops),'developer props')
+json.dump(dict(base=BASE.strftime('%Y-%m-%d'),areas=AREA,corps=corps,props=out,summ=summ,lump=lump,devs=devs,dprops=dprops),open(os.path.join(WORK,'raw.json'),'w'),ensure_ascii=False)
 print(len(out),'props', sum(1 for o in out if o.get('cau')),'比較注意')
 print(collections.Counter(o.get('nr') for o in out if o.get('ann')==0))

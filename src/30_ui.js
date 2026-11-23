@@ -1,7 +1,7 @@
 'use strict';
 /* 利瞰 RIKAN — 画面の枠組み（ルーター・検索・シート・物件カード） */
 RK.ui = (function () {
-  const { h, s, icon, F, nil, HELD, PROPS, PROP_BY, CORPS, CORP_BY, AREAS, AGE_L } = RK;
+  const { h, s, icon, F, nil, HELD, PROPS, PROP_BY, CORPS, CORP_BY, AREAS, AGE_L, DEVS, DEV_BY, DPROPS, DPROP_BY } = RK;
   const main = document.getElementById('main'), layer = document.getElementById('layer');
   const ALL = RK.agg(HELD);
 
@@ -12,6 +12,7 @@ RK.ui = (function () {
     yn: { label: 'NOI利回り', long: 'NOI利回り（鑑定評価額ベース）', su: '%', f: (p) => p.yn, fmt: (v) => F.pct(v, 2), cell: (v) => F.n(v * 100, 1) },
     occ: { label: '稼働率', long: '期末稼働率', su: '%', f: (p) => p.occ, fmt: (v) => F.pct(v, 1), cell: (v) => F.n(v * 100, 1) },
     age: { label: '築年数', long: '築年数', su: '年', f: (p) => p.age, fmt: (v) => F.n(v, 1) + '年', cell: (v) => F.n(v) },
+    bk: { label: '帳簿価額', long: '期末帳簿価額', su: '', f: (p) => p.bk, fmt: (v) => F.oku(v), cell: (v) => F.oku(v) },
     av: { label: '鑑定評価額', long: '期末鑑定評価額', su: '', f: (p) => p.av, fmt: (v) => F.oku(v), cell: (v) => F.oku(v) },
     ugr: { label: '含み損益率', long: '含み損益率（鑑定評価額÷帳簿価額−1）', su: '%', f: (p) => p.ugr, fmt: (v) => F.spct(v, 1), cell: (v) => F.n(v * 100) },
   };
@@ -19,16 +20,16 @@ RK.ui = (function () {
   const tOf = (m, v) => (nil(v) ? null : (v - m.lo) / (m.hi - m.lo || 1));
 
   /* ---------- ルーター ---------- */
-  const VIEWS = [['home', '俯瞰', 'home'], ['map', '地図', 'map'], ['area', '相場', 'area'], ['reit', '銘柄', 'reit'], ['comps', '査定', 'comps']];
-  const TITLE = { home: 'J-REITのオフィスビルを俯瞰する', map: '地図', area: 'エリア×築年の相場', reit: '銘柄', comps: '似たビルから査定' };
+  const VIEWS = [['home', '俯瞰', 'home'], ['map', '地図', 'map'], ['area', '相場', 'area'], ['reit', '銘柄', 'reit'], ['group', '系列', 'group'], ['comps', '査定', 'comps']];
+  const TITLE = { home: 'J-REITのオフィスビルを俯瞰する', map: '地図', area: 'エリア×築年の相場', reit: '銘柄', group: 'デベロッパーとグループREITの比較', comps: '似たビルから査定' };
   const builders = {};
   const st = { view: null, arg: null, prop: null, cur: null };
-  const RX = /^#\/(home|map|area|reit|comps)(?:\/([A-Za-z0-9-]{1,12}))?(?:~([A-Za-z0-9-]{1,12}))?$/;
+  const RX = /^#\/(home|map|area|reit|group|comps)(?:\/([A-Za-z0-9-]{1,12}))?(?:~([A-Za-z0-9-]{1,12}))?$/;
   function parse() {
     const m = RX.exec(location.hash) || [];
     let view = m[1] || 'home', arg = m[2] || null, prop = m[3] || null;
-    if (arg && !((view === 'reit' || view === 'map') ? CORP_BY.has(arg) : view === 'comps' ? PROP_BY.has(arg) : false)) arg = null;
-    if (prop && !PROP_BY.has(prop)) prop = null;
+    if (arg && !((view === 'reit' || view === 'map') ? CORP_BY.has(arg) : view === 'comps' ? PROP_BY.has(arg) : view === 'group' ? DEV_BY.has(arg) : false)) arg = null;
+    if (prop && !PROP_BY.has(prop) && !DPROP_BY.has(prop)) prop = null;
     return { view, arg, prop };
   }
   const href = (view, arg, prop) => '#/' + view + (arg ? '/' + arg : '') + (prop ? '~' + prop : '');
@@ -41,6 +42,7 @@ RK.ui = (function () {
     st.view = r.view; st.arg = r.arg;
     st.cur = builders[r.view](r.arg) || {};
     RK.put(main, st.cur.el);
+    if (r.view !== 'home' && r.view !== 'map') st.cur.el.appendChild(h('div', { class: 'wrap' }, h('footer', { class: 'tail' }, h('p', null, 'データベース ' + RK.RAW.ver + '｜J-REIT ' + CORPS.length + '法人のオフィス' + F.n(HELD.length) + '棟、デベロッパー' + DEVS.length + '社の自社保有' + F.n(DPROPS.length) + '棟'), h('p', null, '各社の開示資料にもとづく整理で、投資判断の助言ではありません。空欄（—）は「開示なし・未収録」です。'))));
     window.scrollTo(0, 0);
     for (const nav of [document.getElementById('tabs'), document.getElementById('desk')]) for (const b of nav.children) { if (b.dataset.v === r.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     document.title = '利瞰 RIKAN｜' + TITLE[r.view];
@@ -49,9 +51,13 @@ RK.ui = (function () {
     const r = parse();
     if (stale(r)) {
       closeList(); closeFind();
-      if (st.view !== null && !calm && document.startViewTransition) document.startViewTransition(render); else render();
+      if (st.view !== null && !calm && document.startViewTransition) {
+        /* 切り替えの演出は、画面の回転などで中断されることがある。中断されても画面自体は差し替わるので、通知だけを受け流す */
+        const t = document.startViewTransition(render), quiet = () => {};
+        if (t) for (const k of ['ready', 'finished', 'updateCallbackDone']) if (t[k] && t[k].catch) t[k].catch(quiet);
+      } else render();
     }
-    if (r.prop !== st.prop) { st.prop = r.prop; if (r.prop) showProp(PROP_BY.get(r.prop)); else hideProp(); }
+    if (r.prop !== st.prop) { st.prop = r.prop; if (r.prop) showProp(PROP_BY.get(r.prop) || DPROP_BY.get(r.prop)); else hideProp(); }
   }
   const openProp = (p) => go(st.view, st.arg, p.id);
 
@@ -67,7 +73,13 @@ RK.ui = (function () {
     return box;
   }
   /* 物件の行（一覧の共通表現） */
+  function devRow(p, extra, onPick) {     /* デベロッパーの自社保有ビル：物件別に開示されるのは帳簿価額まで */
+    return h('button', { type: 'button', onclick: () => (onPick ? onPick(p) : openProp(p)) },
+      h('span', { class: 'pn' }, p.n), h('span', { class: 'pv num' }, F.oku(p.bk)),
+      h('span', { class: 'pm' }, h('span', { class: 'own d' }, p.dev.short + 'の自社保有'), h('span', null, p.ward), h('span', null, nil(p.age) ? '築年不明' : '築' + p.age + '年'), !nil(p.fl) && h('span', null, '地上' + p.fl + '階'), extra));
+  }
   function propRow(p, mk, extra, onPick) {
+    if (p.isDev) return devRow(p, extra, onPick);
     const m = MET[mk || 'av'], v = m.f(p);
     return h('button', { type: 'button', onclick: () => (onPick ? onPick(p) : openProp(p)) },
       h('span', { class: 'pn' }, p.n), h('span', { class: 'pv num' }, nil(v) ? RK.ND : m.fmt(v)),
@@ -121,12 +133,40 @@ RK.ui = (function () {
   /* ---------- 物件カード ---------- */
   let propEl = null, propMap = null;
   function hideProp() { if (propMap) { propMap.destroy(); propMap = null; } if (propEl) { propEl.remove(); propEl = null; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); } syncLock(); }
+  function showDev(p) {
+    if (propMap) { propMap.destroy(); propMap = null; } if (propEl) propEl.remove(); else lastFocus = document.activeElement;
+    const close = () => go(st.view, st.arg, null);
+    const sh = sheet('psheet', p.n, p.pf + p.ad, close); propEl = sh.el; const b = sh.body, d = p.dev;
+    b.appendChild(h('p', { class: 'tags' }, h('span', { class: 'tag d' }, d.short + 'の自社保有'), h('span', { class: 'tag' }, AREAS[p.ar]), !nil(p.age) && h('span', { class: 'tag' }, '築' + p.age + '年'), p.chk ? h('span', { class: 'tag' }, '一部の値は要確認') : null));
+    const cv = h('canvas', { 'aria-hidden': 'true' }); b.appendChild(h('div', { class: 'mini' }, cv));
+    b.appendChild(h('p', { class: 'warn' }, 'デベロッパーは、ビルごとの時価・稼働率・収支を開示していません。ここにあるのは、有価証券報告書の「主要な設備の状況」に載った建物の概要と帳簿価額です。'));
+    b.appendChild(h('h3', null, '帳簿価額', h('small', null, d.period + '末')));
+    const parts = [['土地', p.bkl], ['建物', p.bkb], ['その他', p.bko]], tot = parts.reduce((a, c) => a + (c[1] || 0), 0);
+    b.appendChild(h('dl', { class: 'dl' }, dd('期末帳簿価額', F.oku(p.bk)), dd('延床あたり（参考）', nil(p.ppm) ? RK.ND : F.n(p.ppm) + '万円/㎡')));
+    if (tot > 0) { b.appendChild(stack(parts.map((c) => (c[1] || 0) / tot), [RK.CAT[0], RK.CAT[1], RK.CAT[4]])); b.appendChild(legend(parts.map((c) => c[0]), parts.map((c) => c[1]), [RK.CAT[0], RK.CAT[1], RK.CAT[4]], (v) => (nil(v) ? '開示なし' : F.oku(v)))); }
+    b.appendChild(h('p', { class: 'note' }, '帳簿価額は取得時の価格から償却を引いた会計上の値で、時価ではありません。古くから持つビルほど低く出ます。'));
+    b.appendChild(h('h3', null, '建物'));
+    b.appendChild(h('dl', { class: 'dl' }, dd('竣工', p.by ? F.ym(p.by) : nil(p.yr) ? RK.ND : p.yr + '年'), dd('階数', nil(p.fl) ? RK.ND : '地上' + p.fl + '階' + (p.bf ? '・地下' + p.bf + '階' : '')),
+      dd('延床面積（有価証券報告書）', F.m2(p.gfa)), dd('面積の基準', p.basis || RK.ND), dd('延床面積（建物全体）', nil(p.gfa_all) ? '未収録' : F.m2(p.gfa_all)), dd('敷地面積', F.m2(p.site)),
+      dd('用途', p.use || '記載なし'), dd('保有会社', p.hold || RK.ND), p.own && dd('権利の付記', p.own)));
+    if (p.same.length) {
+      b.appendChild(h('h3', null, '同じ名前のJ-REIT保有ビル', h('small', null, '名称の一致による参考。持分の関係は未確認')));
+      b.appendChild(h('div', { class: 'rows' }, p.same.map((q) => propRow(q, 'av'))));
+    }
+    b.appendChild(h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: () => go('group', d.id, null) }, d.short + 'と' + d.reit.short + 'を比べる')));
+    b.appendChild(h('p', { class: 'note' }, '出典：' + d.name + ' ' + d.period + 'の有価証券報告書「主要な設備の状況」。番地・竣工年月・建物全体の面積は各社の公式サイト等で補完（DB ' + RK.RAW.ver + '）。位置は町丁目の代表点です。'));
+    layer.appendChild(propEl); syncLock();
+    propEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else trap(e, propEl); });
+    sh.x.focus();
+    propMap = RK.MapView(cv, { ambient: true, size: (q) => q.bk }); propMap.setColor(() => '#8fbcff', null); propMap.setData(DPROPS.filter((q) => q.d === p.d)); propMap.select(p); propMap.to(p.lng, p.lat, 5200, 0);
+  }
   function showProp(p) {
+    if (p.isDev) return showDev(p);
     if (propMap) { propMap.destroy(); propMap = null; } if (propEl) propEl.remove(); else lastFocus = document.activeElement;
     const close = () => go(st.view, st.arg, null);
     const sh = sheet('psheet', p.n, p.pf + p.ad, close); propEl = sh.el; const b = sh.body;
     const peers = HELD.filter((q) => q.ar === p.ar), area = AREAS[p.ar];
-    b.appendChild(h('p', { class: 'pm', css: { display: 'flex', 'flex-wrap': 'wrap', gap: '6px', margin: '14px 0 0' } },
+    b.appendChild(h('p', { class: 'tags' },
       h('span', { class: 'tag g' }, p.corp.short), h('span', { class: 'tag' }, area), h('span', { class: 'tag' }, F.age(p.age)),
       !p.held && h('span', { class: 'tag' }, p.st === 1 ? '期中に譲渡済（期末値なし）' : '期末後に取得（期末値なし）')));
     const cv = h('canvas', { 'aria-hidden': 'true' }); b.appendChild(h('div', { class: 'mini' }, cv));
@@ -184,8 +224,15 @@ RK.ui = (function () {
       !p.nce && dd('環境認証', noCert ? 'この銘柄の認証は本DBに収録なし' : '収録なし'),
       dd('PM会社', p.pm || '収録なし'), p.pms && dd('スポンサーとの関係', { S: 'スポンサー系', T: '第三者', N: '非開示' }[p.pms] + (p.pmg ? '（' + p.pmg + '）' : ''))));
 
+    const twins = DPROPS.filter((q) => q.same.includes(p));
+    if (twins.length) {
+      b.appendChild(h('h3', null, '同じ名前のデベロッパー保有ビル', h('small', null, '名称の一致による参考。持分の関係は未確認')));
+      b.appendChild(h('div', { class: 'rows' }, twins.map((q) => devRow(q))));
+    }
+    const spo = RK.DEV_OF.get(p.corp.id);
     b.appendChild(h('div', { class: 'acts' },
       p.held && !nil(p.up) && h('button', { class: 'btn', type: 'button', onclick: () => go('comps', p.id, null) }, '似たビルを探す'),
+      spo && h('button', { class: 'btn q', type: 'button', onclick: () => go('group', spo.id, null) }, 'スポンサーの' + spo.short + 'と比べる'),
       h('button', { class: 'btn q', type: 'button', onclick: () => { RK.ui.focus = { prop: p }; go('map', null, null); } }, '地図で見る'),
       h('button', { class: 'btn q', type: 'button', onclick: () => go('reit', p.corp.id, null) }, p.corp.short + 'の保有物件')));
     b.appendChild(h('p', { class: 'note' }, '出典：' + p.corp.name + ' ' + p.corp.period + 'の決算短信・有価証券報告書・公式サイト（DB ' + RK.RAW.ver + '）。位置は町丁目の代表点で、番地の位置ではありません。'));
@@ -240,12 +287,14 @@ RK.ui = (function () {
       }
       const cs = onPick ? [] : CORPS.filter((c) => RK.norm(c.name + c.short + c.code + c.id + c.sponsor).includes(q)).slice(0, 5);
       const ws = onPick ? [] : WARDS.filter((w) => RK.norm(w.pf + w.name).includes(q)).slice(0, 5);
-      const pool = onPick ? HELD.filter((p) => !nil(p.up)) : PROPS;
-      const ps = pool.filter((p) => p.key.includes(q)); ps.sort((a, b) => (RK.norm(b.n).startsWith(q) - RK.norm(a.n).startsWith(q)) || (b.av || 0) - (a.av || 0));
+      const ds = onPick ? [] : DEVS.filter((d) => RK.norm(d.name + d.short + d.code + d.id).includes(q));
+      const pool = onPick ? HELD.filter((p) => !nil(p.up)) : PROPS.concat(DPROPS);
+      const ps = pool.filter((p) => p.key.includes(q)); ps.sort((a, b) => (RK.norm(b.n).startsWith(q) - RK.norm(a.n).startsWith(q)) || (b.av || b.bk || 0) - (a.av || a.bk || 0));
+      if (ds.length) { out.appendChild(h('h3', null, 'デベロッパー')); out.appendChild(h('div', { class: 'rows' }, ds.map((d) => h('button', { type: 'button', onclick: () => { closeFind(); go('group', d.id, null); } }, h('span', { class: 'pn' }, d.name), h('span', { class: 'pv num' }, d.code), h('span', { class: 'pm' }, h('span', null, d.reit.short + 'のスポンサー'), h('span', null, '自社保有とグループREITを比べる')))))); }
       if (cs.length) { out.appendChild(h('h3', null, '銘柄')); out.appendChild(h('div', { class: 'rows' }, cs.map((c) => h('button', { type: 'button', onclick: () => { closeFind(); go('reit', c.id, null); } }, h('span', { class: 'pn' }, c.name), h('span', { class: 'pv num' }, c.code), h('span', { class: 'pm' }, h('span', null, c.type), h('span', null, 'スポンサー：' + c.sponsor)))))); }
       if (ws.length) { out.appendChild(h('h3', null, 'エリア')); out.appendChild(h('div', { class: 'rows' }, ws.map((w) => h('button', { type: 'button', onclick: () => { closeFind(); RK.ui.focus = { ward: w }; go('map', null, null); } }, h('span', { class: 'pn' }, w.pf + w.name), h('span', { class: 'pv num' }, F.n(w.list.length) + '棟'), h('span', { class: 'pm' }, h('span', null, '地図で開く')))))); }
       if (ps.length) { out.appendChild(h('h3', null, '物件（' + F.n(ps.length) + '件）')); out.appendChild(h('div', { class: 'rows' }, ps.slice(0, 40).map((p) => propRow(p, 'av', null, pick)))); }
-      if (!cs.length && !ws.length && !ps.length) out.appendChild(h('p', { class: 'hint' }, '「' + input.value.slice(0, 40) + '」に一致するものは見つかりませんでした。ビル名の一部や、区の名前でお試しください。'));
+      if (!cs.length && !ds.length && !ws.length && !ps.length) out.appendChild(h('p', { class: 'hint' }, '「' + input.value.slice(0, 40) + '」に一致するものは見つかりませんでした。ビル名の一部や、区の名前でお試しください。'));
     }
     input.addEventListener('input', draw);
     findEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFind(); else trap(e, findEl); });
@@ -260,6 +309,10 @@ RK.ui = (function () {
     document.getElementById('brand').addEventListener('click', () => go('home', null, null));
     const sb = document.getElementById('sbtn'); sb.insertBefore(icon('search'), sb.firstChild); sb.addEventListener('click', () => openFind());
     document.addEventListener('keydown', (e) => { if (e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && !findEl) { e.preventDefault(); openFind(); } });
+    /* 読み進めた量を、上部の細い線で示す */
+    const prog = document.getElementById('prog'); let tick = 0;
+    const meter = () => { tick = 0; const max = document.documentElement.scrollHeight - window.innerHeight; prog.style.setProperty('transform', 'scaleX(' + (max > 40 ? Math.min(1, window.scrollY / max) : 0).toFixed(4) + ')'); };
+    window.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(meter); }, { passive: true });
     window.addEventListener('hashchange', route);
     route();
     const sp = document.getElementById('splash');

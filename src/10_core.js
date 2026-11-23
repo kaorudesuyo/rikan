@@ -58,6 +58,35 @@ const RK = (function () {
   const PROP_BY = new Map(PROPS.map((p) => [p.id, p]));
   const HELD = PROPS.filter((p) => p.held);
 
+  /* ---------- デベロッパー（スポンサー）と、その自社保有オフィス ----------
+     物件別の時価・稼働率・収支は開示がないため、比べられるのは立地・築年数・階数・帳簿価額に限られる */
+  const FL_L = ['9階以下', '10〜19階', '20〜29階', '30階以上'];
+  const flBand = (fl) => (nil(fl) ? null : fl < 10 ? 0 : fl < 20 ? 1 : fl < 30 ? 2 : 3);
+  const DEVS = RAW.devs.map((a, i) => ({ i, id: a[0], name: a[1], short: a[2], code: a[3], reit: CORP_BY.get(a[4]), period: a[5], end: a[6], fbk: a[7], fmv: a[8], ugr: a[7] ? a[8] / a[7] - 1 : null }));
+  const DEV_BY = new Map(DEVS.map((d) => [d.id, d])), DEV_OF = new Map(DEVS.map((d) => [d.reit.id, d]));
+  const DK = RAW.dkeys, DD = RAW.ddicts;
+  const DPROPS = RAW.drows.map((r) => {
+    const o = { isDev: true, held: true };
+    for (let i = 0; i < DK.length; i++) o[DK[i]] = r[i] === undefined ? null : r[i];
+    for (const k of ['pf', 'ci', 'ward', 'own', 'use', 'basis', 'hold']) o[k] = nil(o[k]) ? null : DD[k][o[k]];
+    o.dev = DEVS[o.d];
+    o.ppm = nil(o.bk) || !o.gfa ? null : (o.bk * 100) / o.gfa;                 // 延床あたり帳簿価額 万円/㎡（面積の基準が会社により異なる参考値）
+    o.ageB = nil(o.age) ? null : o.age < 10 ? 0 : o.age < 20 ? 1 : o.age < 30 ? 2 : o.age < 40 ? 3 : 4;
+    o.flB = flBand(o.fl);
+    o.same = (o.same || []).map((id) => PROP_BY.get(id)).filter(Boolean);
+    o.key = norm(o.n + ' ' + o.pf + o.ad + ' ' + o.dev.short);
+    return o;
+  });
+  const DPROP_BY = new Map(DPROPS.map((p) => [p.id, p]));
+  for (const p of PROPS) p.flB = flBand(p.fl);
+  /* 片側（デベロッパー保有 または REIT保有）の要約。割合はすべて棟数ベース */
+  function side(list) {
+    const share = (f, among) => { const l = among ? list.filter(among) : list; return l.length ? l.filter(f).length / l.length : null; };
+    const cnt = (f, k) => { const a = new Array(k).fill(0); let t = 0; for (const p of list) { const i = f(p); if (nil(i)) continue; a[i]++; t++; } return a.map((v) => (t ? v / t : 0)); };
+    return { n: list.length, bk: sum(list, (p) => p.bk), bkMed: median(list, (p) => p.bk), c5: share((p) => p.ar === 0), age: median(list, (p) => p.age), old: share((p) => p.age >= 30, (p) => !nil(p.age)),
+      fl: median(list, (p) => p.fl), tall: share((p) => p.fl >= 20, (p) => !nil(p.fl)), mixA: cnt((p) => p.ar, 6), mixG: cnt((p) => p.ageB, 5), mixF: cnt((p) => p.flB, 4) };
+  }
+
   /* 指定した認証を持つか。持たなければ null、持てば最高ランクの数値（ランクの記載がなければ 0） */
   function certOf(p, name) { let v = null; for (const c of p.ce) if (c.name === name) v = Math.max(v === null ? 0 : v, c.rn || 0); return v; }
 
@@ -149,6 +178,7 @@ const RK = (function () {
     map: 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 2a5 5 0 0 1 5 5c0 3-3.4 7.7-5 9.8C10.400 16.700 7 12 7 9a5 5 0 0 1 5-5Zm0 2.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z',
     area: 'M3 3h8v8H3Zm2 2v4h4V5Zm8-2h8v8h-8Zm2 2v4h4V5ZM3 13h8v8H3Zm2 2v4h4v-4Zm8-2h8v8h-8Zm2 2v4h4v-4Z',
     reit: 'M4 21V7l8-4 8 4v14h-6v-5h-4v5Zm2-2h2v-5h8v5h2V8.200l-6-3-6 3ZM9 9h2v2H9Zm4 0h2v2h-2Z',
+    group: 'M2 21V10h7v11Zm2-2h3v-7H4Zm7 2V3h11v18Zm2-2h7V5h-7Zm2-11h3v2h-3Zm0 4h3v2h-3Z',
     comps: 'M12 3 2 8l10 5 10-5Zm0 2.200L17.500 8 12 10.800 6.500 8ZM4 12.300l8 4 8-4v2.200l-8 4-8-4Zm0 4.400 8 4 8-4V19l-8 4-8-4Z',
   };
   const icon = (name) => s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: ICON[name], fill: 'currentColor', 'fill-rule': 'evenodd' }));
@@ -164,5 +194,5 @@ const RK = (function () {
   const ORD6 = ['#f1dcae', '#d5b575', '#b08e50', '#86693a', '#5d4d2f', '#3a3122'];
   const CAT = ['#c98500', '#3987e5', '#d95926', '#199e70', '#9085e9'];   // 識別用（検証済みの並び順）
 
-  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, PROPS, PROP_BY, HELD, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, CAT, CERT, certOf };
+  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, CAT, CERT, certOf };
 })();

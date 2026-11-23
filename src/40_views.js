@@ -3,7 +3,7 @@
 (function () {
   const { h, s, icon, F, nil, HELD, CORPS, CORP_BY, PROP_BY, AREAS, AGE_L, SIZE_L } = RK;
   const U = RK.ui, MET = U.MET, ALL = U.ALL, B = U.builders;
-  const keep = { mapMetric: 'rpt', mapCert: '', areaMetric: 'rpt', areaMode: 'class', reitMetric: 'av', holdSort: 'av', comps: { ci: '港区', age: 25, tsubo: 1500, noi: '' } };
+  const keep = { mapMetric: 'rpt', mapCert: '', group: null, areaMetric: 'rpt', areaMode: 'class', reitMetric: 'av', holdSort: 'av', comps: { ci: '港区', age: 25, tsubo: 1500, noi: '' } };
   const byCorp = new Map(CORPS.map((c) => [c.id, HELD.filter((p) => p.c === c.i)]));
   const AGG = new Map(CORPS.map((c) => [c.id, RK.agg(byCorp.get(c.id))]));
   const C5 = HELD.filter((p) => p.ar === 0);
@@ -29,6 +29,10 @@
       svg.appendChild(s('rect', { x: X(RK.quant(v, 0.25)), y: 19, width: X(RK.quant(v, 0.75)) - X(RK.quant(v, 0.25)), height: 18, rx: 3, fill: 'rgba(200,163,95,.26)' }));
       v.filter((_, i) => i % 5 === 0).forEach((x) => svg.appendChild(s('circle', { cx: X(x), cy: 28, r: 2.2, fill: '#c8a35f' })));
       svg.appendChild(s('line', { x1: X(RK.quant(v, 0.5)), x2: X(RK.quant(v, 0.5)), y1: 12, y2: 44, stroke: '#ecd5a4', 'stroke-width': 1.6 }));
+    } else if (kind === 'group') {
+      const d0 = RK.DEVS[0], x = RK.side(RK.DPROPS.filter((p) => p.d === d0.i)), y = RK.side(byCorp.get(d0.reit.id));
+      [[x.c5, y.c5], [x.tall, y.tall], [1 - x.old, 1 - y.old], [x.fl / 40, y.fl / 40]].forEach(([l, r], i) => { const wl = Math.max(3, Math.min(1, l) * 44), wr = Math.max(3, Math.min(1, r) * 44);
+        svg.appendChild(s('rect', { x: 46 - wl, y: 6 + i * 12, width: wl, height: 6, rx: 3, fill: '#8fbcff' })); svg.appendChild(s('rect', { x: 50, y: 6 + i * 12, width: wr, height: 6, rx: 3, fill: '#c8a35f' })); });
     } else {
       for (const p of C5) { if (nil(p.lat)) continue; const x = ((p.lng - 139.685) / 0.105) * 96, y = 56 - ((p.lat - 35.625) / 0.09) * 56; if (x < 0 || x > 96 || y < 0 || y > 56) continue; svg.appendChild(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (0.55 + Math.sqrt((p.av || 600) / 1000) * 0.22).toFixed(2), fill: '#ecd5a4', 'fill-opacity': 0.72 })); }
     }
@@ -41,6 +45,7 @@
       ['reit', 'この銘柄は、どんなビルを持っている？', '古いビルや地方のビルが多くないか。含み益はどのくらいか。' + CORPS.length + '銘柄を同じ物差しで並べます。', () => U.go('reit')],
       ['area', 'このエリアの賃料や坪単価は、いくらが相場？', 'エリアと築年数の掛け合わせで、賃料水準・評価単価・利回りを一覧にします。', () => U.go('area')],
       ['comps', 'このビルを売るとしたら、いくらになる？', '場所・築年数・広さの近いビルが、いくらで評価されているかを探します。', () => U.go('comps')],
+      ['group', 'デベロッパーは、良いビルを手元に残している？', '三菱地所や三井不動産など' + RK.DEVS.length + '社が自社で持つビルと、グループのJ-REITが持つビルを、立地・築年数・高さで比べます。', () => U.go('group')],
       ['map', 'あのビルやあの街を、数字で話したい。', '取引先の入るビルや話題のエリアを、名前で探すか地図から選びます。', () => U.go('map')],
     ];
     const hero = h('section', { class: 'hero' }, cv,
@@ -54,7 +59,7 @@
         h('section', { class: 'sec' }, head('知りたいことから始める'),
           h('ul', { class: 'qs' }, Q.map(([k, q, d, f]) => h('li', null, h('button', { type: 'button', onclick: f }, h('span', { class: 'qt' }, h('b', null, q), h('span', null, d)), mini(k)))))),
         h('footer', { class: 'foot' },
-          h('div', null, h('h3', null, '収録'), h('p', null, CORPS.length + '投資法人が保有するオフィス' + F.n(HELD.length) + '棟（データベース ' + RK.RAW.ver + '）。各投資法人の決算短信・有価証券報告書・公式サイトの開示値で、決算期は法人により' + span + 'と異なります。その後の取得・譲渡は反映していません。')),
+          h('div', null, h('h3', null, '収録'), h('p', null, CORPS.length + '投資法人が保有するオフィス' + F.n(HELD.length) + '棟と、デベロッパー' + RK.DEVS.length + '社が自社で持つオフィス' + F.n(RK.DPROPS.length) + '棟（データベース ' + RK.RAW.ver + '）。各投資法人の決算短信・有価証券報告書・公式サイトの開示値で、決算期は法人により' + span + 'と異なります。その後の取得・譲渡は反映していません。')),
           h('div', null, h('h3', null, '数字の読み方'), h('p', null, '利回りと含み損益は期末の鑑定評価額を基準にしています。鑑定評価額は実際の売買価格とは異なります。空欄（—）は「開示なし・未収録」で、0ではありません。')),
           h('div', null, h('h3', null, '地図'), h('p', null, '境界は国土数値情報（行政区域データ、国土交通省）を加工して作成。物件の位置は Geolonia 住所データ（CC BY 4.0）による町丁目の代表点です。このアプリは情報の整理を目的としたもので、投資判断の助言ではありません。')))));
     /* 俯瞰の巡回：東京から主要都市へ、ゆっくり視点を移す */
@@ -261,7 +266,7 @@
       h('section', { class: 'sec' },
         h('button', { class: 'back', type: 'button', onclick: () => U.go('reit') }, icon('back'), '銘柄の一覧へ'),
         h('h2', null, c.name.split('投資法人').reduce((acc, t, i) => acc.concat(i ? [h('span', { class: 'nb' }, '投資法人'), t] : [t]), [])), h('p', { class: 'lead' }, '証券コード ' + c.code + '｜' + c.type + '｜スポンサー：' + c.sponsor),
-        h('p', { class: 'say' }, 'オフィスは', h('b', null, F.n(a.n) + '棟・' + F.oku(a.av)), '。鑑定評価額の', h('b', null, F.pct(a.c5, 0)), 'が都心5区、', h('b', null, F.pct(1 - a.tk, 0)), 'が東京圏の外にあります。築30年以上は', h('b', null, F.pct(a.old, 0)), '、含み益率は', h('b', null, F.spct(a.ugr, 1)), 'です。'),
+        h('p', { class: 'say' }, 'オフィスは', h('b', null, F.n(a.n) + '棟・' + F.oku(a.av)), '。鑑定評価額の', h('b', null, F.pct(a.c5, 0)), 1 - a.tk < 0.005 ? 'が都心5区で、すべて東京圏にあります。築30年以上は' : ['が都心5区、', h('b', null, F.pct(1 - a.tk, 0)), 'が東京圏の外にあります。築30年以上は'], h('b', null, F.pct(a.old, 0)), '、含み益率は', h('b', null, F.spct(a.ugr, 1)), 'です。'),
         h('dl', { class: 'kv' },
           kv('含み益率', F.spct(a.ugr, 1), '全体 ' + F.spct(ALL.ugr, 1)), kv('NOI利回り', nil(a.yn) ? RK.ND : F.pct(a.yn, 2), nil(a.yn) ? 'NOIの物件別開示なし' : '全体 ' + F.pct(ALL.yn, 2) + '（' + a.ynN + '棟で算定）'),
           kv('稼働率', F.pct(a.occ, 1), '全体 ' + F.pct(ALL.occ, 1)), kv('粗利回り', nil(a.yg) ? RK.ND : F.pct(a.yg, 2), nil(a.yg) ? '収入の物件別開示なし' : '全体 ' + F.pct(ALL.yg, 2)),
@@ -273,7 +278,7 @@
           h('div', null, h('h3', null, '築年数'), U.stack(mG, RK.ORD5), U.stack(mGall, RK.ORD5, true), U.legend(AGE_L, mG, RK.ORD5)),
           h('div', null, h('h3', null, 'ビルの規模（賃貸可能面積）'), U.stack(mS, RK.ORD5), U.stack(mSall, RK.ORD5, true), U.legend(SIZE_L, mS, RK.ORD5)),
           h('div', null, h('h3', null, '鑑定評価額の大きいビル'), h('div', { class: 'rows' }, top.slice(0, 5).map((p) => U.propRow(p, 'av'))))),
-        h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: () => U.go('map', c.id) }, '保有ビルを地図で見る'))),
+        h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: () => U.go('map', c.id) }, '保有ビルを地図で見る'), RK.DEV_OF.has(c.id) && h('button', { class: 'btn q', type: 'button', onclick: () => U.go('group', RK.DEV_OF.get(c.id).id) }, 'スポンサーの' + RK.DEV_OF.get(c.id).short + 'の自社保有と比べる'))),
       h('section', { class: 'sec' }, head('だれが管理し、いくら掛かっているか'),
         h('div', { class: 'two' },
           h('div', null, h('h3', null, 'PM会社'),
@@ -297,6 +302,57 @@
     drawHold();
     return { el };
   }
+
+  /* ═════════ 系列（デベロッパーの自社保有 と グループREITの保有） ═════════
+     デベロッパーはビルごとの時価・稼働率・収支を開示しないため、両者に共通する立地・築年数・階数・帳簿価額だけで比べる */
+  const byDev = new Map(RK.DEVS.map((d) => [d.id, RK.DPROPS.filter((p) => p.d === d.i)]));
+  const DEVC = '#8fbcff', REITC = '#ecd5a4';
+  B.group = function (arg) {
+    const d = RK.DEV_BY.get(arg || keep.group) || RK.DEVS[0]; keep.group = d.id;
+    const c = d.reit, L = byDev.get(d.id), R = byCorp.get(c.id), a = RK.side(L), b = RK.side(R), ra = AGG.get(c.id), both = L.concat(R);
+    const pct0 = (v) => F.pct(v, 0), yrs = (v) => F.n(v, 0) + '年', fls = (v) => F.n(v, 0) + '階';
+    const cv = h('canvas', { role: 'img', 'aria-label': d.short + 'の自社保有ビル' + a.n + '棟（青いひし形）と、' + c.short + 'の保有ビル' + b.n + '棟（金色の丸）の位置を示す地図。灯りを選ぶと、そのビルの数字が開きます。' });
+    const tip = h('div', { class: 'map-tip', hidden: true, 'aria-hidden': 'true' });
+    const map = RK.MapView(cv, { lite: true, size: (p) => p.bk, onPick: (p) => U.openProp(p), onHover: (p, px, py) => {
+      if (!p) { tip.hidden = true; return; }
+      RK.put(tip, h('b', null, p.n), h('span', null, (p.isDev ? d.short + 'の自社保有' : p.corp.short) + '｜帳簿価額 ' + F.oku(p.bk)));
+      tip.hidden = false; tip.style.setProperty('left', Math.max(8, Math.min(cv.clientWidth - tip.offsetWidth - 8, px + 14)) + 'px'); tip.style.setProperty('top', Math.max(8, py - tip.offsetHeight - 12) + 'px');
+    } });
+    map.setData(both); map.setColor((p) => (p.isDev ? DEVC : REITC), null);
+    const core = both.filter((p) => p.ar <= 1), fitCore = (ms) => map.fit(core.length >= 4 ? core : both, ms, 5200), fitAll = (ms) => map.fit(both, ms, 5200);
+    const key = (cls, t) => h('span', { class: 'own ' + cls }, t);
+    const rows = [
+      ['収録している棟数', a.n, b.n, (v) => F.n(v) + '棟'], ['帳簿価額の合計', a.bk, b.bk, F.oku], ['1棟あたりの帳簿価額（中央値）', a.bkMed, b.bkMed, F.oku],
+      ['都心5区にある割合', a.c5, b.c5, pct0, 1], ['築年数（中央値）', a.age, b.age, yrs], ['築30年以上の割合', a.old, b.old, pct0, 1],
+      ['地上階数（中央値）', a.fl, b.fl, fls], ['地上20階以上の割合', a.tall, b.tall, pct0, 1], ['含み益率（範囲が異なる参考値）', d.ugr, ra.ugr, (v) => F.spct(v, 0)],
+    ];
+    const w = (v, m) => (nil(v) ? '0%' : Math.max(1.5, Math.min(100, (Math.max(0, v) / m) * 100)) + '%');
+    const mirror = h('div', { class: 'mirror' }, h('div', { class: 'mr-h' }, key('d', d.short + 'の自社保有'), key('r', c.short)),
+      rows.map(([k, x, y, f, max], i) => { const m = max || Math.max(x || 0, y || 0) || 1; return h('div', { class: 'mr', css: { '--d': i * 60 + 'ms' } }, h('span', { class: 'mk' }, k), h('b', { class: 'ml num' }, nil(x) ? RK.ND : f(x)), h('span', { class: 'mb l' }, h('i', { css: { width: w(x, m) } })), h('span', { class: 'mb r' }, h('i', { css: { width: w(y, m) } })), h('b', { class: 'mv num' }, nil(y) ? RK.ND : f(y))); }));
+    const dist = (title, labels, ma, mb, colors) => h('div', null, h('h3', null, title), h('p', { class: 'sl' }, key('d', d.short)), U.stack(ma, colors), h('p', { class: 'sl' }, key('r', c.short)), U.stack(mb, colors),
+      U.legend(labels, ma.map((v, i) => [v, mb[i]]), colors, (v) => F.pct(v[0], 0) + '｜' + F.pct(v[1], 0)));
+    const byBk = (l) => l.slice().sort((x, y) => (y.bk || 0) - (x.bk || 0));
+    const shared = L.filter((p) => p.same.length);
+    const el = h('div', { class: 'view' }, h('div', { class: 'wrap' },
+      h('section', { class: 'sec' },
+        head('デベロッパーは、どのビルを手元に残しているか', 'スポンサーであるデベロッパーが自社で持つビルと、そのグループのJ-REITが持つビルを、同じ物差しで並べます。'),
+        h('div', { class: 'ctl' }, U.chips(RK.DEVS.map((x) => [x.id, x.short]), d.id, (k) => U.go('group', k), 'デベロッパーを選ぶ')),
+        h('p', { class: 'say' }, key('d', d.short), ' が自社で持つ ', h('b', null, a.n + '棟'), ' は、', h('b', null, pct0(a.c5)), ' が都心5区にあり、築年数の中央値は ', h('b', null, yrs(a.age)), '、地上階数の中央値は ', h('b', null, fls(a.fl)), '。', key('r', c.short), ' の ', h('b', null, b.n + '棟'), ' は、都心5区が ', h('b', null, pct0(b.c5)), '、築 ', h('b', null, yrs(b.age)), '、', h('b', null, fls(b.fl)), ' です。'),
+        h('div', { class: 'gmap' }, cv, tip,
+          h('div', { class: 'gmap-k' }, key('d', d.short + 'の自社保有'), key('r', c.short), h('span', null, '大きさ＝帳簿価額')),
+          h('div', { class: 'gmap-z' }, h('button', { type: 'button', onclick: () => fitCore(900) }, '都心'), h('button', { type: 'button', onclick: () => fitAll(900) }, '全体'), h('button', { type: 'button', 'aria-label': '拡大', onclick: () => map.zoom(1.7) }, '+'), h('button', { type: 'button', 'aria-label': '縮小', onclick: () => map.zoom(1 / 1.7) }, '−'))),
+        h('p', { class: 'note' }, 'デベロッパー側は、有価証券報告書が「主要な設備」として個別に開示したビルだけです（全保有物件ではなく、大型のビルに偏ります）。REIT側は保有するオフィスの全件です。')),
+      h('section', { class: 'sec' }, head('同じ物差しで比べる', '割合はすべて棟数で数えています。帯の長さは、左右の大きいほうを基準にしています。'), mirror,
+        h('p', { class: 'note' }, '帳簿価額は取得時の価格から償却を引いた会計上の値で、古くから持つビルほど低く出ます。含み益率は、' + d.short + 'が会社全体の賃貸等不動産（オフィス以外や海外を含む）の時価注記、' + c.short + 'がオフィスの鑑定評価額によるもので、範囲が違うため目安としてご覧ください。' + d.short + 'は' + d.period + '、' + c.short + 'は' + c.period + 'の値です。')),
+      h('section', { class: 'sec' }, head('中身の分布', '凡例の数字は「' + d.short + '｜' + c.short + '」の順です（棟数の割合）。'),
+        h('div', { class: 'three' }, dist('立地', AREAS, a.mixA, b.mixA, RK.ORD6), dist('築年数', AGE_L, a.mixG, b.mixG, RK.ORD5), dist('地上階数', RK.FL_L, a.mixF, b.mixF, RK.ORD5))),
+      h('section', { class: 'sec' }, head('帳簿価額の大きいビル', '行を選ぶと、ビルごとの数字が開きます。'),
+        h('div', { class: 'two' }, h('div', null, h('h3', null, key('d', d.short + 'の自社保有')), U.propList(byBk(L), 'bk', 8)), h('div', null, h('h3', null, key('r', c.short)), U.propList(byBk(R), 'bk', 8)))),
+      shared.length ? h('section', { class: 'sec' }, head('デベロッパーとREITの両方に名前があるビル', '同じ建物の持分を、デベロッパーとJ-REITが分け合っている可能性があるビルです（名称の一致による参考。持分の関係は未確認）。'),
+        h('div', { class: 'rows' }, shared.map((p) => U.propRow(p, 'bk', h('span', { class: 'own r' }, [...new Set(p.same.map((q) => q.corp.short))].join('・')))))) : null));
+    setTimeout(() => { map.resize(); map.preset('全国', 0); fitCore(1300); }, 0);
+    return { el, destroy() { map.destroy(); } };
+  };
 
   /* ═════════ 査定（似たビルから） ═════════ */
   B.comps = function (arg) {

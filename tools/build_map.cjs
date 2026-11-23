@@ -6,7 +6,7 @@ const D=JSON.parse(fs.readFileSync(path.join(__dirname,'..','work','geo.json'),'
 const obj=topo.objects['N03-21_210101'];
 const fc=tc.feature(topo,obj);
 const name=p=>{const a=p.N03_003||'',b=p.N03_004||'';return (a.endsWith('市')&&b.endsWith('区'))?a+b:(b||a)};
-const pts=D.props.map(o=>[o.lng,o.lat]);
+const pts=D.props.concat(D.dprops||[]).map(o=>[o.lng,o.lat]);
 function bbox(g){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const w=c=>{if(typeof c[0]==='number'){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])}else c.forEach(w)};w(g.coordinates);return[x0,y0,x1,y1]}
 const KM=6;
 const sel=[];

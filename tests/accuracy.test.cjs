@@ -26,6 +26,13 @@ eq('鑑定評価額合計(兆円)', RK.sum(RK.PROPS, (p) => p.av) / 1e6, exp.rea
 eq('粗利回り算定物件', RK.PROPS.filter((p) => p.yg != null).length, exp.readme.gross);
 eq('費用内訳まで開示', RK.PROPS.filter((p) => p.lv === 'A').length, exp.readme.a);
 eq('環境認証の件数', RK.sum(RK.PROPS, (p) => p.nce), exp.readme.cert);
+// 3') デベロッパー：マスタの数式（収録物件数・延床合計・帳簿価額合計・都心5区の物件数・含み益率）と、物件ごとの築年数・延床あたり帳簿価額
+for (const d of RK.DEVS) { const l = RK.DPROPS.filter((p) => p.d === d.i), e = exp.dev[d.id], gfa = l.some((p) => p.gfa != null) ? RK.sum(l, (p) => p.gfa) : null;
+  eq(d.id + ' 収録物件数', l.length, e[0]); eq(d.id + ' 延床面積合計', gfa, e[1]); eq(d.id + ' 帳簿価額合計', RK.sum(l, (p) => p.bk), e[2]); eq(d.id + ' 都心5区の物件数', l.filter((p) => p.ar === 0).length, e[3]); eq(d.id + ' 含み益率', d.ugr, e[4]);
+  const s = RK.side(l); eq(d.id + ' 棟数(side)', s.n, e[0]); eq(d.id + ' 都心5区割合(side)', s.c5, e[3] / e[0]); }
+if (RK.DPROPS.length !== Object.keys(exp.dprop).length) fails.push('デベロッパー物件数が一致しません');
+for (const p of RK.DPROPS) { const e = exp.dprop[p.id]; eq(p.id + ' 築年数', p.age, e[0]); eq(p.id + ' 延床あたり帳簿価額', p.ppm, e[1]);
+  checks += 3; if (p.lat == null || p.lat < 24 || p.lat > 46) fails.push(p.id + ' 座標なし'); if (!/^D-[A-Z]{3}-\d{2}$/.test(p.id)) fails.push(p.id + ' IDの形式'); if (p.dev.reit !== RK.CORP_BY.get(p.dev.reit.id)) fails.push(p.id + ' 関連REIT'); }
 // 4) 値域と整合（単位の取り違え・添字ずれの検出）
 for (const p of RK.PROPS) {
   checks += 5;
@@ -35,4 +42,4 @@ for (const p of RK.PROPS) {
   if (!/^[A-Z]{3}-[A-Z0-9]{1,5}$/.test(p.id)) fails.push(p.id + ' IDの形式');
   if (p.anoi != null && p.arev != null && p.anoi > p.arev * 1.0001) fails.push(p.id + ' NOIが収入を超過');
 }
-report('正確性（DB v3.2 との突合）', fails, checks);
+report('正確性（DBの数式結果との突合）', fails, checks);

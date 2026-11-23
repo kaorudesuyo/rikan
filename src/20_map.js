@@ -55,8 +55,13 @@ RK.MapView = function (canvas, opt) {
   const glow = document.createElement('canvas'); glow.width = glow.height = 64;
   (function () { const g = glow.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(236,213,164,.30)'); rg.addColorStop(0.4, 'rgba(200,163,95,.09)'); rg.addColorStop(1, 'rgba(200,163,95,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); })();
 
+  /* デベロッパー保有ビルの灯りは、青白いにじみで区別する */
+  const glowB = document.createElement('canvas'); glowB.width = glowB.height = 64;
+  (function () { const g = glowB.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(160,200,255,.30)'); rg.addColorStop(0.4, 'rgba(110,160,235,.09)'); rg.addColorStop(1, 'rgba(110,160,235,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); })();
+  const sizeOf = opt.size || ((p) => p.av);
+
   function setData(list) {
-    dots = list.filter((p) => !nil(p.lat)).map((p) => ({ p, x: G.wx(p.lng), y: G.wy(p.lat), s: Math.sqrt((p.av || 600) / 1000) }));
+    dots = list.filter((p) => !nil(p.lat)).map((p) => ({ p, x: G.wx(p.lng), y: G.wy(p.lat), s: Math.sqrt((sizeOf(p) || 600) / 1000) }));
     dots.sort((a, b) => b.s - a.s); invalidate();
   }
   const sx = (x) => (x - view.x) * view.k + W / 2, sy = (y) => (y - view.y) * view.k + H / 2;
@@ -99,12 +104,14 @@ RK.MapView = function (canvas, opt) {
 
     /* 物件の灯り */
     ctx.globalCompositeOperation = 'lighter';
-    for (const d of dots) { const x = sx(d.x), y = sy(d.y); if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue; const r = rad(d, z) * 3.4 + 3; ctx.drawImage(glow, x - r, y - r, r * 2, r * 2); }
+    for (const d of dots) { const x = sx(d.x), y = sy(d.y); if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue; const r = rad(d, z) * 3.4 + 3; ctx.drawImage(d.p.isDev ? glowB : glow, x - r, y - r, r * 2, r * 2); }
     ctx.globalCompositeOperation = 'source-over';
     for (const d of dots) {
       const x = sx(d.x), y = sy(d.y); if (x < -30 || x > W + 30 || y < -30 || y > H + 30) continue;
       const r = rad(d, z), c = colorOf ? colorOf(d.p) : '#c8a35f';
-      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832);
+      ctx.beginPath();
+      if (d.p.isDev) { const q = r * 1.18; ctx.moveTo(x, y - q); ctx.lineTo(x + q, y); ctx.lineTo(x, y + q); ctx.lineTo(x - q, y); ctx.closePath(); }   /* デベロッパー保有はひし形 */
+      else ctx.arc(x, y, r, 0, 6.2832);
       if (c) { ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(7,7,8,.85)'; ctx.stroke(); }
       else { ctx.fillStyle = 'rgba(7,7,8,.7)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,143,152,.75)'; ctx.stroke(); }
     }
@@ -171,7 +178,13 @@ RK.MapView = function (canvas, opt) {
 
   /* 操作 */
   const ac = new AbortController(), sig = { signal: ac.signal };
-  if (!opt.ambient) {
+  if (opt.lite) {      /* ページの途中に置く地図：スクロールを妨げないよう、選ぶ操作だけを受け付ける（移動・拡大はボタンで行う） */
+    const pos = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }; let d0 = null;
+    canvas.addEventListener('pointerdown', (e) => { d0 = { p: pos(e), t: performance.now() }; }, sig);
+    canvas.addEventListener('pointerup', (e) => { if (!d0) return; const q = pos(e), near = Math.hypot(q[0] - d0.p[0], q[1] - d0.p[1]) < 8 && performance.now() - d0.t < 600; d0 = null; if (near) { const p = hit(q[0], q[1]); if (p && opt.onPick) opt.onPick(p); } }, sig);
+    canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const q = pos(e), hp = hit(q[0], q[1]); canvas.style.setProperty('cursor', hp ? 'pointer' : ''); if (opt.onHover) opt.onHover(hp, q[0], q[1]); }, sig);
+    canvas.addEventListener('pointerleave', () => { if (opt.onHover) opt.onHover(null); }, sig);
+  } else if (!opt.ambient) {
     const pts = new Map(); let down = null, pinch = 0;
     const pos = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     canvas.addEventListener('pointerdown', (e) => { try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* 取り込めない環境でも操作は続行できる */ } const p = pos(e); pts.set(e.pointerId, p); if (anim) { cancelAnimationFrame(anim.id); anim = null; } if (pts.size === 1) down = { p, t: performance.now(), moved: false }; else { down = null; const a = [...pts.values()]; pinch = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); } }, sig);

@@ -1,6 +1,6 @@
 # セキュリティ方針と検査結果
 
-対象：利瞰 RIKAN v2.1（静的サイト。GitHub → Netlify で配信）　検査日：2026年11月14日
+対象：利瞰 RIKAN v2.2（静的サイト。GitHub → Netlify で配信）　検査日：2026年11月14日・23日（再監査）
 
 ## 1. このシステムに「ないもの」
 
@@ -40,7 +40,8 @@
 - **URL**：ハッシュは正規表現で形式を限定し、IDは収録データに存在するものだけを受理
 - **HTTPヘッダー**：HSTS（2年・preload）、`X-Frame-Options: DENY`＋`frame-ancestors 'none'`、`nosniff`、`Referrer-Policy: no-referrer`、
   COOP／COEP／CORP、Permissions-Policy（カメラ・位置情報などを全拒否）
-- **CI**：権限は読み取りのみ、`npm install` なし、生成物とソースの一致を検査
+- **CI**：権限は読み取りのみ、`npm install` なし、生成物とソースの一致を検査。使用する Actions はタグではなく**コミットSHAで固定**し（タグの付け替えによる混入を防ぐ）、更新は Dependabot がプルリクエストで提案する
+- **再現可能なビルド**：同じソースから毎回まったく同じ `index.html` ができることを試験で確認（配布物が改ざんされていないかを、ビルドし直して照合できる）
 
 ## 4. ペネトレーションテストの結果（`npm run test:browser`）
 
@@ -55,7 +56,15 @@
 | 情報の持ち出し | `fetch`・画像ビーコン・`sendBeacon`・WebSocket・Worker・iframe・フォーム送信で外部へ送信 | 外部への要求は0件 |
 | クリックジャッキング | 別オリジンのページから iframe で埋め込み | 表示されない |
 | 探索・パストラバーサル | PHP・WordPress・`.env`・`.git`・ソース類など36パス、`../` の符号化違い11種 | すべて 404／400 |
+| ファジング | でたらめなURL 1,500件、でたらめな検索語 800件、結合文字2万字の検索語 | 例外0件、画面は正常、検索は1.5秒以内に応答 |
 | HTTPメソッド | POST・PUT・DELETE・PATCH・TRACE・OPTIONS | すべて 405（確認用サーバー） |
+
+2026年11月23日の再監査（v2.2）で追加したもの
+
+- 新しい画面（`#/group/…`）とデベロッパー保有ビルのID（`D-…`）を、URL注入・データ汚染・連続遷移の試験対象に追加。成立0件
+- CIの Actions をコミットSHAで固定（従来は `@v4` のタグ指定）、Dependabot を追加
+- 再現可能なビルドの検査、ルーターと検索のファジングを追加
+- コード中で使わないことを検査するAPIを追加（`location.search`・`document.referrer`・`window.name`・`postMessage` の受信・クリップボード・位置情報・通知・Service Worker）
 
 この過程で見つけて直したもの
 

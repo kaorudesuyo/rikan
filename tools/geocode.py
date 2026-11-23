@@ -44,7 +44,7 @@ def numtok(s):
     m=re.match(r'([0-9]+)[-−‐ー]',s)
     if m: return int(m.group(1))
     return None
-for o in D['props']:
+for o in D['props']+D.get('dprops',[]):
     pf=o['pf']; ad=unicodedata.normalize('NFKC',o['ad'] or '')
     # 市区町村の特定: 住所の先頭から最長一致
     ad=ad.replace('浜松市中央区','浜松市中区')
