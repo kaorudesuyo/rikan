@@ -33,6 +33,11 @@ for (const d of RK.DEVS) { const l = RK.DPROPS.filter((p) => p.d === d.i), e = e
 if (RK.DPROPS.length !== Object.keys(exp.dprop).length) fails.push('デベロッパー物件数が一致しません');
 for (const p of RK.DPROPS) { const e = exp.dprop[p.id]; eq(p.id + ' 築年数', p.age, e[0]); eq(p.id + ' 延床あたり帳簿価額', p.ppm, e[1]);
   checks += 3; if (p.lat == null || p.lat < 24 || p.lat > 46) fails.push(p.id + ' 座標なし'); if (!/^D-[A-Z]{3}-\d{2}$/.test(p.id)) fails.push(p.id + ' IDの形式'); if (p.dev.reit !== RK.CORP_BY.get(p.dev.reit.id)) fails.push(p.id + ' 関連REIT'); }
+// 3'') 最寄り駅：記録された距離が座標から計算した距離と合い、もっと近い駅が他にないこと（1km以内）
+{ const dist = (a, b, c, d) => Math.hypot((b - d) * 111320 * Math.cos(((a + c) / 2) * Math.PI / 180), (a - c) * 110940); let n = 0;
+  for (const p of RK.PROPS.concat(RK.DPROPS)) { let best = null, bd = 1e9; for (const st of RK.STATIONS) { const m = dist(p.lat, p.lng, st.lat, st.lng); if (m < bd) { bd = m; best = st; } }
+    checks += 2; if (p.sta) { n++; if (Math.abs(dist(p.lat, p.lng, p.sta.lat, p.sta.lng) - p.stad) > 20) fails.push(p.id + ' 最寄り駅までの距離'); if (bd < p.stad - 20) fails.push(p.id + ' もっと近い駅がある: ' + best.name); } else if (bd < 980) fails.push(p.id + ' 1km以内に駅があるのに未割当'); }
+  eq('最寄り駅のある物件数', n, RK.PROPS.concat(RK.DPROPS).filter((p) => p.sta).length); eq('駅ごとのREIT棟数の合計', RK.STATIONS.reduce((a, st) => a + st.reit.length, 0), RK.HELD.filter((p) => p.sta).length); }
 // 4) 値域と整合（単位の取り違え・添字ずれの検出）
 for (const p of RK.PROPS) {
   checks += 5;

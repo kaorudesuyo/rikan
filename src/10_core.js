@@ -79,6 +79,19 @@ const RK = (function () {
   });
   const DPROP_BY = new Map(DPROPS.map((p) => [p.id, p]));
   for (const p of PROPS) p.flB = flBand(p.fl);
+  /* ---------- 駅と路線 ----------
+     最寄り駅は、町丁目の代表点から直線で最も近い駅（1km以内）。番地の位置ではないため目安として扱う */
+  const RL = window.__RAIL__;
+  const LINES = RL.ln.map((a, i) => ({ i, name: a[0], color: a[1], segs: a[2], reit: [], dev: [] }));
+  const STATIONS = RL.st.map((a, i) => ({ i, name: a[0].replace(/\(.+\)$/, ''), lat: a[1], lng: a[2], lines: a[3].map((j) => LINES[j]), reit: [], dev: [] }));
+  for (const st of STATIONS) st.key = norm(st.name);
+  for (const p of PROPS.concat(DPROPS)) {
+    const m = Object.prototype.hasOwnProperty.call(RL.pm, p.id) ? RL.pm[p.id] : null;
+    p.sta = m ? STATIONS[m[0]] : null; p.stad = m ? m[1] : null;
+    if (p.sta && p.held) { const k = p.isDev ? 'dev' : 'reit'; p.sta[k].push(p); for (const l of p.sta.lines) l[k].push(p); }
+  }
+  const staText = (p) => (p.sta ? p.sta.name + '駅（約' + NF[0].format(p.stad) + 'm）' + (p.sta.lines.length ? '｜' + p.sta.lines.slice(0, 4).map((l) => l.name).join('・') + (p.sta.lines.length > 4 ? ' ほか' : '') : '') : '1km以内に駅なし');
+
   /* 片側（デベロッパー保有 または REIT保有）の要約。割合はすべて棟数ベース */
   function side(list) {
     const share = (f, among) => { const l = among ? list.filter(among) : list; return l.length ? l.filter(f).length / l.length : null; };
@@ -194,5 +207,5 @@ const RK = (function () {
   const ORD6 = ['#f1dcae', '#d5b575', '#b08e50', '#86693a', '#5d4d2f', '#3a3122'];
   const CAT = ['#c98500', '#3987e5', '#d95926', '#199e70', '#9085e9'];   // 識別用（検証済みの並び順）
 
-  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, CAT, CERT, certOf };
+  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, STATIONS, LINES, staText, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, CAT, CERT, certOf };
 })();

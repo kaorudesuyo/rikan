@@ -27,6 +27,7 @@ src/30_ui.js       ルーター、検索、シート、物件カード
 src/40_views.js    5つの画面
 src/data.json      物件・法人・市場指標（tools/build_data.py が生成）
 src/map.json       市区町村・都道府県の境界（tools/build_map.cjs が生成）
+src/rail.json      駅・路線の形状と、物件ごとの最寄り駅（tools/build_rail.py が生成）
 build.mjs          結合して public/index.html と public/_headers を生成
 tests/             正確性・静的検査・座標・操作・ペネトレーションテスト
 tools/             データ生成、確認用サーバー
@@ -57,6 +58,7 @@ python3 tools/export.py     <DBのxlsx>              # 分析ビューの数式�
 python3 tools/geocode.py    <Geolonia latest.csv>   # 住所 → 町丁目の代表点
 node    tools/build_map.cjs <N03-21_210101.json>    # 境界データ（対象の市区町村が変わったときだけ）
 python3 tools/build_data.py <DBのxlsx>              # src/data.json と tests/expected.json
+python3 tools/build_rail.py <station_database の out/main>   # 駅・路線と最寄り駅（build_data の後に実行する）
 npm test
 python3 tools/crosscheck.py <DBのxlsx> tests/crosscheck.json   # 画面固有の集計を Excel から独立に再計算して照合
 ```
@@ -75,5 +77,6 @@ python3 tools/crosscheck.py <DBのxlsx> tests/crosscheck.json   # 画面固有�
 - 物件データ：各投資法人の決算短信・有価証券報告書・公式サイト、デベロッパー各社の有価証券報告書「主要な設備の状況」と公式サイト（データベース v3.10）
 - 境界：国土数値情報（行政区域データ、国土交通省）を加工（スマートニュース メディア研究所の軽量化データを利用）
 - 位置：Geolonia 住所データ（CC BY 4.0）。町丁目の代表点であり、番地の位置ではない
+- 駅・路線：station_database（Seo-4d696b75、CC BY 4.0）。路線の形状は国土数値情報（鉄道データ）を加工したもの。最寄り駅は、町丁目の代表点から直線で最も近い駅（1km以内）による目安
 
 情報の整理を目的としたもので、投資判断の助言ではありません。セキュリティの方針と検査結果は `SECURITY.md` を参照してください。

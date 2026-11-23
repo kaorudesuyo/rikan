@@ -148,7 +148,7 @@ RK.ui = (function () {
     b.appendChild(h('h3', null, '建物'));
     b.appendChild(h('dl', { class: 'dl' }, dd('竣工', p.by ? F.ym(p.by) : nil(p.yr) ? RK.ND : p.yr + '年'), dd('階数', nil(p.fl) ? RK.ND : '地上' + p.fl + '階' + (p.bf ? '・地下' + p.bf + '階' : '')),
       dd('延床面積（有価証券報告書）', F.m2(p.gfa)), dd('面積の基準', p.basis || RK.ND), dd('延床面積（建物全体）', nil(p.gfa_all) ? '未収録' : F.m2(p.gfa_all)), dd('敷地面積', F.m2(p.site)),
-      dd('用途', p.use || '記載なし'), dd('保有会社', p.hold || RK.ND), p.own && dd('権利の付記', p.own)));
+      dd('最寄り駅（目安）', RK.staText(p)), dd('用途', p.use || '記載なし'), dd('保有会社', p.hold || RK.ND), p.own && dd('権利の付記', p.own)));
     if (p.same.length) {
       b.appendChild(h('h3', null, '同じ名前のJ-REIT保有ビル', h('small', null, '名称の一致による参考。持分の関係は未確認')));
       b.appendChild(h('div', { class: 'rows' }, p.same.map((q) => propRow(q, 'av'))));
@@ -214,7 +214,7 @@ RK.ui = (function () {
     b.appendChild(h('h3', null, '建物'));
     b.appendChild(h('dl', { class: 'dl' }, dd('竣工', F.ym(p.by) + (nil(p.age) ? '' : '（築' + F.n(p.age, 1) + '年）')), dd('階数', nil(p.fl) ? RK.ND : '地上' + p.fl + '階' + (p.bf ? '・地下' + p.bf + '階' : '')),
       dd('延床面積（建物全体）', F.m2(p.gfa)), dd('賃貸可能面積', F.m2(p.nla) + (nil(p.tsubo) ? '' : '（' + F.tsubo(p.tsubo) + '）')), dd('敷地面積', F.m2(p.site)),
-      dd('所有形態', p.own || RK.ND), dd('持分割合', nil(p.sh) ? '未収録' : F.pct(p.sh, 1)), dd('テナント数', nil(p.tn) ? RK.ND : F.n(p.tn)), dd('地震PML', F.pct(p.pml, 1))));
+      dd('最寄り駅（目安）', RK.staText(p)), dd('所有形態', p.own || RK.ND), dd('持分割合', nil(p.sh) ? '未収録' : F.pct(p.sh, 1)), dd('テナント数', nil(p.tn) ? RK.ND : F.n(p.tn)), dd('地震PML', F.pct(p.pml, 1))));
 
     /* 認証・PM */
     b.appendChild(h('h3', null, '環境認証とPM会社'));
@@ -292,9 +292,11 @@ RK.ui = (function () {
       const ps = pool.filter((p) => p.key.includes(q)); ps.sort((a, b) => (RK.norm(b.n).startsWith(q) - RK.norm(a.n).startsWith(q)) || (b.av || b.bk || 0) - (a.av || a.bk || 0));
       if (ds.length) { out.appendChild(h('h3', null, 'デベロッパー')); out.appendChild(h('div', { class: 'rows' }, ds.map((d) => h('button', { type: 'button', onclick: () => { closeFind(); go('group', d.id, null); } }, h('span', { class: 'pn' }, d.name), h('span', { class: 'pv num' }, d.code), h('span', { class: 'pm' }, h('span', null, d.reit.short + 'のスポンサー'), h('span', null, '自社保有とグループREITを比べる')))))); }
       if (cs.length) { out.appendChild(h('h3', null, '銘柄')); out.appendChild(h('div', { class: 'rows' }, cs.map((c) => h('button', { type: 'button', onclick: () => { closeFind(); go('reit', c.id, null); } }, h('span', { class: 'pn' }, c.name), h('span', { class: 'pv num' }, c.code), h('span', { class: 'pm' }, h('span', null, c.type), h('span', null, 'スポンサー：' + c.sponsor)))))); }
+      const ss = onPick ? [] : RK.STATIONS.filter((x) => x.key.includes(q) && x.reit.length).sort((x, y) => (y.key === q) - (x.key === q) || y.reit.length - x.reit.length).slice(0, 5);
+      if (ss.length) { out.appendChild(h('h3', null, '駅')); out.appendChild(h('div', { class: 'rows' }, ss.map((x) => h('button', { type: 'button', onclick: () => { closeFind(); RK.ui.focus = { station: x }; go('map', null, null); } }, h('span', { class: 'pn' }, x.name + '駅'), h('span', { class: 'pv num' }, F.n(x.reit.length) + '棟'), h('span', { class: 'pm' }, h('span', null, x.lines.slice(0, 4).map((l) => l.name).join('・') || '地図で開く')))))); }
       if (ws.length) { out.appendChild(h('h3', null, 'エリア')); out.appendChild(h('div', { class: 'rows' }, ws.map((w) => h('button', { type: 'button', onclick: () => { closeFind(); RK.ui.focus = { ward: w }; go('map', null, null); } }, h('span', { class: 'pn' }, w.pf + w.name), h('span', { class: 'pv num' }, F.n(w.list.length) + '棟'), h('span', { class: 'pm' }, h('span', null, '地図で開く')))))); }
       if (ps.length) { out.appendChild(h('h3', null, '物件（' + F.n(ps.length) + '件）')); out.appendChild(h('div', { class: 'rows' }, ps.slice(0, 40).map((p) => propRow(p, 'av', null, pick)))); }
-      if (!cs.length && !ds.length && !ws.length && !ps.length) out.appendChild(h('p', { class: 'hint' }, '「' + input.value.slice(0, 40) + '」に一致するものは見つかりませんでした。ビル名の一部や、区の名前でお試しください。'));
+      if (!cs.length && !ds.length && !ws.length && !ss.length && !ps.length) out.appendChild(h('p', { class: 'hint' }, '「' + input.value.slice(0, 40) + '」に一致するものは見つかりませんでした。ビル名の一部や、区の名前でお試しください。'));
     }
     input.addEventListener('input', draw);
     findEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFind(); else trap(e, findEl); });

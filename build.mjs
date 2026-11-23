@@ -51,7 +51,7 @@ function build() {
   if (/<!--(ICONS|SPLASH|MARK)-->/.test(head + body)) throw new Error('差し込み位置が残っています');
   if (/\sstyle\s*=/.test(head + body)) throw new Error('style属性は使えません（CSPで遮断されます）');
   const scripts = [
-    'window.__DATA__=' + embedJSON(dataRaw) + ';window.__MAP__=' + embedJSON(read('map.json')) + ';',
+    'window.__DATA__=' + embedJSON(dataRaw) + ';window.__MAP__=' + embedJSON(read('map.json')) + ';window.__RAIL__=' + embedJSON(read('rail.json')) + ';',
     read('10_core.js'), read('20_map.js'), read('30_ui.js'), read('40_views.js'),
   ];
   for (const s of scripts.slice(1)) {

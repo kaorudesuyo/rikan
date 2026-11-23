@@ -31,6 +31,8 @@ for (const d of RK.DEVS) for (const k of ['id', 'name', 'short', 'code', 'period
 ok(new Set(RK.DPROPS.map((p) => p.id)).size === RK.DPROPS.length && !RK.DPROPS.some((p) => RK.PROP_BY.has(p.id)), 'デベロッパー物件IDが重複');
 for (const c of RK.CORPS) for (const k of ['id', 'code', 'name', 'short', 'type', 'sponsor', 'period']) { checks++; if (/[<>\u0000-\u001f]/.test(c[k])) fails.push(c.id + '.' + k + ' に不正な文字'); }
 ok(new Set(RK.PROPS.map((p) => p.id)).size === RK.PROPS.length, '物件IDが重複');
+for (const st of RK.STATIONS) { checks++; if (/[<>\u0000-\u001f\u007f]|javascript:/i.test(st.name) || !(st.lat > 24 && st.lat < 46)) fails.push('駅データに不正な値: ' + String(st.name).slice(0, 20)); }
+for (const l of RK.LINES) { checks++; if (/[<>\u0000-\u001f\u007f]/.test(l.name) || !/^#[0-9a-fA-F]{6}$/.test(l.color)) fails.push('路線データに不正な値: ' + String(l.name).slice(0, 20) + ' ' + l.color); }
 // リポジトリ：サーバー側で動くもの・秘密情報・不要な配布物がないこと
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' || e.name === '.git' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const files = walk(ROOT).map((f) => path.relative(ROOT, f));

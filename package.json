@@ -1,6 +1,6 @@
 {
   "name": "rikan-app",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "利瞰 RIKAN — J-REITのオフィスビルを俯瞰する。外部依存ゼロの静的アプリ",
   "private": true,
   "type": "module",

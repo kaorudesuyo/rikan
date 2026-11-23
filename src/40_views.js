@@ -3,7 +3,7 @@
 (function () {
   const { h, s, icon, F, nil, HELD, CORPS, CORP_BY, PROP_BY, AREAS, AGE_L, SIZE_L } = RK;
   const U = RK.ui, MET = U.MET, ALL = U.ALL, B = U.builders;
-  const keep = { mapMetric: 'rpt', mapCert: '', group: null, areaMetric: 'rpt', areaMode: 'class', reitMetric: 'av', holdSort: 'av', comps: { ci: '港区', age: 25, tsubo: 1500, noi: '' } };
+  const keep = { mapMetric: 'rpt', mapCert: '', group: null, rail: true, areaMetric: 'rpt', areaMode: 'class', reitMetric: 'av', holdSort: 'av', comps: { ci: '港区', age: 25, tsubo: 1500, noi: '' } };
   const byCorp = new Map(CORPS.map((c) => [c.id, HELD.filter((p) => p.c === c.i)]));
   const AGG = new Map(CORPS.map((c) => [c.id, RK.agg(byCorp.get(c.id))]));
   const C5 = HELD.filter((p) => p.ar === 0);
@@ -61,7 +61,7 @@
         h('footer', { class: 'foot' },
           h('div', null, h('h3', null, '収録'), h('p', null, CORPS.length + '投資法人が保有するオフィス' + F.n(HELD.length) + '棟と、デベロッパー' + RK.DEVS.length + '社が自社で持つオフィス' + F.n(RK.DPROPS.length) + '棟（データベース ' + RK.RAW.ver + '）。各投資法人の決算短信・有価証券報告書・公式サイトの開示値で、決算期は法人により' + span + 'と異なります。その後の取得・譲渡は反映していません。')),
           h('div', null, h('h3', null, '数字の読み方'), h('p', null, '利回りと含み損益は期末の鑑定評価額を基準にしています。鑑定評価額は実際の売買価格とは異なります。空欄（—）は「開示なし・未収録」で、0ではありません。')),
-          h('div', null, h('h3', null, '地図'), h('p', null, '境界は国土数値情報（行政区域データ、国土交通省）を加工して作成。物件の位置は Geolonia 住所データ（CC BY 4.0）による町丁目の代表点です。このアプリは情報の整理を目的としたもので、投資判断の助言ではありません。')))));
+          h('div', null, h('h3', null, '地図'), h('p', null, '境界は国土数値情報（行政区域データ、国土交通省）を加工して作成。物件の位置は Geolonia 住所データ（CC BY 4.0）による町丁目の代表点です。駅と路線は station_database（Seo-4d696b75、CC BY 4.0）で、路線の形状は国土数値情報（鉄道データ）を加工したものです。このアプリは情報の整理を目的としたもので、投資判断の助言ではありません。')))));
     /* 俯瞰の巡回：東京から主要都市へ、ゆっくり視点を移す */
     const stops = [['東京都心', '東京都心', 1, C5], ['横浜', '横浜', 1.5, HELD.filter((p) => p.ci === '横浜市')], ['名古屋', '名古屋', 1.7, HELD.filter((p) => p.ci === '名古屋市')], ['大阪', '大阪', 1.6, HELD.filter((p) => p.ci === '大阪市')], ['福岡', '福岡', 1.8, HELD.filter((p) => p.ci === '福岡市')], ['札幌', '札幌', 1.8, HELD.filter((p) => p.ci === '札幌市')], ['仙台', '仙台', 1.8, HELD.filter((p) => p.ci === '仙台市')]];
     let ti = 0, timer = 0, seen = true;
@@ -86,15 +86,16 @@
     const card = h('div'), leg = h('div', { class: 'map-leg' }), tip = h('div', { class: 'map-tip', hidden: true, 'aria-hidden': 'true' });
     const selCorp = h('select', { 'aria-label': '銘柄で絞り込む', onchange: () => { corp = selCorp.value; paint(); hide(); if (corp) map.fit(list(), 900, 6000); } }, h('option', { value: '' }, 'すべての銘柄'), CORPS.map((c) => h('option', { value: c.id, selected: c.id === corp }, c.short)));
     const selGo = h('select', { 'aria-label': 'エリアへ移動', onchange: () => { if (selGo.value) { map.preset(selGo.value, 1500); selGo.value = ''; } } }, h('option', { value: '' }, 'エリアへ移動'), Object.keys(RK.geo.PRESET).map((k) => h('option', { value: k }, k)));
+    const railBtn = h('button', { class: 'jp', type: 'button', 'aria-pressed': String(keep.rail), 'aria-label': '駅と路線を表示', onclick: () => { keep.rail = !keep.rail; railBtn.setAttribute('aria-pressed', String(keep.rail)); map.setRail(keep.rail); if (!keep.rail) map.selectStation(null); } }, '駅');
     const el = h('div', { class: 'view mapv' }, cv, tip,
       h('div', { class: 'map-top' },
         U.chips([['rpt', '賃料水準'], ['up', '評価単価'], ['yn', 'NOI利回り'], ['age', '築年数'], ['cert', '環境認証']], metric, (k) => { metric = keep.mapMetric = k; hide(); paint(); }, '色分けする指標'),
         h('div', { class: 'map-sel' }, selCorp, selGo)),
       leg,
-      h('div', { class: 'map-zoom' }, h('button', { type: 'button', 'aria-label': '拡大', onclick: () => map.zoom(1.8) }, '+'), h('button', { type: 'button', 'aria-label': '縮小', onclick: () => map.zoom(1 / 1.8) }, '−'), h('button', { class: 'jp', type: 'button', 'aria-label': '全国を表示', onclick: () => map.preset('全国', 1100) }, '全国')),
+      h('div', { class: 'map-zoom' }, h('button', { type: 'button', 'aria-label': '拡大', onclick: () => map.zoom(1.8) }, '+'), h('button', { type: 'button', 'aria-label': '縮小', onclick: () => map.zoom(1 / 1.8) }, '−'), h('button', { class: 'jp', type: 'button', 'aria-label': '全国を表示', onclick: () => map.preset('全国', 1100) }, '全国'), railBtn),
       card);
     const list = () => (corp ? byCorp.get(corp) : HELD);
-    const hide = () => { card.replaceChildren(); el.classList.remove('has-card'); map.select(null); map.selectWard(null); };
+    const hide = () => { card.replaceChildren(); el.classList.remove('has-card'); map.select(null); map.selectWard(null); map.selectStation(null); };
     const show = (n) => { RK.put(card, n); el.classList.add('has-card'); };
     const x = () => h('button', { class: 'x', type: 'button', 'aria-label': '閉じる', onclick: hide }, icon('x'));
     const tri = (a) => h('dl', { class: 'tri' }, a.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))));
@@ -116,6 +117,14 @@
         tri([['鑑定評価額', F.oku(p.av)], ['NOI利回り', F.pct(p.yn, 2)], ['月坪収入単価', F.yen(p.rpt)]]),
         h('button', { class: 'go', type: 'button', onclick: () => U.openProp(p) }, 'このビルをくわしく見る')));
     }
+    function pickSta(st) {
+      const l = (corp ? st.reit.filter((p) => p.corp.id === corp) : st.reit), md = (k) => { const a = RK.vals(l, MET[k].f); return a.length >= 3 ? MET[k].fmt(RK.quant(a, 0.5)) : RK.ND; };
+      map.select(null); map.selectWard(null); map.selectStation(st); tip.hidden = true;
+      show(h('div', { class: 'map-card' }, h('div', { class: 'mc-h' }, h('h3', null, st.name + '駅', h('small', null, st.lines.length ? st.lines.map((x) => x.name).join('・') : '路線の情報なし')), x()),
+        tri([['ここが最寄りのビル', F.n(l.length) + '棟'], ['月坪収入単価', md('rpt')], ['評価単価（坪）', md('up')]]),
+        h('p', { class: 'note mc-n' }, '町丁目の代表点から直線で最も近い駅（1km以内）として数えた目安です。'),
+        l.length ? h('button', { class: 'go', type: 'button', onclick: () => U.openList(st.name + '駅が最寄りのビル', F.n(l.length) + '棟（直線距離による目安）', l, metric === 'cert' ? 'av' : metric) }, F.n(l.length) + '棟を一覧で見る') : null));
+    }
     function pickWard(g) {
       if (!g) { hide(); return; }
       const w = U.WARDS.find((q) => q.key === g.p + g.n);
@@ -126,7 +135,7 @@
         tri([['月坪収入単価', md('rpt')], ['評価単価（坪）', md('up')], ['NOI利回り', md('yn')]]),
         h('button', { class: 'go', type: 'button', onclick: () => U.openList(w.pf + w.name, '収録 ' + F.n(w.list.length) + '棟', w.list, metric === 'cert' ? 'av' : metric) }, F.n(w.list.length) + '棟を一覧で見る')));
     }
-    const map = RK.MapView(cv, { onPick: pickProp, onArea: pickWard, onHover: hover });
+    const map = RK.MapView(cv, { onPick: pickProp, onArea: pickWard, onStation: pickSta, onHover: hover, staCount: (st) => (corp ? st.reit.filter((p) => p.corp.id === corp).length : st.reit.length) });
     function paint() {
       map.setData(list());
       requestAnimationFrame(() => { const on = leg.querySelector('.chips [aria-pressed=true]'); if (on) on.parentNode.scrollLeft = Math.max(0, on.offsetLeft - 14); });
@@ -153,8 +162,9 @@
       }
     }
     setTimeout(() => {
-      map.resize(); paint(); const f = U.focus; U.focus = null;
+      map.resize(); map.setRail(keep.rail); paint(); const f = U.focus; U.focus = null;
       if (f && f.prop) { map.to(f.prop.lng, f.prop.lat, 5200, 0); pickProp(f.prop); }
+      else if (f && f.station) { keep.rail = true; railBtn.setAttribute('aria-pressed', 'true'); map.setRail(true); map.to(f.station.lng, f.station.lat, 6400, 0); pickSta(f.station); }
       else if (f && f.ward) { map.preset('全国', 0); map.fit(f.ward.list, 0, 7000); pickWard(RK.geo.wardBy.get(f.ward.key) || null); }
       else if (corp) { map.preset('全国', 0); map.fit(list(), 1000, 6000); }
       else { map.preset('全国', 0); map.preset('東京都心', 1300); }
@@ -169,7 +179,7 @@
     const el = h('div', { class: 'view' }, h('div', { class: 'wrap' }, h('section', { class: 'sec' },
       head('エリア×築年数で見る相場', 'REITが持つビルの中央値です。マスを選ぶと、そこに入るビルの一覧が開きます。'),
       h('div', { class: 'ctl' }, U.chips([['rpt', '賃料水準'], ['up', '評価単価'], ['yn', 'NOI利回り'], ['occ', '稼働率']], mk, (k) => { mk = keep.areaMetric = k; draw(); }, '指標'),
-        U.seg([['class', 'エリア区分'], ['city', '市・区']], mode, (k) => { mode = keep.areaMode = k; draw(); }, '行の切り口')),
+        U.seg([['class', 'エリア区分'], ['city', '市・区'], ['sta', '駅'], ['line', '路線']], mode, (k) => { mode = keep.areaMode = k; draw(); }, '行の切り口')),
       box)));
     function cellVal(list) {
       if (mk === 'occ') { const r = RK.ratio(list, (p) => (nil(p.occ) ? null : p.nla * p.occ), (p) => (nil(p.occ) ? null : p.nla)); return { v: r.v, n: r.n }; }
@@ -177,7 +187,8 @@
     }
     function draw() {
       const m = MET[mk];
-      const rows = mode === 'class' ? AREAS.map((a, i) => ({ name: a, list: HELD.filter((p) => p.ar === i), cls: true })) : cityList.filter((c) => c.list.length >= 5).map((c) => ({ name: c.name, list: c.list, cls: false }));
+      const top = (arr) => arr.filter((o) => o.reit.length >= 5).sort((x, y) => y.reit.length - x.reit.length).slice(0, 24);
+      const rows = mode === 'sta' ? top(RK.STATIONS).map((o) => ({ name: o.name + '駅', list: o.reit, cls: false })) : mode === 'line' ? top(RK.LINES).map((o) => ({ name: o.name, list: o.reit, cls: false })) : mode === 'class' ? AREAS.map((a, i) => ({ name: a, list: HELD.filter((p) => p.ar === i), cls: true })) : cityList.filter((c) => c.list.length >= 5).map((c) => ({ name: c.name, list: c.list, cls: false }));
       const data = rows.map((r) => ({ r, cells: [0, 1, 2, 3, 4].map((b) => { const l = r.list.filter((p) => p.ageB === b); return Object.assign({ list: l }, cellVal(l)); }), all: Object.assign({ list: r.list }, cellVal(r.list)) }));
       const vs = []; data.forEach((d) => d.cells.concat([d.all]).forEach((c) => { if (c.n >= 3) vs.push(c.v); })); vs.sort((a, b) => a - b);
       const lo = RK.quant(vs, 0.04), hi = RK.quant(vs, 0.96);
@@ -196,6 +207,7 @@
           : mk === 'up' ? '評価単価は、期末の鑑定評価額を賃貸可能面積（坪）で割った値です。区分所有や共有のビルは、分子と分母の範囲が法人の開示基準によって異なります。'
             : mk === 'yn' ? 'NOI利回りは、年換算したNOIを期末の鑑定評価額で割った値です。期中に取得・譲渡したビルと、NOIを開示していない法人のビルは含みません。'
               : '稼働率は、賃貸可能面積で重みづけした平均です（期末時点）。'),
+        (mode === 'sta' || mode === 'line') && h('p', { class: 'note' }, 'ビルの多い順に上位24' + (mode === 'sta' ? '駅' : '路線') + 'を表示しています。最寄り駅は、町丁目の代表点から直線で最も近い駅（1km以内）で数えた目安です。' + (mode === 'line' ? '路線は、最寄り駅を通る路線すべてに数えるため、1棟が複数の路線に入ります。' : '')),
         mode === 'city' && h('p', { class: 'note' }, '収録が5棟以上の市・区を表示しています。政令指定都市は市全体でまとめています。'));
       let i = 0; for (const tr of box.querySelectorAll('tbody tr')) { let j = 0; for (const c of tr.querySelectorAll('td > *')) c.style.setProperty('--d', Math.min(520, i * 16 + j++ * 26) + 'ms'); i++; }
     }
@@ -313,7 +325,13 @@
     const pct0 = (v) => F.pct(v, 0), yrs = (v) => F.n(v, 0) + '年', fls = (v) => F.n(v, 0) + '階';
     const cv = h('canvas', { role: 'img', 'aria-label': d.short + 'の自社保有ビル' + a.n + '棟（青いひし形）と、' + c.short + 'の保有ビル' + b.n + '棟（金色の丸）の位置を示す地図。灯りを選ぶと、そのビルの数字が開きます。' });
     const tip = h('div', { class: 'map-tip', hidden: true, 'aria-hidden': 'true' });
-    const map = RK.MapView(cv, { lite: true, size: (p) => p.bk, onPick: (p) => U.openProp(p), onHover: (p, px, py) => {
+    const hint = h('p', { class: 'gmap-h', hidden: true, role: 'status' }); let hintT = 0;
+    const say = (t) => { hint.textContent = t; hint.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { hint.hidden = true; }, 2600); };
+    const inGroup = new Set(both);
+    const map = RK.MapView(cv, { lite: true, size: (p) => p.bk, onPick: (p) => U.openProp(p), staCount: (st) => st.dev.filter((p) => inGroup.has(p)).length + st.reit.filter((p) => inGroup.has(p)).length,
+      onHint: (k) => say(k === 'touch' ? '地図は2本の指で動かせます。ピンチで拡大・縮小できます' : 'Ctrl（Macは⌘）キーを押しながらスクロールすると拡大・縮小できます'),
+      onStation: (st) => { map.selectStation(st); if (st) say(st.name + '駅が最寄り：' + d.short + ' ' + st.dev.filter((p) => inGroup.has(p)).length + '棟、' + c.short + ' ' + st.reit.filter((p) => inGroup.has(p)).length + '棟'); },
+      onHover: (p, px, py) => {
       if (!p) { tip.hidden = true; return; }
       RK.put(tip, h('b', null, p.n), h('span', null, (p.isDev ? d.short + 'の自社保有' : p.corp.short) + '｜帳簿価額 ' + F.oku(p.bk)));
       tip.hidden = false; tip.style.setProperty('left', Math.max(8, Math.min(cv.clientWidth - tip.offsetWidth - 8, px + 14)) + 'px'); tip.style.setProperty('top', Math.max(8, py - tip.offsetHeight - 12) + 'px');
@@ -338,9 +356,10 @@
         head('デベロッパーは、どのビルを手元に残しているか', 'スポンサーであるデベロッパーが自社で持つビルと、そのグループのJ-REITが持つビルを、同じ物差しで並べます。'),
         h('div', { class: 'ctl' }, U.chips(RK.DEVS.map((x) => [x.id, x.short]), d.id, (k) => U.go('group', k), 'デベロッパーを選ぶ')),
         h('p', { class: 'say' }, key('d', d.short), ' が自社で持つ ', h('b', null, a.n + '棟'), ' は、', h('b', null, pct0(a.c5)), ' が都心5区にあり、築年数の中央値は ', h('b', null, yrs(a.age)), '、地上階数の中央値は ', h('b', null, fls(a.fl)), '。', key('r', c.short), ' の ', h('b', null, b.n + '棟'), ' は、都心5区が ', h('b', null, pct0(b.c5)), '、築 ', h('b', null, yrs(b.age)), '、', h('b', null, fls(b.fl)), ' です。'),
-        h('div', { class: 'gmap' }, cv, tip,
+        h('div', { class: 'gmap' }, cv, tip, hint,
           h('div', { class: 'gmap-k' }, key('d', d.short + 'の自社保有'), key('r', c.short), h('span', null, '大きさ＝帳簿価額')),
           h('div', { class: 'gmap-z' }, h('button', { type: 'button', onclick: () => fitCore(900) }, '都心'), h('button', { type: 'button', onclick: () => fitAll(900) }, '全体'), h('button', { type: 'button', 'aria-label': '拡大', onclick: () => map.zoom(1.7) }, '+'), h('button', { type: 'button', 'aria-label': '縮小', onclick: () => map.zoom(1 / 1.7) }, '−'))),
+        h('p', { class: 'note' }, '地図は2本の指で動かし、ピンチで拡大・縮小できます（PCはドラッグと、Ctrl＋スクロール）。四角い印は駅で、選ぶと最寄りのビルの数が出ます。'),
         h('p', { class: 'note' }, 'デベロッパー側は、有価証券報告書が「主要な設備」として個別に開示したビルだけです（全保有物件ではなく、大型のビルに偏ります）。REIT側は保有するオフィスの全件です。')),
       h('section', { class: 'sec' }, head('同じ物差しで比べる', '割合はすべて棟数で数えています。帯の長さは、左右の大きいほうを基準にしています。'), mirror,
         h('p', { class: 'note' }, '帳簿価額は取得時の価格から償却を引いた会計上の値で、古くから持つビルほど低く出ます。含み益率は、' + d.short + 'が会社全体の賃貸等不動産（オフィス以外や海外を含む）の時価注記、' + c.short + 'がオフィスの鑑定評価額によるもので、範囲が違うため目安としてご覧ください。' + d.short + 'は' + d.period + '、' + c.short + 'は' + c.period + 'の値です。')),
@@ -351,7 +370,7 @@
       shared.length ? h('section', { class: 'sec' }, head('デベロッパーとREITの両方に名前があるビル', '同じ建物の持分を、デベロッパーとJ-REITが分け合っている可能性があるビルです（名称の一致による参考。持分の関係は未確認）。'),
         h('div', { class: 'rows' }, shared.map((p) => U.propRow(p, 'bk', h('span', { class: 'own r' }, [...new Set(p.same.map((q) => q.corp.short))].join('・')))))) : null));
     setTimeout(() => { map.resize(); map.preset('全国', 0); fitCore(1300); }, 0);
-    return { el, destroy() { map.destroy(); } };
+    return { el, destroy() { clearTimeout(hintT); map.destroy(); } };
   };
 
   /* ═════════ 査定（似たビルから） ═════════ */
