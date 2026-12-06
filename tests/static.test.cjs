@@ -33,6 +33,18 @@ for (const c of RK.CORPS) for (const k of ['id', 'code', 'name', 'short', 'type'
 ok(new Set(RK.PROPS.map((p) => p.id)).size === RK.PROPS.length, '物件IDが重複');
 for (const st of RK.STATIONS) { checks++; if (/[<>\u0000-\u001f\u007f]|javascript:/i.test(st.name) || !(st.lat > 24 && st.lat < 46)) fails.push('駅データに不正な値: ' + String(st.name).slice(0, 20)); }
 for (const l of RK.LINES) { checks++; if (/[<>\u0000-\u001f\u007f]/.test(l.name) || !/^#[0-9a-fA-F]{6}$/.test(l.color)) fails.push('路線データに不正な値: ' + String(l.name).slice(0, 20) + ' ' + l.color); }
+// GRESB：文字列と出典URL。リンク先は、この一覧にある配信元の https だけ（コード側の一覧とは別に、ここでも固定して二重に確かめる）
+{ const HOSTS = ['assets.minkabu.jp', 'f.irbank.net', 'starasia-reit.com', 'tokyu-reit.co.jp', 'tosei-reit.co.jp', 'uur-sustainability.com', 'www.activia-reit.co.jp', 'www.excellent-reit.co.jp', 'www.heiwa-re.co.jp', 'www.hulic-reit.co.jp', 'www.ichigo-office.co.jp', 'www.mori-hills-reit.co.jp', 'www.nbf-m.com', 'www.nre-mf.co.jp', 'www.tokyu-reit.co.jp'];
+  for (const r of RK.RAW.gresb.rows) { const u = r[13]; checks++; if (u != null && !(/^https:\/\/[a-z0-9.-]+\/[\x21-\x7e]*$/.test(u) && HOSTS.includes(new URL(u).hostname) && new URL(u).username === '' && new URL(u).port === '' && RK.srcHost(u) === new URL(u).hostname)) fails.push('GRESBの出典URLが許可した配信元でない: ' + String(u).slice(0, 60)); }
+  for (const o of RK.GRESB.rows) for (const k of ['sk', 'd', 'aw', 'status', 'kind', 'doc', 'dt']) { const v = o[k]; if (v == null) continue; checks++; if (typeof v !== 'string' || v.length > 90 || /[<>\u0000-\u001f\u007f\u2028\u2029]|javascript:/i.test(v)) fails.push(o.corp.id + ' GRESB.' + k + ' に不正な値'); }
+  ok(RK.GRESB.rows.filter((o) => o.url).length === RK.RAW.gresb.rows.filter((r) => r[13] != null).length, 'GRESBの出典URLが、読み込み時に落とされている');
+  /* GRESBの数値：図は「星の数だけ階」「連続年数だけ目盛り」を描くので、範囲の外の値がデータにないこと・読み込み時に値が変わっていないことを確かめる */
+  { const K = RK.RAW.gresb.keys, I = (k) => K.indexOf(k), int = (v, hi) => v == null || (Number.isInteger(v) && v >= 1 && v <= hi);
+    for (const r of RK.RAW.gresb.rows) { checks++; if (!(int(r[I('s')], 5) && int(r[I('gn')], 60) && int(r[I('dn')], 60))) fails.push('GRESBの数値が範囲の外: ' + JSON.stringify([r[I('c')], r[I('y')], r[I('s')], r[I('gn')], r[I('dn')]])); }
+    RK.RAW.gresb.rows.forEach((r, i) => { const o = RK.GRESB.rows[i]; checks++; if (!(o.s === (r[I('s')] ?? null) && o.gn === (r[I('gn')] ?? null) && o.dn === (r[I('dn')] ?? null))) fails.push('GRESBの数値が読み込み時に変わった: ' + i); }); }
+  const BAD = ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', 'vbscript:x', 'http://f.irbank.net/x.pdf', '//f.irbank.net/x.pdf', 'https://evil.example/x.pdf', 'https://f.irbank.net.evil.example/x.pdf', 'https://f.irbank.net@evil.example/x.pdf', 'https://evil.example\\@f.irbank.net/x', 'https://f.irbank.net:8443/x.pdf', 'https://F.IRBANK.NET/x.pdf', 'https://f.irbank.net/x"onmouseover="alert(1)', 'https://f.irbank.net/ x', 'https://f.irbank.net/\u202e', ' https://f.irbank.net/x', 'https://f.irbank.net', 'blob:https://f.irbank.net/x', 'https://\uff46.irbank.net/x', 'https://f.irbank.net/<script>', 'https://f.irbank.net/' + 'a'.repeat(300), null, undefined, 42, {}, ['https://f.irbank.net/x']];
+  for (const u of BAD) ok(RK.srcHost(u) === null, '不正な出典URLを通してしまう: ' + String(u).slice(0, 50));
+  ok(RK.srcHost('https://f.irbank.net/pr/20261005/1.pdf') === 'f.irbank.net', '正しい出典URLを通さない'); }
 // リポジトリ：サーバー側で動くもの・秘密情報・不要な配布物がないこと
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' || e.name === '.git' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const files = walk(ROOT).map((f) => path.relative(ROOT, f));

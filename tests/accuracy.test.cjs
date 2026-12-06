@@ -38,6 +38,13 @@ for (const p of RK.DPROPS) { const e = exp.dprop[p.id]; eq(p.id + ' 築年数', 
   for (const p of RK.PROPS.concat(RK.DPROPS)) { let best = null, bd = 1e9; for (const st of RK.STATIONS) { const m = dist(p.lat, p.lng, st.lat, st.lng); if (m < bd) { bd = m; best = st; } }
     checks += 2; if (p.sta) { n++; if (Math.abs(dist(p.lat, p.lng, p.sta.lat, p.sta.lng) - p.stad) > 20) fails.push(p.id + ' 最寄り駅までの距離'); if (bd < p.stad - 20) fails.push(p.id + ' もっと近い駅がある: ' + best.name); } else if (bd < 980) fails.push(p.id + ' 1km以内に駅があるのに未割当'); }
   eq('最寄り駅のある物件数', n, RK.PROPS.concat(RK.DPROPS).filter((p) => p.sta).length); eq('駅ごとのREIT棟数の合計', RK.STATIONS.reduce((a, st) => a + st.reit.length, 0), RK.HELD.filter((p) => p.sta).length); }
+// 3''') GRESB：DBの数式結果（法人サマリー・分析ビューの「GRESB星数」、GRESB評価シートの「星数_前年差」）と突合する
+{ const g = exp.gresb, G = RK.GRESB; eq('GRESBの行数', G.rows.length, g.n); eq('GRESBの行数（法人×2評価年）', G.rows.length, RK.CORPS.length * 2);
+  for (const c of RK.CORPS) { eq(c.id + ' GRESB星数（法人サマリー）', c.gr.s, g.summ[c.id]); eq(c.id + ' 星数_前年差', c.gd, g.diff[c.id]);
+    checks += 4; if (c.gr.y !== G.year || c.gp.y !== G.prev || c.gr.corp !== c) fails.push(c.id + ' GRESBの評価年・法人の対応');
+    for (const o of [c.gr, c.gp]) { if (!(o.s === null || [1, 2, 3, 4, 5].includes(o.s))) fails.push(c.id + ' 星数の値域'); if (o.st === 4 && (o.s !== null || o.gs !== null || o.url !== null)) fails.push(c.id + ' 未確認の行に値がある'); if (o.gn !== null && o.gs === null) fails.push(c.id + ' グリーンスターの連続年数だけがある'); }
+    if (c.gr.gn !== null && c.gp.gn !== null && c.gr.gn !== c.gp.gn + 1) fails.push(c.id + ' グリーンスターの連続年数が前年＋1でない'); }
+  for (const p of RK.PROPS) eq(p.id + ' GRESB星数（分析ビュー）', p.corp.gr.s, g.view[p.id]); }
 // 4) 値域と整合（単位の取り違え・添字ずれの検出）
 for (const p of RK.PROPS) {
   checks += 5;

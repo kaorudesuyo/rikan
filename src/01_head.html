@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
 <title>利瞰 RIKAN｜J-REITのオフィスビルを俯瞰する</title>
-<meta name="description" content="J-REIT 28投資法人が保有するオフィスビルを、地図・相場・銘柄・査定の4つの入口から、物件ひとつずつの数字で確かめられます。">
+<meta name="description" content="J-REIT 28投資法人が保有するオフィスビルを、地図・相場・銘柄・系列・査定の5つの入口から、物件ひとつずつの数字で確かめられます。">
 <!--ICONS-->
 <style>
 :root{
@@ -490,9 +490,240 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
   .mb{height:10px}
   .qs li:last-child:nth-child(odd){grid-column:1/-1}
 }
+/* ═════ 共通の細部 ═════ */
+.sec{scroll-margin-top:calc(var(--top) + 6px)}
+.two h3 small,.gblk h3 small{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--mut);margin-left:8px;letter-spacing:0}
+.sec>.two,.sec>.three{margin-top:22px}
+/* 定義リスト：見出し側が長いときは折り返し、値の側が押し出されて画面からはみ出さないようにする */
+.dl{grid-template-columns:fit-content(54%) minmax(0,1fr)}
+.dl dt{white-space:normal;word-break:auto-phrase}
+.dl dd{word-break:auto-phrase}
+.dl.pm{grid-template-columns:minmax(0,1fr) auto}
+.dl dd.gdd{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 10px}
+.chips.wrapc{flex-wrap:wrap;overflow:visible}
+a.ext{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;width:fit-content;max-width:100%;margin:6px 0 0;padding:3px 0;color:var(--acc2);text-decoration:none}
+a.ext .t{text-decoration:underline;text-decoration-color:rgba(200,163,95,.5);text-underline-offset:3px;transition:text-decoration-color .2s}
+a.ext:hover .t{text-decoration-color:var(--acc2)}
+a.ext .host{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.note.src{overflow-wrap:anywhere}
+
+/* ═════ GRESB：図の部品（星・続けた年・開示評価・前年からの動き） ═════ */
+.stars{display:block;flex:none;height:14px;width:auto;overflow:visible}
+.stars path{fill:none;stroke:#3a3d44;stroke-width:1.5;stroke-linejoin:round}
+.stars path.on{fill:#dcbb78;stroke:#dcbb78}
+.stars.sm{height:13px}
+.stars.xs{height:10px}
+.stars.lg{height:30px}
+.stars.dim path.on{fill:#8f7340;stroke:#8f7340}
+.stars.lg path.on{transform-box:fill-box;transform-origin:center;animation:starIn .6s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:var(--d,0ms)}
+@keyframes starIn{from{opacity:0;transform:scale(.2) rotate(-40deg)}}
+.gl{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.gl-d{display:inline-flex;gap:2px;flex:none}
+.gl-d i{width:3.500px;height:12px;border-radius:1px;background:#26282d}
+.gl-d i.on{background:var(--good)}
+.gl-d.q i.on{background:none;box-shadow:inset 0 0 0 1px var(--good)}
+.gl b{font-weight:400;font-size:12.5px;color:var(--tx);white-space:nowrap}
+.gd{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid rgba(200,163,95,.6);border-radius:5px;font-family:var(--mono);font-size:12px;line-height:1;color:var(--acc2)}
+.gd.no{border-color:var(--line2);color:var(--dim)}
+.gv{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.gv svg{width:14px;height:14px;flex:none}
+.gv.up{color:var(--good)}
+.gv.up svg{transform:rotate(180deg)}
+.gv.dn{color:var(--bad)}
+.gv.unk{font-family:var(--sans);font-size:11px;color:var(--dim)}
+
+/* 想定外に長い値が入っても、枠からあふれて画面を横に広げないようにする */
+.gd,.gsc i{overflow:hidden}
+.gl b{max-width:6em;overflow:hidden;text-overflow:ellipsis}
+.gv{max-width:100%;overflow:hidden}
+.gc-top .tag{max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.gc-p>span,.gc-b>span,.gc-aw>span,.gc-pos>span{min-width:0;overflow-wrap:anywhere;word-break:auto-phrase}
+.gc-n b{max-width:100%;overflow:hidden}
+.gf-read .rn{min-width:0;overflow-wrap:anywhere}
+.gf-m>*{min-width:0}
+.rank .gx>*{min-width:0}
+/* 全体像：夜のスカイライン（1銘柄＝1棟。灯りのともる階＝星の数、下の緑＝グリーンスターを続けた年、名前は縦書き） */
+.gfig{margin:6px -12px;--gut:24px;--fh:30px;--head:22px;--yh:5px;--gap:4px}
+.gf-read{position:sticky;top:var(--top);z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:8px 12px;min-height:100px;padding:10px 12px 12px;font-size:12.500px;line-height:1.75;color:var(--mut);background:var(--bg);box-shadow:0 12px 14px -8px var(--bg)}
+.gf-read p{grid-column:1/3;margin:0;max-width:60em}
+.gf-read p b{display:block;margin-bottom:2px;font-family:var(--min);font-weight:600;font-size:16px;letter-spacing:.04em;color:var(--tx)}
+.gf-read .rn{grid-area:1/1;font-family:var(--min);font-weight:600;font-size:min(19px,4.500vw);line-height:1.3;color:var(--acc2);letter-spacing:.02em}
+.gf-read .btn{grid-area:1/2;min-height:38px;padding:0 14px;font-size:13px}
+.gf-m{grid-area:2/1/3/3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.gf-m .gl{gap:8px}
+.gf-m .gp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px}
+.gf-m .gp>span{color:var(--dim)}
+.gf-plot{position:relative;display:flex;padding:0 6px 4px var(--gut);cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;border-radius:4px}
+.gf-plot::before{content:'';position:absolute;left:var(--gut);right:0;top:var(--head);height:calc(var(--fh) * 5);pointer-events:none;
+  background:radial-gradient(70% 120% at 18% 100%,rgba(200,163,95,.17),rgba(200,163,95,0) 70%),linear-gradient(180deg,rgba(72,98,156,.13),rgba(72,98,156,0) 78%),repeating-linear-gradient(180deg,rgba(255,255,255,.065) 0 1px,rgba(255,255,255,0) 1px var(--fh))}
+.gf-plot::after{content:'';position:absolute;left:var(--gut);right:0;top:calc(var(--head) + var(--fh) * 5);height:1px;pointer-events:none;background:linear-gradient(90deg,var(--acc2),rgba(200,163,95,.3));box-shadow:0 0 14px rgba(236,213,164,.55)}
+.gf-ax{position:absolute;inset:0;pointer-events:none}
+.gf-h{position:absolute;left:0;width:var(--gut);top:calc(var(--head) + var(--fh) * (var(--k) + .5));transform:translateY(-50%);display:grid;justify-items:center;gap:1px}
+.gf-h b{display:flex;align-items:center;gap:1px;font-family:var(--min);font-weight:600;font-size:15px;line-height:1;color:var(--acc2)}
+.gf-h b svg{width:8px;height:8px;color:var(--acc)}
+.gf-h small{display:none;font-size:11px;color:var(--mut);white-space:nowrap}
+.gf-ttl{position:absolute;right:8px;top:1px;font-size:10px;line-height:1.4;letter-spacing:.06em;color:var(--mut);white-space:nowrap}
+.gf-ttl b{margin-right:6px;font-family:var(--min);font-weight:600;font-size:12px;letter-spacing:.12em;color:var(--acc2)}
+.gf-y{position:absolute;left:var(--gut);right:0;top:calc(var(--head) + var(--fh) * 5 + 4px + var(--yh) * var(--n));height:0;border-top:1px dotted rgba(255,255,255,.1)}
+.gf-y span{position:absolute;right:100%;top:0;transform:translateY(-55%);padding-right:3px;font-family:var(--mono);font-size:8.500px;line-height:1;color:var(--dim);white-space:nowrap}
+.gf-c{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;--w:calc(34% + 56% * var(--z));transition:opacity .2s}
+.gf-c.g0{margin-left:var(--gap)}
+.gf-c::before{content:'';position:absolute;inset:0 -1px;opacity:0;pointer-events:none;transition:opacity .2s;
+  background:linear-gradient(180deg,rgba(236,213,164,0),rgba(236,213,164,.13) 34%,rgba(236,213,164,.13) 70%,rgba(236,213,164,0))}
+.gf-tw{position:relative;display:flex;flex-direction:column-reverse;align-items:center;width:100%;height:calc(var(--head) + var(--fh) * 5)}
+.gf-tw i{flex:none;box-sizing:border-box;width:var(--w);height:calc(var(--fh) - 2px);margin-top:2px;border-radius:1.500px;
+  animation:flIn .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 24ms + var(--f) * 90ms)}
+.gf-tw{--mul:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0))}
+.gf-tw i.on{background:var(--mul),var(--g);box-shadow:0 0 9px rgba(236,213,164,.22)}
+.gf-tw i:nth-child(1){--g:linear-gradient(180deg,#a37b3b,#74551f)}
+.gf-tw i:nth-child(2){--g:linear-gradient(180deg,#bd9149,#8f6b30)}
+.gf-tw i:nth-child(3){--g:linear-gradient(180deg,#d5aa60,#a98140)}
+.gf-tw i:nth-child(4){--g:linear-gradient(180deg,#ecc884,#c39b54)}
+.gf-tw i:nth-child(5){--g:linear-gradient(180deg,#fff5d8,#e2be76)}
+.gf-tw i.on:nth-child(5){box-shadow:0 0 14px rgba(255,236,190,.5)}
+.gf-tw i.nw{box-shadow:0 0 0 1px var(--bg),0 0 0 2px var(--good),0 0 10px rgba(158,196,154,.6)}
+.gf-tw i.lo{border:1px dashed var(--bad)}
+.gf-tw i.pv{border:1px dashed #7c818a}
+.gf-tw i.off{background:#191a1e;box-shadow:inset 0 0 0 1px #25272c}
+@keyframes flIn{from{opacity:0;transform:translateY(7px) scaleY(.3)}55%{opacity:1;filter:brightness(1.7)}}
+.gf-mk{flex:none;display:grid;place-items:center;width:100%;height:13px;margin-top:1px;font-family:var(--mono);font-weight:400;font-size:10px;line-height:1;color:var(--mut);animation:vin .5s ease backwards;animation-delay:calc(var(--i) * 24ms + 760ms)}
+.gf-mk svg{width:10px;height:10px}
+.gf-mk.dn{color:var(--bad)}
+.gf-mk.up{color:var(--good)}
+.gf-mk.up svg{transform:rotate(180deg)}
+.gf-rf{display:flex;flex-direction:column;align-items:center;width:100%;height:calc(var(--yh) * var(--yn) + 4px);padding-top:4px}
+.gf-rf i{flex:none;box-sizing:border-box;width:var(--w);height:calc(var(--yh) - 1.500px);margin-bottom:1.500px;border-radius:1px;background:var(--good);opacity:calc(.95 - .03 * var(--j));
+  animation:vin .45s ease backwards;animation-delay:calc(var(--i) * 24ms + 640ms + var(--j) * 26ms)}
+.gf-rf i.q{background:none;border:1px solid var(--good)}
+.gf-nm{flex:none;-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;text-orientation:mixed;height:12.600em;margin-top:9px;overflow:hidden;white-space:nowrap;
+  font-size:min(10px,calc((100vw - 74px) / 28));line-height:1;letter-spacing:.03em;color:#c2c5ca;transition:color .2s;animation:vin .6s ease backwards;animation-delay:calc(var(--i) * 24ms + 260ms)}
+.gf-tw,.gf-rf{transition:opacity .2s}
+.gf-plot.sel .gf-c:not(.on) .gf-tw,.gf-plot.sel .gf-c:not(.on) .gf-rf{opacity:.5}
+.gf-plot.sel .gf-c:not(.on) .gf-nm{color:#878b93}
+.gf-c.on::before{opacity:1}
+.gf-c.on .gf-nm{color:var(--acc2)}
+.gf-c.on .gf-tw i.on{box-shadow:0 0 16px rgba(236,213,164,.7)}
+.gf-plot:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+.gf-cap{display:flex;flex-wrap:wrap;gap:5px 16px;margin:12px 12px 0;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--mut)}
+.gf-cap span{display:inline-flex;align-items:center;gap:7px}
+.gf-cap i{flex:none}
+.gf-cap .k1{width:8px;height:10px;border-radius:1.500px;background:linear-gradient(180deg,#fbeecb,#c8a35f)}
+.gf-cap .k2{box-sizing:border-box;width:8px;height:10px;border-radius:1.500px;border:1px dashed var(--bad)}
+.gf-cap .k3{width:8px;height:10px;background:repeating-linear-gradient(180deg,var(--good) 0 2px,rgba(0,0,0,0) 2px 4px)}
+.gf-cap .k4{width:15px;height:10px;background:linear-gradient(90deg,#8a8f98 0 3px,rgba(0,0,0,0) 3px 6px,#8a8f98 6px 15px)}
+
+/* 一覧：行そのものを図にする（星・続けた年の並び・開示評価・前年からの矢印） */
+.rank .gx{display:none}
+.rank .tier{display:flex;align-items:baseline;gap:10px;padding:24px 2px 8px;border-bottom:1px solid var(--line2)}
+.rank .tier b{font-family:var(--min);font-weight:600;font-size:15px;letter-spacing:.04em}
+.rank .tier b span{margin-right:3px;font-size:28px;line-height:1;color:var(--acc2)}
+.rank .tier b.na{font-size:16px}
+.rank .tier>span:last-child{margin-left:auto;font-size:12px;color:var(--mut)}
+.rank.g{border-top:0;margin-top:18px}
+.rank.g button,.rank .gh{display:grid;grid-template-columns:1fr auto;gap:9px 12px;align-items:center}
+.rank.g button{padding:13px 2px 14px}
+.rank.g .rk,.rank.g .tr{display:none}
+.rank.g .gx,.rank .gh .gx{display:grid;grid-template-columns:72px minmax(0,1fr) 24px;align-items:center;gap:12px;grid-column:1/3;grid-row:2}
+.rank .gh{padding:0 2px 8px;border-bottom:1px solid var(--line);font-size:10.500px;color:var(--mut);align-items:end}
+.rank .gh .gx small{margin-left:6px;color:var(--dim)}
+.rank .gh>span:last-child{margin-left:0;font-size:inherit}
+.rank .gh .nm,.rank .gh .v{font-size:10.500px;color:var(--mut);font-family:var(--sans)}
+.rank .gp{display:inline-flex;align-items:center;gap:8px;font-size:11.500px;color:var(--mut)}
+.rank .gaw{grid-column:1/4;justify-self:start;padding:1px 8px;border:1px solid rgba(200,163,95,.55);border-radius:3px;font-size:11px;color:var(--acc2)}
+.rank.g .v{display:flex;justify-content:flex-end}
+
+/* 銘柄ごとの1枚：左にこの銘柄の1棟。地面より上が星の数、下がグリーンスターを続けた年 */
+.gcard{display:grid;grid-template-columns:auto minmax(0,1fr);margin:14px 0 0;border:1px solid var(--line2);border-radius:12px;overflow:hidden;--w:38px;--fh:23px;--head:8px;--yh:6px;--i:0;
+  background:radial-gradient(90% 60% at 0% 34%,rgba(200,163,95,.16),rgba(200,163,95,0) 70%),var(--panel)}
+.gc-sky{grid-area:1/1;align-self:end;width:74px;margin-top:16px}
+.gc-wat{grid-area:2/1;width:74px;padding-bottom:14px}
+.gc-wat,.gc-low{border-top:1px solid rgba(220,187,120,.6)}
+.gc-top{grid-area:1/2;align-self:center;display:grid;gap:9px;padding:18px 18px 14px 0}
+.gc-top small{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12px;color:var(--mut)}
+.gc-n{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
+.gc-n b{font-family:var(--min);font-weight:600;font-size:58px;line-height:.82;color:var(--acc2)}
+.gc-n .u{margin-left:-6px;font-family:var(--min);font-size:17px;line-height:1.1;letter-spacing:.04em}
+.gc-n .u.na{margin-left:0;font-size:24px;line-height:1.5;color:var(--mut)}
+.gc-n .stars{height:20px;margin-bottom:2px}
+.gc-p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px}
+.gc-k{font-size:12px;color:var(--mut)}
+.gc-s{font-size:12px;color:var(--mut)}
+.gc-low{grid-area:2/2;display:grid;align-content:start}
+.gc-i{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:4px 8px;min-height:50px;padding:8px 18px 8px 0;font-size:13px}
+.gc-i+.gc-i{border-top:1px solid var(--line)}
+.gc-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
+.gc-b.gn b{margin-right:-9px;font-weight:400;font-size:22px;line-height:1;color:var(--good)}
+.gc-pos{grid-column:1/3;display:grid;gap:9px;padding:15px 18px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.gmini{display:flex;align-items:flex-end;gap:2px;height:34px}
+.gmini i{flex:1 1 0;box-sizing:border-box;height:calc(var(--s) * 20%);border-radius:1px;background:#2a2c31}
+.gmini i.sm{background:#6b5a37}
+.gmini i.un{background:none;border:1px dashed #5a5f68}
+.gmini i.on{background:linear-gradient(180deg,#fbeecb,#c8a35f);box-shadow:0 0 10px rgba(236,213,164,.65)}
+.gmini i.on.un{background:none;border-color:var(--acc2)}
+.gc-aw{grid-column:1/3;display:grid;grid-template-columns:5.200em minmax(0,1fr);gap:8px;align-items:baseline;padding:12px 18px;border-top:1px solid var(--line);font-size:13px}
+.gsc{display:inline-flex;gap:3px}
+.gsc i{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line2);border-radius:5px;font-style:normal;font-family:var(--mono);font-size:11px;line-height:1;color:var(--dim)}
+.gsc i.on{border-color:var(--acc);background:var(--acc);color:#0a0a0a;font-weight:600}
+.gblk .acts{margin-top:18px}
+@media (min-width:900px){
+  .gfig{margin:14px 0 6px;--gut:92px;--fh:42px;--head:28px;--yh:6.500px;--gap:14px}
+  .gf-read{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 26px;min-height:84px;padding:10px 0 12px;font-size:13.500px}
+  .gf-read p{grid-column:1/4}
+  .gf-read p b{font-size:19px}
+  .gf-read .rn{font-size:24px}
+  .gf-m{grid-area:1/2;gap:6px 22px}
+  .gf-read .btn{grid-area:1/3}
+  .gf-plot{padding-right:0}
+  .gf-h{display:flex;align-items:baseline;gap:9px;padding-left:2px}
+  .gf-h b{font-size:26px;gap:3px}
+  .gf-h b svg{width:13px;height:13px}
+  .gf-h small{display:block}
+  .gf-y span{padding-right:8px;font-size:10px}
+  .gf-ttl{right:2px;top:2px;font-size:12px}
+  .gf-ttl b{font-size:15px;margin-right:9px}
+  .gf-tw i{border-radius:2px;height:calc(var(--fh) - 3px);margin-top:3px}
+  .gf-tw{--mul:repeating-linear-gradient(90deg,rgba(10,10,10,0) 0 5px,rgba(10,10,10,.4) 5px 6px)}
+  .gf-mk{height:16px;font-size:12px}
+  .gf-mk svg{width:13px;height:13px}
+  .gf-rf i{height:calc(var(--yh) - 2px);margin-bottom:2px}
+  .gf-nm{font-size:12.500px;margin-top:12px}
+  .gf-cap{margin:14px 0 0;font-size:12px;gap:6px 26px}
+  .rank.g button,.rank .gh{grid-template-columns:minmax(0,15em) auto 1fr;gap:12px 34px}
+  .rank.g button{padding:12px 2px}
+  .rank.g .gx,.rank .gh .gx{grid-column:auto;grid-row:auto;grid-template-columns:92px 236px 26px;gap:34px}
+  .rank.g .v,.rank .gh .v{justify-content:flex-start;justify-self:start;text-align:left}
+  .rank .gaw{grid-column:auto;position:absolute;right:2px}
+  .rank.g button{position:relative}
+  .rank.g .stars.sm{height:15px}
+  .rank.g .gl-d{gap:3px}
+  .rank.g .gl-d i{width:5px;height:14px}
+  .rank.g .gl b{font-size:13.500px}
+  .rank .gh,.rank .gh .nm,.rank .gh .v{font-size:11.500px}
+  .rank .tier b{font-size:17px}
+  .rank .tier b span{font-size:34px}
+  .gcard{--w:46px;--fh:26px}
+  .gc-sky,.gc-wat{width:96px}
+  .gc-top{padding:22px 22px 18px 0}
+  .gc-n b{font-size:66px}
+  .gc-n .stars{height:24px}
+  .gc-i{padding-right:22px}
+  .gc-pos,.gc-aw{padding-left:22px;padding-right:22px}
+}
+/* 横に流せる切り替えは、スマホでは右端を薄くして続きがあることを示す */
+@media (max-width:899px){
+  .ctl>.chips:not(.wrapc),.map-top .chips{-webkit-mask:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 34px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 34px),transparent 100%)}
+}
+@media (max-width:349px){.gf-read{min-height:124px}}
+@media (min-width:600px) and (max-width:899px){
+  .gfig{--gut:34px;--fh:34px;--head:26px;--yh:6px;--gap:9px}
+  .gf-h b{font-size:19px}
+  .gf-h b svg{width:10px;height:10px}
+  .gf-y span{font-size:9.500px;padding-right:5px}
+  .gf-nm{font-size:12px}
+}
 @media (min-width:1280px){.wrap{max-width:1140px}}
 @media (prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   #splash svg{animation:none}
   .hero h1 .ln>span,.hero .rise{transform:none;opacity:1}
   .hud{opacity:1}

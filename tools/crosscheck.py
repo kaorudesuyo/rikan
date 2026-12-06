@@ -52,6 +52,23 @@ if 'デベロッパー物件マスタ' in wb.sheetnames:
         for lab,mine,ref in [('dev',g['dev'],summ(dv,lambda r:r['築年数'],lambda r:r['地上階数'],lambda r:r['期末帳簿価額_百万円'],lambda r:r['エリア区分'],None)),
                              ('reit',g['re'],summ(rv,lambda r:r['築年数_年'],lambda r:PM[r['物件ID']]['地上階数'],lambda r:PM[r['物件ID']]['期末帳簿価額_百万円'],lambda r:r['エリア区分'],None))]:
             for i,(x,y) in enumerate(zip(mine,ref)): eq(f'group {did} {lab} #{i}',x,y)
+# GRESB：GRESB評価シート（第3引数のDB）の入力値から数え直す
+if len(sys.argv)>3:
+    wg=openpyxl.load_workbook(sys.argv[3],data_only=True); itg=wg['GRESB評価'].iter_rows(values_only=True); hg=next(itg); GR=[dict(zip(hg,r)) for r in itg if r[0]]
+    g=A['gresb']; Y=max(r['評価年'] for r in GR); cur={r['法人ID']:r for r in GR if r['評価年']==Y}; prv={r['法人ID']:r for r in GR if r['評価年']==Y-1}
+    eq('gresb year',g['year'],Y); eq('gresb 法人数',len(g['per']),len(cur))
+    for i,st in enumerate([5,4,3,2,1]): eq(f'gresb {st}スターの銘柄数',g['tiers'][i],sum(1 for r in cur.values() if r['GRESBレーティング_星数']==st))
+    eq('gresb 未確認',g['unk'],sum(1 for r in cur.values() if r['GRESBレーティング_星数'] is None)); eq('gresb グリーンスター',g['gs'],sum(1 for r in cur.values() if r['グリーンスター']=='取得'))
+    eq('gresb 開示評価A',g['discA'],sum(1 for r in cur.values() if r['GRESB開示評価']=='A'))
+    df={k:(cur[k]['GRESBレーティング_星数']-prv[k]['GRESBレーティング_星数']) for k in cur if num(cur[k]['GRESBレーティング_星数']) and num(prv[k]['GRESBレーティング_星数'])}
+    n+=3
+    if sorted(g['up'])!=sorted(k for k,v in df.items() if v>0): fails.append('gresb 上がった銘柄')
+    if sorted(g['dn'])!=sorted(k for k,v in df.items() if v<0): fails.append('gresb 下がった銘柄')
+    if g['same']!=sum(1 for v in df.values() if v==0): fails.append('gresb 変わらない銘柄数')
+    for k,(s_,gn,d,dn,ps,dt) in g['per'].items():
+        r=cur[k]; n+=6
+        if s_!=r['GRESBレーティング_星数'] or gn!=r['グリーンスター_連続年数'] or d!=r['GRESB開示評価'] or dn!=r['開示評価_連続年数'] or ps!=prv[k]['GRESBレーティング_星数'] or dt!=(r['出典公表日'].strftime('%Y-%m-%d') if r['出典公表日'] else None): fails.append(f'gresb {k}: アプリ={[s_,gn,d,dn,ps,dt]}')
+else: fails.append('GRESB評価シートを持つDBを第3引数に指定してください')
 print(('NG' if fails else 'OK')+f'  独立再計算との照合: {n}項目、不一致 {len(fails)}'); [print('   -',f) for f in fails[:15]]
 g=A['geo']; print(f"OK  座標: {g['n']}件中 境界の内側 {g['inside']}、境界から300m以内 {g['near']}、外れ {len(g['bad'])}", g['bad'][:10])
 sys.exit(1 if fails or g['bad'] else 0)

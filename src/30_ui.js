@@ -28,7 +28,8 @@ RK.ui = (function () {
   function parse() {
     const m = RX.exec(location.hash) || [];
     let view = m[1] || 'home', arg = m[2] || null, prop = m[3] || null;
-    if (arg && !((view === 'reit' || view === 'map') ? CORP_BY.has(arg) : view === 'comps' ? PROP_BY.has(arg) : view === 'group' ? DEV_BY.has(arg) : false)) arg = null;
+    /* 銘柄の一覧は「gresb」を引数に取れる（GRESBの物差しで並べた状態を、そのまま共有できる） */
+    if (arg && !(view === 'reit' ? CORP_BY.has(arg) || arg === 'gresb' : view === 'map' ? CORP_BY.has(arg) : view === 'comps' ? PROP_BY.has(arg) : view === 'group' ? DEV_BY.has(arg) : false)) arg = null;
     if (prop && !PROP_BY.has(prop) && !DPROP_BY.has(prop)) prop = null;
     return { view, arg, prop };
   }
@@ -42,7 +43,7 @@ RK.ui = (function () {
     st.view = r.view; st.arg = r.arg;
     st.cur = builders[r.view](r.arg) || {};
     RK.put(main, st.cur.el);
-    if (r.view !== 'home' && r.view !== 'map') st.cur.el.appendChild(h('div', { class: 'wrap' }, h('footer', { class: 'tail' }, h('p', null, 'データベース ' + RK.RAW.ver + '｜J-REIT ' + CORPS.length + '法人のオフィス' + F.n(HELD.length) + '棟、デベロッパー' + DEVS.length + '社の自社保有' + F.n(DPROPS.length) + '棟'), h('p', null, '各社の開示資料にもとづく整理で、投資判断の助言ではありません。空欄（—）は「開示なし・未収録」です。'))));
+    if (r.view !== 'home' && r.view !== 'map') st.cur.el.appendChild(h('div', { class: 'wrap' }, h('footer', { class: 'tail' }, h('p', null, 'データベース ' + RK.RAW.ver + '｜J-REIT ' + CORPS.length + '法人のオフィス' + F.n(HELD.length) + '棟、デベロッパー' + DEVS.length + '社の自社保有' + F.n(DPROPS.length) + '棟｜GRESB ' + RK.GRESB.year + '年評価（' + F.ymd(RK.GRESB.asof) + '時点）'), h('p', null, '各社の開示資料にもとづく整理で、投資判断の助言ではありません。空欄（—）は「開示なし・未収録」です。'))));
     window.scrollTo(0, 0);
     for (const nav of [document.getElementById('tabs'), document.getElementById('desk')]) for (const b of nav.children) { if (b.dataset.v === r.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     document.title = '利瞰 RIKAN｜' + TITLE[r.view];
@@ -222,6 +223,7 @@ RK.ui = (function () {
     b.appendChild(h('dl', { class: 'dl' },
       p.ce.map((c) => dd(c.name + (c.target ? '（' + c.target + '）' : ''), (c.rank || 'ランクの記載なし') + (c.zeb ? '・' + c.zeb : '') + (c.year ? '・' + c.year + '年' : ''))),
       !p.nce && dd('環境認証', noCert ? 'この銘柄の認証は本DBに収録なし' : '収録なし'),
+      [h('dt', null, '保有法人のGRESB'), h('dd', { class: 'gdd' }, p.corp.gr.s ? [RK.stars(p.corp.gr.s, 'sm'), p.corp.gr.s + 'スター（' + RK.GRESB.year + '年評価）'] : RK.GRESB.year + '年評価は未確認')],
       dd('PM会社', p.pm || '収録なし'), p.pms && dd('スポンサーとの関係', { S: 'スポンサー系', T: '第三者', N: '非開示' }[p.pms] + (p.pmg ? '（' + p.pmg + '）' : ''))));
 
     const twins = DPROPS.filter((q) => q.same.includes(p));
@@ -282,7 +284,7 @@ RK.ui = (function () {
       const q = RK.norm(input.value); out.replaceChildren();
       if (!q) {
         out.appendChild(h('p', { class: 'hint' }, onPick ? '基準にするビルの名前や住所を入力してください。' : 'ビル名・住所・エリア・銘柄名・証券コードで探せます。'));
-        out.appendChild(h('div', { class: 'chips sugg', role: 'group', 'aria-label': '検索の例' }, (onPick ? ['丸の内', '梅田', '渋谷', 'みなとみらい'] : ['丸の内', '渋谷区', '六本木ヒルズ', '大阪市北区', '8951']).map((t) => h('button', { class: 'chip', type: 'button', onclick: () => { input.value = t; draw(); input.focus(); } }, t))));
+        out.appendChild(h('div', { class: 'chips sugg', role: 'group', 'aria-label': '検索の例' }, (onPick ? ['丸の内', '梅田', '渋谷', 'みなとみらい'] : ['丸の内', '渋谷区', '六本木ヒルズ', '大阪市北区', '8951', 'GRESB']).map((t) => h('button', { class: 'chip', type: 'button', onclick: () => { input.value = t; draw(); input.focus(); } }, t))));
         return;
       }
       const cs = onPick ? [] : CORPS.filter((c) => RK.norm(c.name + c.short + c.code + c.id + c.sponsor).includes(q)).slice(0, 5);
@@ -290,13 +292,16 @@ RK.ui = (function () {
       const ds = onPick ? [] : DEVS.filter((d) => RK.norm(d.name + d.short + d.code + d.id).includes(q));
       const pool = onPick ? HELD.filter((p) => !nil(p.up)) : PROPS.concat(DPROPS);
       const ps = pool.filter((p) => p.key.includes(q)); ps.sort((a, b) => (RK.norm(b.n).startsWith(q) - RK.norm(a.n).startsWith(q)) || (b.av || b.bk || 0) - (a.av || a.bk || 0));
+      /* 「GRESB」「ESG」などの語には、銘柄をGRESBで並べた一覧への近道を出す */
+      const gq = !onPick && q.length >= 2 && ['gresb', 'esg', 'グリンスタ', 'greenstar'].some((k) => q.includes(k) || k.startsWith(q));
+      if (gq) { out.appendChild(h('h3', null, '評価')); out.appendChild(h('div', { class: 'rows' }, h('button', { type: 'button', onclick: () => { closeFind(); go('reit', 'gresb', null); } }, h('span', { class: 'pn' }, 'GRESBの評価を' + CORPS.length + '銘柄で並べる'), h('span', { class: 'pv num' }, RK.GRESB.year + '年'), h('span', { class: 'pm' }, h('span', null, '星の数'), h('span', null, 'グリーンスター'), h('span', null, '開示評価'), h('span', null, '前年からの変化'))))); }
       if (ds.length) { out.appendChild(h('h3', null, 'デベロッパー')); out.appendChild(h('div', { class: 'rows' }, ds.map((d) => h('button', { type: 'button', onclick: () => { closeFind(); go('group', d.id, null); } }, h('span', { class: 'pn' }, d.name), h('span', { class: 'pv num' }, d.code), h('span', { class: 'pm' }, h('span', null, d.reit.short + 'のスポンサー'), h('span', null, '自社保有とグループREITを比べる')))))); }
       if (cs.length) { out.appendChild(h('h3', null, '銘柄')); out.appendChild(h('div', { class: 'rows' }, cs.map((c) => h('button', { type: 'button', onclick: () => { closeFind(); go('reit', c.id, null); } }, h('span', { class: 'pn' }, c.name), h('span', { class: 'pv num' }, c.code), h('span', { class: 'pm' }, h('span', null, c.type), h('span', null, 'スポンサー：' + c.sponsor)))))); }
       const ss = onPick ? [] : RK.STATIONS.filter((x) => x.key.includes(q) && x.reit.length).sort((x, y) => (y.key === q) - (x.key === q) || y.reit.length - x.reit.length).slice(0, 5);
       if (ss.length) { out.appendChild(h('h3', null, '駅')); out.appendChild(h('div', { class: 'rows' }, ss.map((x) => h('button', { type: 'button', onclick: () => { closeFind(); RK.ui.focus = { station: x }; go('map', null, null); } }, h('span', { class: 'pn' }, x.name + '駅'), h('span', { class: 'pv num' }, F.n(x.reit.length) + '棟'), h('span', { class: 'pm' }, h('span', null, x.lines.slice(0, 4).map((l) => l.name).join('・') || '地図で開く')))))); }
       if (ws.length) { out.appendChild(h('h3', null, 'エリア')); out.appendChild(h('div', { class: 'rows' }, ws.map((w) => h('button', { type: 'button', onclick: () => { closeFind(); RK.ui.focus = { ward: w }; go('map', null, null); } }, h('span', { class: 'pn' }, w.pf + w.name), h('span', { class: 'pv num' }, F.n(w.list.length) + '棟'), h('span', { class: 'pm' }, h('span', null, '地図で開く')))))); }
       if (ps.length) { out.appendChild(h('h3', null, '物件（' + F.n(ps.length) + '件）')); out.appendChild(h('div', { class: 'rows' }, ps.slice(0, 40).map((p) => propRow(p, 'av', null, pick)))); }
-      if (!cs.length && !ds.length && !ws.length && !ss.length && !ps.length) out.appendChild(h('p', { class: 'hint' }, '「' + input.value.slice(0, 40) + '」に一致するものは見つかりませんでした。ビル名の一部や、区の名前でお試しください。'));
+      if (!gq && !cs.length && !ds.length && !ws.length && !ss.length && !ps.length) out.appendChild(h('p', { class: 'hint' }, '「' + input.value.slice(0, 40) + '」に一致するものは見つかりませんでした。ビル名の一部や、区の名前でお試しください。'));
     }
     input.addEventListener('input', draw);
     findEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFind(); else trap(e, findEl); });

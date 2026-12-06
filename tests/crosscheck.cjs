@@ -8,6 +8,8 @@ out.city = {}; for (const ci of ['港区', '大阪市', '横浜市', '福岡市'
 out.corp = {}; for (const c of RK.CORPS) { const l = H.filter((p) => p.c === c.i), a = RK.agg(l); out.corp[c.id] = { old: a.old, mixA: RK.mix(l, (p) => p.ar, 6), mixG: RK.mix(l, (p) => p.ageB, 5), mixS: RK.mix(l, (p) => p.sizeB, 4), cost: ['c_out', 'c_ut', 'c_tx', 'c_rp'].map((k) => { const v = RK.vals(l, (p) => p[k]); return v.length >= 3 ? RK.quant(v, 0.5) : null; }) }; }
 // 系列画面：デベロッパー側とREIT側の要約（Excelから独立に再計算して照合する）
 out.group = {}; for (const d of RK.DEVS) { const f = (x) => [x.n, x.bk, x.bkMed, x.c5, x.age, x.old, x.fl, x.tall].concat(x.mixA, x.mixG, x.mixF); out.group[d.id] = { reit: d.reit.id, dev: f(RK.side(RK.DPROPS.filter((p) => p.d === d.i))), re: f(RK.side(H.filter((p) => p.corp === d.reit))) }; }
+// GRESB：星の段ごとの銘柄数、前年から変わった銘柄、グリーンスターの取得数（GRESB評価シートから独立に数え直して照合する）
+{ const C = RK.CORPS, n = (f) => C.filter(f).length; out.gresb = { year: RK.GRESB.year, tiers: [5, 4, 3, 2, 1].map((s) => n((c) => c.gr.s === s)), unk: n((c) => c.gr.s == null), gs: n((c) => c.gr.gs), up: C.filter((c) => c.gd > 0).map((c) => c.id), dn: C.filter((c) => c.gd < 0).map((c) => c.id), same: n((c) => c.gd === 0), discA: n((c) => c.gr.d === 'A'), per: Object.fromEntries(C.map((c) => [c.id, [c.gr.s, c.gr.gn, c.gr.d, c.gr.dn, c.gp.s, c.gr.dt || null]])) }; }
 // 座標の検査：各物件の点が、その市区町村の境界の内側（または境界から300m以内）にあること
 const map = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'map.json'), 'utf8')).m;
 const arcs = map.arcs.map((a) => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push([x * map.s[0] + map.t[0], y * map.s[1] + map.t[1]]); } return o; });

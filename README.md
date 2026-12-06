@@ -1,7 +1,7 @@
 # 利瞰 RIKAN
 
 J-REIT 28投資法人が保有するオフィスビル967棟と、そのスポンサーである大手デベロッパー7社が自社で持つオフィスビル164棟を、**地図・相場・銘柄・系列・査定**の入口から、一棟ずつの数字で確かめるアプリです。
-外部への通信を一切行わない、単一HTMLの静的サイトです（データベース v3.10）。
+外部への通信を一切行わない、単一HTMLの静的サイトです（データベース v3.10 と、GRESB評価シートを加えた v3.2＋GRESB。物件・法人のシートは両者で全セル一致）。
 
 ## 画面
 
@@ -10,7 +10,7 @@ J-REIT 28投資法人が保有するオフィスビル967棟と、そのスポ�
 | 俯瞰 | 何から見ればよいか（4つの問いから各画面へ） | はじめての人 |
 | 地図 | あのビル・あの街はどんな数字か | 金融・営業・コンサル、総務 |
 | 相場 | このエリアの賃料・坪単価・利回りはいくらか（エリア×築年） | 総務・経営企画、CRE |
-| 銘柄 | この銘柄はどんなビルを持っているか（立地・築年・含み益・PM・費用・認証） | 個人投資家、金融 |
+| 銘柄 | この銘柄はどんなビルを持っているか（立地・築年・含み益・PM・費用・認証）。GRESBの星・グリーンスター・開示評価も、物差しのひとつとして28銘柄を並べられる | 個人投資家、金融 |
 | 系列 | デベロッパーは、どのビルを自社に残し、どのビルをグループREITに持たせているか | 個人投資家、金融・営業・コンサル |
 | 査定 | 似たビルはいくらで評価されているか | CRE・経理 |
 
@@ -25,7 +25,7 @@ src/10_core.js     データの展開、指標の計算、統計、DOM生成
 src/20_map.js      地図エンジン（境界データを自前で描画。外部タイルなし）
 src/30_ui.js       ルーター、検索、シート、物件カード
 src/40_views.js    5つの画面
-src/data.json      物件・法人・市場指標（tools/build_data.py が生成）
+src/data.json      物件・法人・デベロッパー・GRESB評価（tools/build_data.py が生成）
 src/map.json       市区町村・都道府県の境界（tools/build_map.cjs が生成）
 src/rail.json      駅・路線の形状と、物件ごとの最寄り駅（tools/build_rail.py が生成）
 build.mjs          結合して public/index.html と public/_headers を生成
@@ -57,10 +57,10 @@ GitHub の main ブランチへ push すると、Netlify が `node build.mjs` �
 python3 tools/export.py     <DBのxlsx>              # 分析ビューの数式と全項目を突合しながら work/raw.json を作る
 python3 tools/geocode.py    <Geolonia latest.csv>   # 住所 → 町丁目の代表点
 node    tools/build_map.cjs <N03-21_210101.json>    # 境界データ（対象の市区町村が変わったときだけ）
-python3 tools/build_data.py <DBのxlsx>              # src/data.json と tests/expected.json
+python3 tools/build_data.py <DBのxlsx> <GRESB評価シートを持つDBのxlsx>   # src/data.json と tests/expected.json。物件・法人のシートが両DBで一致することも検査する
 python3 tools/build_rail.py <station_database の out/main>   # 駅・路線と最寄り駅（build_data の後に実行する）
 npm test
-python3 tools/crosscheck.py <DBのxlsx> tests/crosscheck.json   # 画面固有の集計を Excel から独立に再計算して照合
+python3 tools/crosscheck.py <DBのxlsx> tests/crosscheck.json <GRESB評価シートを持つDBのxlsx>   # 画面固有の集計を Excel から独立に再計算して照合
 ```
 
 ## 指標の定義（DB「分析ビュー」「法人サマリー」「デベロッパーマスタ」の数式と同一）
@@ -70,10 +70,12 @@ python3 tools/crosscheck.py <DBのxlsx> tests/crosscheck.json   # 画面固有�
 - 銘柄の値は Σ分子÷Σ分母（鑑定評価額または面積による加重）。エリアの相場は物件ごとの値の中央値で、3棟未満は表示しない
 - 空欄は「開示なし・未収録」で、0ではない。環境認証・PM会社を収録していない銘柄は「収録なし」と表示する
 - デベロッパーの自社保有ビルは、ビルごとの時価・稼働率・収支が開示されないため、REITと比べるのは立地・築年数・地上階数・帳簿価額に限る（割合は棟数ベース）。デベロッパー側は有価証券報告書が個別に開示した主要物件のみで、全保有物件ではない
+- GRESBは投資法人のポートフォリオ全体（オフィス以外を含む）への評価で、DBの「GRESB評価」シート（投資法人×評価年）をそのまま使う。星の数は「法人サマリー」「分析ビュー」の GRESB星数（最新評価年）と一致する。点数は各社とも公表していないため掲載しない。結果の公表を確かめられなかった銘柄は「未確認」とし、前年の値で埋めない
 - 環境認証は DB の認証名称（CASBEE-不動産、CASBEE-ウェルネスオフィス、BELS、DBJ Green Building認証、LEED O+M など）で扱い、「CASBEE」単独では表示しない
 
 ## 出典・ライセンス
 
+- GRESB：各投資法人の適時開示（TDnet）・公式サイト・決算説明資料・ESGレポート（DB「GRESB評価」シートに行ごとの出典URL）。銘柄ごとの欄から出典資料を開ける
 - 物件データ：各投資法人の決算短信・有価証券報告書・公式サイト、デベロッパー各社の有価証券報告書「主要な設備の状況」と公式サイト（データベース v3.10）
 - 境界：国土数値情報（行政区域データ、国土交通省）を加工（スマートニュース メディア研究所の軽量化データを利用）
 - 位置：Geolonia 住所データ（CC BY 4.0）。町丁目の代表点であり、番地の位置ではない

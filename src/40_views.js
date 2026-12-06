@@ -1,15 +1,16 @@
 'use strict';
-/* 利瞰 RIKAN — 5つの画面（俯瞰・地図・相場・銘柄・査定） */
+/* 利瞰 RIKAN — 6つの画面（俯瞰・地図・相場・銘柄・系列・査定） */
 (function () {
   const { h, s, icon, F, nil, HELD, CORPS, CORP_BY, PROP_BY, AREAS, AGE_L, SIZE_L } = RK;
   const U = RK.ui, MET = U.MET, ALL = U.ALL, B = U.builders;
-  const keep = { mapMetric: 'rpt', mapCert: '', group: null, rail: true, areaMetric: 'rpt', areaMode: 'class', reitMetric: 'av', holdSort: 'av', comps: { ci: '港区', age: 25, tsubo: 1500, noi: '' } };
+  const keep = { mapMetric: 'rpt', mapCert: '', group: null, rail: true, areaMetric: 'rpt', areaMode: 'class', reitMetric: 'av', fromG: false, toG: false, holdSort: 'av', comps: { ci: '港区', age: 25, tsubo: 1500, noi: '' } };
   const byCorp = new Map(CORPS.map((c) => [c.id, HELD.filter((p) => p.c === c.i)]));
   const AGG = new Map(CORPS.map((c) => [c.id, RK.agg(byCorp.get(c.id))]));
   const C5 = HELD.filter((p) => p.ar === 0);
   const ends = CORPS.map((c) => c.end).sort();
   const span = F.ym(ends[0]) + '期〜' + F.ym(ends[ends.length - 1]) + '期';
   const cityList = (function () { const m = new Map(); for (const p of HELD) { if (!m.has(p.ci)) m.set(p.ci, { name: p.ci, ar: p.ar, list: [] }); m.get(p.ci).list.push(p); } return [...m.values()].sort((a, b) => a.ar - b.ar || b.list.length - a.list.length); })();
+  const G0 = RK.GRESB;
   const head = (title, lead) => h('div', null, h('h2', null, title), lead && h('p', { class: 'lead' }, lead));
 
   /* ═════════ 俯瞰（ホーム） ═════════ */
@@ -42,7 +43,7 @@
     const G = RK.geo, cv = h('canvas', { 'aria-hidden': 'true' });
     const hudPos = h('span', { class: 'num' }), hudCap = h('span', { class: 'hud-c' });
     const Q = [
-      ['reit', 'この銘柄は、どんなビルを持っている？', '古いビルや地方のビルが多くないか。含み益はどのくらいか。' + CORPS.length + '銘柄を同じ物差しで並べます。', () => U.go('reit')],
+      ['reit', 'この銘柄は、どんなビルを持っている？', '古いビルや地方のビルが多くないか。含み益やGRESBの評価はどうか。' + CORPS.length + '銘柄を同じ物差しで並べます。', () => U.go('reit')],
       ['area', 'このエリアの賃料や坪単価は、いくらが相場？', 'エリアと築年数の掛け合わせで、賃料水準・評価単価・利回りを一覧にします。', () => U.go('area')],
       ['comps', 'このビルを売るとしたら、いくらになる？', '場所・築年数・広さの近いビルが、いくらで評価されているかを探します。', () => U.go('comps')],
       ['group', 'デベロッパーは、良いビルを手元に残している？', '三菱地所や三井不動産など' + RK.DEVS.length + '社が自社で持つビルと、グループのJ-REITが持つビルを、立地・築年数・高さで比べます。', () => U.go('group')],
@@ -59,7 +60,7 @@
         h('section', { class: 'sec' }, head('知りたいことから始める'),
           h('ul', { class: 'qs' }, Q.map(([k, q, d, f]) => h('li', null, h('button', { type: 'button', onclick: f }, h('span', { class: 'qt' }, h('b', null, q), h('span', null, d)), mini(k)))))),
         h('footer', { class: 'foot' },
-          h('div', null, h('h3', null, '収録'), h('p', null, CORPS.length + '投資法人が保有するオフィス' + F.n(HELD.length) + '棟と、デベロッパー' + RK.DEVS.length + '社が自社で持つオフィス' + F.n(RK.DPROPS.length) + '棟（データベース ' + RK.RAW.ver + '）。各投資法人の決算短信・有価証券報告書・公式サイトの開示値で、決算期は法人により' + span + 'と異なります。その後の取得・譲渡は反映していません。')),
+          h('div', null, h('h3', null, '収録'), h('p', null, CORPS.length + '投資法人が保有するオフィス' + F.n(HELD.length) + '棟と、デベロッパー' + RK.DEVS.length + '社が自社で持つオフィス' + F.n(RK.DPROPS.length) + '棟（データベース ' + RK.RAW.ver + '）。各投資法人の決算短信・有価証券報告書・公式サイトの開示値で、決算期は法人により' + span + 'と異なります。その後の取得・譲渡は反映していません。GRESBは' + G0.year + '年評価で、各投資法人の適時開示と公式サイトによります（' + F.ymd(G0.asof) + '時点）。')),
           h('div', null, h('h3', null, '数字の読み方'), h('p', null, '利回りと含み損益は期末の鑑定評価額を基準にしています。鑑定評価額は実際の売買価格とは異なります。空欄（—）は「開示なし・未収録」で、0ではありません。')),
           h('div', null, h('h3', null, '地図'), h('p', null, '境界は国土数値情報（行政区域データ、国土交通省）を加工して作成。物件の位置は Geolonia 住所データ（CC BY 4.0）による町丁目の代表点です。駅と路線は station_database（Seo-4d696b75、CC BY 4.0）で、路線の形状は国土数値情報（鉄道データ）を加工したものです。このアプリは情報の整理を目的としたもので、投資判断の助言ではありません。')))));
     /* 俯瞰の巡回：東京から主要都市へ、ゆっくり視点を移す */
@@ -224,33 +225,132 @@
     yn: ['NOI利回り', (a) => a.yn, (v) => F.pct(v, 2), '年換算NOIの合計÷鑑定評価額の合計。NOIを物件別に開示していない銘柄は空欄'],
     occ: ['稼働率', (a) => a.occ, (v) => F.pct(v, 1), '賃貸可能面積で重みづけした期末稼働率'],
     certV: ['環境認証の比率', (a) => (a.certK ? a.certV : null), (v) => F.pct(v, 0), '鑑定評価額に占める認証取得ビルの割合。認証を収録していない銘柄は空欄'],
+    gresb: ['GRESB', (a, c) => c.gr.s, (v) => v + 'スター', ''],
     pmS: ['スポンサー系PM', (a) => a.pmS, (v) => F.pct(v, 0), 'PM会社が判明したビルのうち、スポンサーグループの会社が管理する割合（棟数）'],
   };
-  B.reit = function (arg) { return arg ? reitProfile(CORP_BY.get(arg)) : reitList(); };
-  function reitList() {
-    let mk = keep.reitMetric; const box = h('div');
+  B.reit = function (arg) { return arg && arg !== 'gresb' ? reitProfile(CORP_BY.get(arg)) : reitList(arg === 'gresb'); };
+  /* ═════ GRESB：図で読む（星＝形、グリーンスター＝続けた年の並び、開示評価＝目盛り、前年からの動き＝線と矢印） ═════ */
+  /* 一覧の並び：星の数が多い順。同じ星の中は、グリーンスターを続けた年が長い順 */
+  const gOrder = () => CORPS.map((c) => ({ c, v: c.gr.s })).sort((a, b) => (b.v || 0) - (a.v || 0) || (b.c.gr.gn || 0) - (a.c.gr.gn || 0) || (b.c.gr.dn || 0) - (a.c.gr.dn || 0) || a.c.i - b.c.i);
+  const YN = Math.max(10, ...G0.rows.map((o) => o.gn || 0)), Y1 = G0.year - YN + 1;      // 年の並びの長さ（最も長い連続年数に合わせる）
+  /* 図は読み上げから外すので、同じ内容を言葉でも持つ */
+  const gWord = (c) => { const g = c.gr, d = c.gd; return g.s ? g.s + 'スター、グリーンスター' + (g.gn ? g.gn + '年連続' : '取得') + '、開示評価' + (g.d || 'は記載なし') + '、' + (nil(d) ? '前年は未確認' : d === 0 ? '前年と同じ' : '前年の' + c.gp.s + 'スターから' + (d > 0 ? '上昇' : '低下')) : G0.year + '年評価の結果は未確認、' + G0.prev + '年評価は' + (c.gp.s ? c.gp.s + 'スター' : '未確認'); };
+  const gsDots = (o) => { const off = G0.year - o.y, n = o.gs ? Math.min(YN - off, o.gn || 1) : 0; return h('span', { class: 'gl-d' + (o.gs && !o.gn ? ' q' : ''), 'aria-hidden': 'true' }, Array.from({ length: YN }, (_, i) => h('i', { class: i >= YN - off - n && i < YN - off ? 'on' : null }))); };
+  const gsLine = (o) => h('span', { class: 'gl' }, gsDots(o), h('b', { class: 'num' }, o.gs ? (o.gn ? o.gn + '年' : '取得') : RK.ND));
+  const gBadge = (o) => h('span', { class: 'gd' + (o.d ? '' : ' no'), 'aria-hidden': 'true' }, o.d || '–');
+  const gArrow = () => s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: 'M12 4v14m0 0l-5.500-5.500m5.500 5.500l5.500-5.500', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  const gDelta = (c) => { const d = c.gd; return !c.gr.s || d === 0 ? null : nil(d) ? h('span', { class: 'gv unk' }, '前年は未確認') : h('span', { class: 'gv ' + (d > 0 ? 'up' : 'dn') }, gArrow(), c.gp.s + '→' + c.gr.s); };
+
+  /* 全体像：夜のスカイライン。1銘柄＝1棟。灯りのともる階の数＝星の数、点線の階＝前年の位置、
+     地面から下にのびる緑＝グリーンスターを続けた年（1目盛り1年）、棟の幅＝オフィスの鑑定評価額。銘柄名は棟の下に縦書きで置く */
+  function gFigure(open) {
+    const av = (c) => AGG.get(c.id).av || 0, avMax = Math.max(...CORPS.map(av)), list = gOrder().map((r) => r.c);
+    const okN = CORPS.filter((c) => c.gr.s).length, moved = CORPS.filter((c) => c.gd).length, cnt = (v) => CORPS.filter((c) => c.gr.s === v).length;
+    const read = h('div', { class: 'gf-read', role: 'status' }), els = new Map(); let cur = null, plot;
+    const idle = () => { cur = null; els.forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-selected', 'false'); }); plot.classList.remove('sel'); plot.removeAttribute('aria-activedescendant');
+      RK.put(read, h('p', null, h('b', null, '灯りのともる階が、星の数。'), okN + '銘柄が結果を公表し、前年から星が動いたのは' + moved + '銘柄。ビルに触れると、その銘柄の内容が出ます。')); };
+    const show = (c) => { if (cur === c) return; cur = c; els.forEach((b, id) => { b.classList.toggle('on', id === c.id); b.setAttribute('aria-selected', String(id === c.id)); }); plot.classList.add('sel'); plot.setAttribute('aria-activedescendant', 'gf-' + c.id);
+      RK.put(read, h('b', { class: 'rn' }, c.short),
+        h('span', { class: 'gf-m' }, c.gr.s ? [RK.stars(c.gr.s, 'sm'), gsLine(c.gr), gBadge(c.gr), gDelta(c)] : [RK.stars(0, 'sm'), h('span', { class: 'gp' }, G0.year + '年は未確認', h('span', null, G0.prev + '年は'), c.gp.s ? RK.stars(c.gp.s, 'xs dim') : '未確認')]),
+        h('button', { class: 'btn q', type: 'button', onclick: () => open(c) }, 'くわしく見る')); };
+    const col = (c, i) => { const g = c.gr, n = st5(g.s), fl = gFloors(c, false);
+      const mk = c.gd ? h('b', { class: 'gf-mk ' + (c.gd > 0 ? 'up' : 'dn') }, gArrow()) : !n ? h('b', { class: 'gf-mk q' }, '?') : null;
+      const yr = n ? gYears(g, false) : null;
+      const b = h('span', { class: 'gf-c s' + n + (i && (list[i - 1].gr.s || 0) !== n ? ' g0' : ''), role: 'option', id: 'gf-' + c.id, 'aria-selected': 'false', 'aria-label': c.short + '、' + gWord(c), 'data-id': c.id, 'data-s': n, css: { '--z': Math.sqrt(av(c) / avMax), '--i': i, '--s': n } },
+        h('span', { class: 'gf-tw' }, fl, mk), h('span', { class: 'gf-rf' }, yr), h('span', { class: 'gf-nm' }, c.short));
+      els.set(c.id, b); return b; };
+    plot = h('div', { class: 'gf-plot', role: 'listbox', tabindex: '0', 'aria-orientation': 'horizontal', 'aria-label': CORPS.length + '銘柄のGRESB。左右の矢印キーで銘柄を選び、Enterで開きます', css: { '--yn': YN } },
+      h('div', { class: 'gf-ax', 'aria-hidden': 'true' },
+        [5, 4, 3, 2, 1].map((v) => h('span', { class: 'gf-h', css: { '--k': 5 - v } }, h('b', null, String(v), s('svg', { viewBox: '0 0 24 25', focusable: 'false' }, s('path', { d: RK.STAR, fill: 'currentColor' }))), h('small', null, cnt(v) + '銘柄'))),
+        h('span', { class: 'gf-ttl' }, h('b', null, 'GRESB'), G0.year + '年評価'),
+        [5, 10, 15, 20, 25].filter((n) => n <= YN).map((n) => h('span', { class: 'gf-y', css: { '--n': n } }, h('span', null, n + '年')))),
+      list.map(col));
+    /* 選び方：マウスは重ねると内容・押すと開く。指は触れる（なぞる）と内容・選ばれている棟にもう一度触れると開く。キーボードは左右で選び、Enterで開く */
+    const at = (x) => { let best = null, bd = 1e9; els.forEach((b, id) => { const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - x); if (d < bd) { bd = d; best = id; } }); return CORP_BY.get(best); };
+    let ptype = '', pre = null, x0 = 0, drag = false;
+    plot.addEventListener('pointerdown', (e) => { ptype = e.pointerType; pre = cur; x0 = e.clientX; drag = false; if (ptype !== 'mouse') show(at(e.clientX)); });
+    plot.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { show(at(e.clientX)); return; } if (Math.abs(e.clientX - x0) > 8) drag = true; if (drag) show(at(e.clientX)); });
+    plot.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== plot) idle(); });
+    plot.addEventListener('click', (e) => { const c = at(e.clientX), touch = ptype && ptype !== 'mouse'; ptype = ''; if (!touch || (!drag && pre === c)) open(c); });
+    plot.addEventListener('keydown', (e) => { const i = cur ? list.indexOf(cur) : -1, k = e.key;
+      const j = k === 'ArrowRight' || k === 'ArrowDown' ? Math.min(list.length - 1, i + 1) : k === 'ArrowLeft' || k === 'ArrowUp' ? Math.max(0, i - 1) : k === 'Home' ? 0 : k === 'End' ? list.length - 1 : -1;
+      if (j >= 0) { e.preventDefault(); show(list[j]); } else if ((k === 'Enter' || k === ' ') && cur) { e.preventDefault(); open(cur); } });
+    plot.addEventListener('focus', () => { if (!cur && plot.matches(':focus-visible')) show(list[0]); });
+    const key = (cls, t) => h('span', null, h('i', { class: cls }), t);
+    const el = h('figure', { class: 'gfig', 'aria-label': 'GRESB ' + G0.year + '年評価。' + CORPS.length + '銘柄を、星の数の高さのビルで並べた図' }, read, plot,
+      h('figcaption', { class: 'gf-cap' }, key('k1', '灯りのともる階＝星の数'), key('k2', '点線＝前年（' + G0.prev + '年評価）の位置'), key('k3', '下の緑＝グリーンスターを続けた年'), key('k4', '幅＝オフィスの鑑定評価額')));
+    idle(); return el;
+  }
+  function reitList(asG) {
+    let mk = asG ? 'gresb' : keep.reitMetric; const box = h('div'); keep.fromG = keep.toG = false;
+    let ch;
+    const pick = (k) => { mk = k; if (k !== 'gresb') keep.reitMetric = k; const a = k === 'gresb' ? 'gresb' : null; if (U.st.arg !== a) { U.st.arg = a; history.replaceState(null, '', U.href('reit', a)); } draw(true); };
+    const open = (c) => { keep.fromG = keep.toG = mk === 'gresb'; U.go('reit', c.id); };
     const el = h('div', { class: 'view' }, h('div', { class: 'wrap' }, h('section', { class: 'sec' },
-      head(CORPS.length + '銘柄を同じ物差しで並べる', '銘柄を選ぶと、保有ビルの中身（立地・築年・含み益・費用・PM会社）が開きます。数字はオフィス物件だけで計算しています。'),
-      h('div', { class: 'ctl' }, U.chips(Object.keys(RM).map((k) => [k, RM[k][0]]), mk, (k) => { mk = keep.reitMetric = k; draw(true); }, '並べる物差し')), box)));
-    const rank = h('div', { class: 'rank' }), foot = h('p', { class: 'note' }), els = new Map();
-    for (const c of CORPS) { const o = { rk: h('span', { class: 'rk num' }), bar: h('i'), mark: h('u'), val: h('span', { class: 'v num' }) }; o.btn = h('button', { type: 'button', onclick: () => U.go('reit', c.id) }, o.rk, h('span', { class: 'nm' }, c.short), h('span', { class: 'tr' }, o.bar, o.mark), o.val); els.set(c.id, o); }
-    RK.put(box, rank, foot);
+      head(CORPS.length + '銘柄を同じ物差しで並べる', '銘柄を選ぶと、保有ビルの中身（立地・築年・含み益・費用・PM会社・環境への評価）が開きます。'),
+      h('div', { class: 'ctl' }, ch = U.chips(Object.keys(RM).map((k) => [k, RM[k][0]]), mk, pick, '並べる物差し')), box)));
+    ch.classList.add('wrapc');
+    const fig = h('div'), rank = h('div', { class: 'rank' }), foot = h('p', { class: 'note' }), els = new Map();
+    for (const c of CORPS) { const o = { rk: h('span', { class: 'rk num' }), bar: h('i'), mark: h('u'), gx: h('span', { class: 'gx' }), val: h('span', { class: 'v num' }) }; o.btn = h('button', { type: 'button', onclick: () => open(c) }, o.rk, h('span', { class: 'nm' }, c.short), h('span', { class: 'tr' }, o.bar, o.mark), o.gx, o.val); els.set(c.id, o); }
+    RK.put(box, fig, rank, foot);
     function draw(move) {
-      const [, f, fmt, note] = RM[mk];
-      const rows = CORPS.map((c) => ({ c, v: f(AGG.get(c.id)) })).sort((a, b) => (nil(b.v) ? -1e18 : b.v) - (nil(a.v) ? -1e18 : a.v));
-      const max = Math.max(...rows.map((r) => r.v || 0)), all = mk === 'av' ? null : f(ALL);
+      const g = mk === 'gresb', [, f, fmt, note] = RM[mk];
+      const rows = g ? gOrder() : CORPS.map((c) => ({ c, v: f(AGG.get(c.id), c) })).sort((a, b) => (nil(b.v) ? -1e18 : b.v) - (nil(a.v) ? -1e18 : a.v));
+      const max = g ? 5 : Math.max(...rows.map((r) => r.v || 0)), all = mk === 'av' || g ? null : f(ALL);
       const from = new Map(); if (move) els.forEach((o, id) => from.set(id, o.btn.getBoundingClientRect().top));
+      for (const t of rank.querySelectorAll('.tier')) t.remove();
+      if (g !== rank.classList.contains('g')) { rank.classList.toggle('g', g); RK.put(fig, g && gFigure(open)); }
+      if (g) rank.appendChild(h('div', { class: 'tier gh', 'aria-hidden': 'true' }, h('span', { class: 'nm' }, '銘柄'), h('span', { class: 'gx' }, h('span', null, '星の数'), h('span', null, 'グリーンスターを続けた年', h('small', { class: 'num' }, Y1 + '–' + G0.year)), h('span', null, '開示')), h('span', { class: 'v' }, '前年から')));
       rows.forEach((r, i) => {
-        const o = els.get(r.c.id), na = nil(r.v);
-        o.rk.textContent = na ? '' : String(i + 1); o.btn.classList.toggle('na', na);
+        const o = els.get(r.c.id), na = nil(r.v), gr = r.c.gr, gp = r.c.gp;
+        if (g && (i === 0 || rows[i - 1].v !== r.v)) rank.appendChild(h('div', { class: 'tier', role: 'heading', 'aria-level': '3' }, h('b', { class: na ? 'na' : null }, na ? '結果を確かめられなかった銘柄' : [h('span', null, String(r.v)), 'スター']), h('span', null, rows.filter((x) => x.v === r.v).length + '銘柄')));
+        o.rk.textContent = na || g ? '' : String(i + 1); o.btn.classList.toggle('na', na);
         o.bar.style.setProperty('width', na ? '0%' : Math.max(0.5, (Math.max(0, r.v) / max) * 100) + '%');
         o.mark.hidden = nil(all); if (!nil(all)) o.mark.style.setProperty('left', Math.min(100, (all / max) * 100) + '%');
-        o.val.textContent = na ? '収録なし' : fmt(r.v); rank.appendChild(o.btn);
+        if (g) {
+          o.btn.setAttribute('aria-label', r.c.short + '、' + gWord(r.c)); o.btn.dataset.s = String(gr.s || 0);
+          RK.put(o.gx, RK.stars(gr.s, 'sm'), na ? h('span', { class: 'gp' }, G0.prev + '年は', gp.s ? RK.stars(gp.s, 'xs dim') : '未確認') : [gsLine(gr), gBadge(gr)], !na && gr.aw && h('span', { class: 'gaw', title: gr.aw }, 'セクターリーダー'));
+          RK.put(o.val, gDelta(r.c));
+        } else { o.val.textContent = na ? '収録なし' : fmt(r.v); o.btn.removeAttribute('aria-label'); delete o.btn.dataset.s; o.gx.textContent = ''; }
+        rank.appendChild(o.btn);
       });
       if (move && !U.calm) els.forEach((o, id) => { const d = from.get(id) - o.btn.getBoundingClientRect().top; if (d) o.btn.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
-      foot.textContent = note + '。' + (nil(all) ? '' : '細い縦線は' + CORPS.length + '銘柄全体の値（' + fmt(all) + '）です。') + '決算期は銘柄により' + span + 'と異なります。';
+      foot.textContent = g ? 'GRESBリアルエステイト評価（' + G0.year + '年、10月公表）。星は総合スコアの世界順位による5段階で、5スターが上位20%です。対象は投資法人のポートフォリオ全体（オフィス以外を含む）で、ほかの物差し（オフィスのみ）とは範囲が違います。グリーンスターは、体制と実績の両面で一定の得点を得た参加者に付きます。点数は各社とも公表していません。印のない銘柄は、前年（' + G0.prev + '年評価）と同じ星の数です。各投資法人の適時開示・公式サイトによります（' + F.ymd(G0.asof) + '時点）。'
+        : note + '。' + (nil(all) ? '' : '細い縦線は' + CORPS.length + '銘柄全体の値（' + fmt(all) + '）です。') + '数字はオフィス物件だけで計算しています。決算期は銘柄により' + span + 'と異なります。';
     }
     draw(); return { el };
+  }
+  /* 棟の階（一覧の図と、銘柄ごとの1枚で共通）。灯り＝今年の星、点線＝前年の位置。full のときは、灯りのない階も5階まで薄く描く */
+  const st5 = (v) => Math.max(0, Math.min(5, v | 0));
+  const gFloors = (c, full) => { const n = st5(c.gr.s), p = st5(c.gp.s), top = n ? (c.gd < 0 ? p : n) : p, fl = [];
+    for (let f = 1; f <= (full ? 5 : top); f++) fl.push(h('i', { class: f <= n ? (c.gd > 0 && f > p ? 'on nw' : 'on') : f > top ? 'off' : n ? 'lo' : 'pv', css: { '--f': f } }));
+    return fl; };
+  const gYears = (o, hollow) => (o.gs ? (o.gn ? Array.from({ length: Math.min(YN, o.gn) }, (_, j) => h('i', { class: hollow ? 'q' : null, css: { '--j': j } })) : h('i', { class: 'q', css: { '--j': 0 } })) : null);
+  /* 28銘柄の中の位置：一覧の図と同じ並びの小さなスカイライン。この銘柄だけを灯す */
+  const gMini = (c) => h('span', { class: 'gmini', 'aria-hidden': 'true' }, gOrder().map((r) => h('i', { class: (r.c === c ? 'on' : (r.c.gr.s || 0) === (c.gr.s || 0) ? 'sm' : '') + (r.c.gr.s ? '' : ' un') || null, css: { '--s': st5(r.c.gr.s || r.c.gp.s) || 1 } })));
+  /* 銘柄ごとのGRESB：この銘柄の1棟を左に立て、地面より上に星の数、下にグリーンスターを続けた年を置く */
+  function gresbBlock(c) {
+    const g = c.gr, p = c.gp, d = c.gd, src = g.doc ? g : p, o = g.s ? g : p, suf = g.s ? '' : '（' + G0.prev + '年）';
+    const scale = h('span', { class: 'gsc', 'aria-hidden': 'true' }, ['E', 'D', 'C', 'B', 'A'].map((x) => h('i', { class: o.d === x ? 'on' : null }, x)));
+    const same = CORPS.filter((x) => (x.gr.s || 0) === (g.s || 0)).length;
+    return h('div', { class: 'gblk' }, h('h3', null, 'GRESB', h('small', null, '投資法人全体への評価')),
+      h('div', { class: 'gcard', role: 'group', 'aria-label': c.name + 'のGRESB。' + gWord(c) + (g.aw ? '、' + g.aw : ''), css: { '--yn': YN } },
+        h('div', { class: 'gc-sky gf-tw', 'aria-hidden': 'true' }, gFloors(c, true)),
+        h('div', { class: 'gc-top' },
+          h('small', null, G0.year + '年評価', g.sk && h('span', { class: 'tag g' }, g.sk)),
+          h('div', { class: 'gc-n' }, g.s ? [h('b', null, String(g.s)), h('span', { class: 'u' }, 'スター')] : h('span', { class: 'u na' }, '未確認'), RK.stars(g.s, 'lg')),
+          h('div', { class: 'gc-p' }, h('span', { class: 'gc-k' }, G0.prev + '年評価'), h('span', null, p.s ? p.s + 'スター' : '星の数は未確認'),
+            !g.s || nil(d) ? null : d === 0 ? h('span', { class: 'gc-s' }, '変わらず') : h('span', { class: 'gv ' + (d > 0 ? 'up' : 'dn') }, gArrow(), Math.abs(d) + 'つ' + (d > 0 ? '上がった' : '下がった')))),
+        h('div', { class: 'gc-wat gf-rf', 'aria-hidden': 'true' }, gYears(o, !g.s)),
+        h('div', { class: 'gc-low' },
+          h('div', { class: 'gc-i' }, h('span', { class: 'gc-k' }, 'グリーンスター' + suf), h('span', { class: 'gc-b gn' }, o.gs ? (o.gn ? [h('b', { class: 'num' }, String(o.gn)), '年連続'] : '取得（年数の記載なし）') : '未確認')),
+          h('div', { class: 'gc-i' }, h('span', { class: 'gc-k' }, '開示評価' + suf), h('span', { class: 'gc-b' }, scale, h('span', null, o.d ? (o.dn ? o.dn + '年連続' : '') : '出典に記載なし')))),
+        h('div', { class: 'gc-pos' }, gMini(c), h('span', null, CORPS.length + '銘柄のうち、' + (g.s ? g.s + 'スターは' : G0.year + '年評価の結果を確かめられなかったのは') + same + '銘柄')),
+        g.aw && h('div', { class: 'gc-aw' }, h('span', { class: 'gc-k' }, '表彰'), h('span', null, g.aw))),
+      !g.s && h('p', { class: 'warn' }, G0.year + '年評価の結果は、公表を確かめられていません（' + F.ymd(G0.asof) + '時点）。適時開示・決算資料・公式サイトのいずれにも、GRESBの記載がありませんでした。'),
+      h('p', { class: 'note' }, '左の図は、灯りのともる階が星の数、地面から下の緑がグリーンスターを続けた年（1目盛り1年）です。オフィス以外も含むポートフォリオ全体への評価で、星は総合スコアの世界順位による5段階です。点数は公表されていません。' + (g.st === 2 ? 'この銘柄は出典に評価年の明記がなく、連続年数の進み方から' + G0.year + '年評価と判定しています。' : '')),
+      src.doc && h('p', { class: 'note src' }, (src === g ? '出典：' : G0.prev + '年評価の出典：') + src.doc + '（' + src.kind + (src.dt ? '、' + F.ymd(src.dt) : '') + '）', RK.ext(src.url, '資料を開く')),
+      h('div', { class: 'acts' }, h('button', { class: 'btn q', type: 'button', onclick: () => U.go('reit', 'gresb') }, CORPS.length + '銘柄のGRESBを並べて見る')));
   }
   function reitProfile(c) {
     const list = byCorp.get(c.id), a = AGG.get(c.id);
@@ -269,14 +369,15 @@
     /* 認証 */
     const cm = new Map(); let zebN = 0;
     for (const p of list) { if (p.zeb) zebN++; for (const name of new Set(p.ce.map((x) => x.name))) { const v = RK.certOf(p, name), o = cm.get(name) || new Map(); o.set(v, (o.get(v) || 0) + 1); cm.set(name, o); } }
-    const certRows = CERT_ORDER.filter((n) => cm.has(n)).map((n) => [h('dt', null, n), h('dd', null, [...cm.get(n).entries()].sort((x, y) => y[0] - x[0]).map(([v, k]) => rankLabel(n, v) + ' ' + k + '棟').join('・'))]);
+    const certRows = CERT_ORDER.filter((n) => cm.has(n)).map((n) => [h('dt', null, n), h('dd', null, [...cm.get(n).entries()].sort((x, y) => y[0] - x[0]).map(([v, k], i) => h('span', { class: 'nb' }, (i ? '・' : '') + rankLabel(n, v) + ' ' + k + '棟')))]);
     let sortK = keep.holdSort; const hold = h('div');
     const drawHold = () => { const m = MET[sortK]; RK.put(hold, U.propList(list.slice().sort((x, y) => (nil(m.f(y)) ? -1e18 : m.f(y)) - (nil(m.f(x)) ? -1e18 : m.f(x))), sortK, 12)); };
     const sold = RK.PROPS.filter((p) => p.c === c.i && !p.held);
+    let gsec;
 
     const el = h('div', { class: 'view' }, h('div', { class: 'wrap' },
       h('section', { class: 'sec' },
-        h('button', { class: 'back', type: 'button', onclick: () => U.go('reit') }, icon('back'), '銘柄の一覧へ'),
+        h('button', { class: 'back', type: 'button', onclick: () => U.go('reit', keep.fromG ? 'gresb' : null) }, icon('back'), '銘柄の一覧へ'),
         h('h2', null, c.name.split('投資法人').reduce((acc, t, i) => acc.concat(i ? [h('span', { class: 'nb' }, '投資法人'), t] : [t]), [])), h('p', { class: 'lead' }, '証券コード ' + c.code + '｜' + c.type + '｜スポンサー：' + c.sponsor),
         h('p', { class: 'say' }, 'オフィスは', h('b', null, F.n(a.n) + '棟・' + F.oku(a.av)), '。鑑定評価額の', h('b', null, F.pct(a.c5, 0)), 1 - a.tk < 0.005 ? 'が都心5区で、すべて東京圏にあります。築30年以上は' : ['が都心5区、', h('b', null, F.pct(1 - a.tk, 0)), 'が東京圏の外にあります。築30年以上は'], h('b', null, F.pct(a.old, 0)), '、含み益率は', h('b', null, F.spct(a.ugr, 1)), 'です。'),
         h('dl', { class: 'kv' },
@@ -302,16 +403,21 @@
             ccT > 0 ? [h('div', { css: { width: (ccT / cMax) * 100 + '%' } }, U.stack(cc.map((v) => (v || 0) / ccT), RK.CAT)), h('div', { css: { width: (caT / cMax) * 100 + '%' } }, U.stack(ca.map((v) => (v || 0) / caT), RK.CAT, true)),
               U.legend(CK.map((x) => x[0]), cc, RK.CAT, (v) => (nil(v) ? '開示なし' : F.yen(v))),
               h('p', { class: 'note' }, '各費目はビルごとの値の中央値で、帯の長さは5費目の合計（この銘柄 ' + F.yen(ccT) + '、全体 ' + F.yen(caT) + '）。減価償却費は含みません。費目の定義は法人により異なるため、優劣ではなく目安として読んでください。')]
-              : h('p', { class: 'note' }, 'この銘柄は、費用の内訳を物件別には開示していません。')),
-          h('div', null, h('h3', null, '環境認証'),
+              : h('p', { class: 'note' }, 'この銘柄は、費用の内訳を物件別には開示していません。')))),
+      gsec = h('section', { class: 'sec' }, head('環境への取り組みは、どう評価されているか', 'ビルごとの環境認証と、投資法人全体に対するGRESBの評価を並べます。'),
+        h('div', { class: 'two' },
+          h('div', null, h('h3', null, '環境認証', h('small', null, 'ビルごと')),
             a.certK ? [h('dl', { class: 'dl' }, [h('dt', null, '認証のあるビル'), h('dd', null, a.certK + '棟（棟数の' + F.pct(a.certN, 0) + '、鑑定評価額の' + F.pct(a.certV, 0) + '）')],
               certRows, zebN ? [h('dt', null, 'ZEB評価のあるビル'), h('dd', null, zebN + '棟')] : null),
               h('p', { class: 'note' }, '全体では鑑定評価額の' + F.pct(ALL.certV, 0) + 'が認証取得ビルです（認証を収録していない銘柄を含む）。')]
-              : h('p', { class: 'note' }, 'この銘柄の環境認証は、本データベースに収録されていません（取得していないという意味ではありません）。')))),
+              : h('p', { class: 'note' }, 'この銘柄の環境認証は、本データベースに収録されていません（取得していないという意味ではありません）。')),
+          gresbBlock(c))),
       h('section', { class: 'sec' }, head('保有ビルの一覧', F.n(list.length) + '棟。行を選ぶと、ビルごとの数字が開きます。'),
         h('div', { class: 'ctl' }, U.chips([['av', '鑑定評価額'], ['age', '築年数'], ['yn', 'NOI利回り'], ['ugr', '含み損益率'], ['rpt', '賃料水準']], sortK, (k) => { sortK = keep.holdSort = k; drawHold(); }, '並び替え')), hold,
         sold.length ? [h('h3', { css: { 'margin-top': '28px' } }, '期中に動きのあったビル'), h('div', { class: 'rows' }, sold.map((p) => U.propRow(p, 'av')))] : null)));
     drawHold();
+    /* GRESBの一覧から来たときは、GRESBの欄を先に見せる */
+    if (keep.toG) { keep.toG = false; setTimeout(() => gsec.scrollIntoView({ block: 'start' }), 80); }
     return { el };
   }
 

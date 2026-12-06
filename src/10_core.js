@@ -1,6 +1,6 @@
 'use strict';
 /* 利瞰 RIKAN — 基盤（データ展開・指標計算・統計・DOM生成）
-   指標の式はDB v3.2「分析ビュー」「法人サマリー」の数式と同一。tests/accuracy で全件を照合している。 */
+   指標の式はDB「分析ビュー」「法人サマリー」の数式と同一。tests/accuracy で全件を照合している。 */
 const RK = (function () {
   const RAW = window.__DATA__;
   const nil = (v) => v === null || v === undefined;
@@ -92,6 +92,28 @@ const RK = (function () {
   }
   const staText = (p) => (p.sta ? p.sta.name + '駅（約' + NF[0].format(p.stad) + 'm）' + (p.sta.lines.length ? '｜' + p.sta.lines.slice(0, 4).map((l) => l.name).join('・') + (p.sta.lines.length > 4 ? ' ほか' : '') : '') : '1km以内に駅なし');
 
+  /* ---------- GRESB（投資法人×評価年） ----------
+     投資法人のポートフォリオ全体に対する評価で、オフィスに限らない。点数は各社とも公表していないため持たない。
+     出典URLは、ここに列挙した配信元の https のものだけをリンクにする（データが書き換えられても、他の行き先へは飛ばさない） */
+  const SRC_HOSTS = new Set(['assets.minkabu.jp', 'f.irbank.net', 'starasia-reit.com', 'tokyu-reit.co.jp', 'tosei-reit.co.jp', 'uur-sustainability.com', 'www.activia-reit.co.jp', 'www.excellent-reit.co.jp', 'www.heiwa-re.co.jp', 'www.hulic-reit.co.jp', 'www.ichigo-office.co.jp', 'www.mori-hills-reit.co.jp', 'www.nbf-m.com', 'www.nre-mf.co.jp', 'www.tokyu-reit.co.jp']);
+  function srcHost(u) {
+    if (typeof u !== 'string' || u.length > 200 || !/^https:\/\/[a-z0-9.-]+\/[A-Za-z0-9._~:\/?#\[\]@!$&()*+,;=%-]*$/.test(u)) return null;
+    const host = u.slice(8, u.indexOf('/', 8));
+    return SRC_HOSTS.has(host) ? host : null;
+  }
+  const GR = RAW.gresb, GRESB = { year: GR.year, prev: GR.prev, asof: GR.asof, rows: [] };
+  for (const r of GR.rows) {
+    const o = {}; GR.keys.forEach((k, i) => { o[k] = r[i] === undefined ? null : r[i]; });
+    o.corp = CORPS[o.c]; o.status = GR.st[o.st]; o.kind = nil(o.kd) ? null : GR.kd[o.kd];
+    if (!srcHost(o.url)) o.url = null;
+    /* 数値は範囲の内側だけを通す（星は1〜5、連続年数は1〜60の整数）。図はこの数だけ部品を描くので、想定外の値を描画に渡さない */
+    const int = (v, hi) => (Number.isInteger(v) && v >= 1 && v <= hi ? v : null);
+    o.s = int(o.s, 5); o.gn = int(o.gn, 60); o.dn = int(o.dn, 60);
+    if (o.y === GR.year) o.corp.gr = o; else if (o.y === GR.prev) o.corp.gp = o;
+    GRESB.rows.push(o);
+  }
+  for (const c of CORPS) c.gd = nil(c.gr.s) || nil(c.gp.s) ? null : c.gr.s - c.gp.s;   // 星の前年差（DBの「星数_前年差」と同じ定義）
+
   /* 片側（デベロッパー保有 または REIT保有）の要約。割合はすべて棟数ベース */
   function side(list) {
     const share = (f, among) => { const l = among ? list.filter(among) : list; return l.length ? l.filter(f).length / l.length : null; };
@@ -159,6 +181,7 @@ const RK = (function () {
     tsubo: (v) => (nil(v) ? ND : NF[0].format(v) + '坪'),
     age: (v) => (nil(v) ? ND : '築' + NF[0].format(Math.floor(v)) + '年'),
     ym: (s) => (nil(s) ? ND : s.slice(0, 4) + '年' + parseInt(s.slice(5), 10) + '月'),
+    ymd: (s) => (nil(s) ? ND : s.slice(0, 4) + '年' + parseInt(s.slice(5, 7), 10) + '月' + parseInt(s.slice(8), 10) + '日'),
   };
   function norm(s) { return String(s).normalize('NFKC').toLowerCase().replace(/[\s　・･\-‐−ー]/g, ''); }
 
@@ -194,6 +217,11 @@ const RK = (function () {
     group: 'M2 21V10h7v11Zm2-2h3v-7H4Zm7 2V3h11v18Zm2-2h7V5h-7Zm2-11h3v2h-3Zm0 4h3v2h-3Z',
     comps: 'M12 3 2 8l10 5 10-5Zm0 2.200L17.500 8 12 10.800 6.500 8ZM4 12.300l8 4 8-4v2.200l-8 4-8-4Zm0 4.400 8 4 8-4V19l-8 4-8-4Z',
   };
+  /* 外部の資料へのリンク。許可した配信元の https だけを a 要素にし、それ以外は何も作らない。別タブで開き、開いた先からこの画面を操作できないようにする */
+  const ext = (url, text) => { const host = srcHost(url); return host ? h('a', { class: 'ext', href: url, target: '_blank', rel: 'noopener noreferrer nofollow external', referrerpolicy: 'no-referrer' }, h('span', { class: 't' }, text), h('span', { class: 'host' }, host), h('span', { class: 'sr' }, '（別のタブで開きます）')) : null; };
+  /* 5つの星（n個が灯る）。GRESBの星の数を、文字ではなく形で示す */
+  const STAR = 'M12.00 2.60L14.53 9.12L21.51 9.51L16.09 13.93L17.88 20.69L12.00 16.90L6.12 20.69L7.91 13.93L2.49 9.51L9.47 9.12Z';
+  const stars = (n, cls) => s('svg', { class: 'stars' + (cls ? ' ' + cls : ''), viewBox: '0 0 128 25', 'aria-hidden': 'true', focusable: 'false' }, [0, 1, 2, 3, 4].map((i) => s('g', { transform: 'translate(' + i * 26 + ',0)' }, s('path', { d: STAR, class: i < (n || 0) ? 'on' : null, css: { '--d': 120 + i * 95 + 'ms' } }))));
   const icon = (name) => s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: ICON[name], fill: 'currentColor', 'fill-rule': 'evenodd' }));
 
   /* ---------- 色 ---------- */
@@ -207,5 +235,5 @@ const RK = (function () {
   const ORD6 = ['#f1dcae', '#d5b575', '#b08e50', '#86693a', '#5d4d2f', '#3a3122'];
   const CAT = ['#c98500', '#3987e5', '#d95926', '#199e70', '#9085e9'];   // 識別用（検証済みの並び順）
 
-  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, STATIONS, LINES, staText, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, CAT, CERT, certOf };
+  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, STATIONS, LINES, staText, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, CAT, CERT, certOf, GRESB, srcHost, ext, stars, STAR };
 })();
