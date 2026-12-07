@@ -1,6 +1,6 @@
 {
   "name": "rikan-app",
-  "version": "2.6.0",
+  "version": "2.12.0",
   "description": "利瞰 RIKAN — J-REITのオフィスビルを俯瞰する。外部依存ゼロの静的アプリ",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "build": "node build.mjs",
     "check": "node build.mjs --check",
     "test": "node build.mjs && node tests/accuracy.test.cjs && node tests/static.test.cjs && node tests/crosscheck.cjs",
-    "test:browser": "node tests/e2e.test.cjs && node tests/pentest.test.cjs",
+    "test:browser": "node tests/e2e.test.cjs && node tests/motion.test.cjs && node tests/pentest.test.cjs",
     "serve": "node tools/serve.mjs"
   },
   "engines": {

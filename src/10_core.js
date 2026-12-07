@@ -233,7 +233,9 @@ const RK = (function () {
   }
   const ORD5 = ['#f1dcae', '#c8a35f', '#8f7340', '#5d4d2f', '#3a3122'];  // 順序のある区分（築浅→築古、都心→地方）
   const ORD6 = ['#f1dcae', '#d5b575', '#b08e50', '#86693a', '#5d4d2f', '#3a3122'];
-  const CAT = ['#c98500', '#3987e5', '#d95926', '#199e70', '#9085e9'];   // 識別用（検証済みの並び順）
+  /* 輪（円グラフ）用の順序色：いちばん暗い段でも黒地の上で輪の形が読める明るさ（背景との比 3:1 以上）にとどめる */
+  const RING5 = ['#f6e6bd', '#d9b876', '#b99556', '#927642', '#6b5a38'], RING6 = ['#f6e6bd', '#dfc283', '#c5a161', '#a88649', '#8a6f3f', '#6b5a38'];
+  const CAT = ['#b98a2e', '#4d88d9', '#d0633d', '#2a9d78', '#8f84e6'];   // 識別用（検証済みの並び順）
 
-  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, STATIONS, LINES, staText, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, CAT, CERT, certOf, GRESB, srcHost, ext, stars, STAR };
+  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, STATIONS, LINES, staText, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, RING5, RING6, CAT, CERT, certOf, GRESB, srcHost, ext, stars, STAR };
 })();

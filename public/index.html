@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XRMQwwz8jq68Y8H/WUwx/kDMn5KFBg5N+BQfWESdciY=' 'sha256-nVf/3zZMtXuO9LaVXTchKboq4uzb8HXoLPzXTSU/dAI=' 'sha256-MN8BHpP5gmPj8jMByXJAddF0Ot3eaw1M+SDQ+u0q7rY=' 'sha256-RO3iiDwE0dSBssbZ5Oi90s/Rx8J8ba13cFsqenT5eIo=' 'sha256-eiouG3R4qF5IunQO9GLPVwdoCcdk+RgEjt/3SmlHuLs='; style-src 'sha256-CjUbTlmP+M2kZGOQH4PnkJx/t+dsird34acQsTbS5j8='; style-src-attr 'none'; img-src data:; manifest-src data:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; media-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XRMQwwz8jq68Y8H/WUwx/kDMn5KFBg5N+BQfWESdciY=' 'sha256-lJ05EscDitS2j51jt8uJz/Z0aQdRQxzf0uTugcSilFA=' 'sha256-XpsyueE8JsHOJaF5iLPcaCnHhchHHCOH2MmOeQlywD8=' 'sha256-XMTqr5mmNPYXh6xBp9Epd4BPBjI5AWdKxWvj3LEXXwE=' 'sha256-BTSxJmvnOQlBFRlqysMkG7ir1MRpLo5xdt6FoGQOTDQ='; style-src 'sha256-05iLI/3YDNwif0aFpfYYRiMvWfe/vHE4bWUbvlPm+48='; style-src-attr 'none'; img-src data:; manifest-src data:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; media-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
@@ -19,7 +19,7 @@
 :root{
   --bg:#0a0a0a;--panel:#111214;--panel2:#16171b;--line:#26282c;--line2:#34373d;
   --tx:#e8e6e1;--mut:#8a8f98;--dim:#5a5f68;--acc:#c8a35f;--acc2:#ecd5a4;--good:#9ec49a;--bad:#d49a94;
-  --s1:#c98500;--s2:#3987e5;--s3:#d95926;--s4:#199e70;--s5:#9085e9;
+  --s1:#b98a2e;--s2:#4d88d9;--s3:#d0633d;--s4:#2a9d78;--s5:#8f84e6;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;
   --min:'Hiragino Mincho ProN','Yu Mincho',YuMincho,'Noto Serif JP',serif;
@@ -149,13 +149,6 @@ table.mx{border-collapse:separate;border-spacing:3px;width:100%;min-width:350px;
 .rank .tr u{position:absolute;top:-5px;bottom:-5px;width:1px;background:var(--tx);opacity:.55}
 .rank .v{text-align:right}
 .rank .na .v{color:var(--dim);font-family:var(--sans);font-size:11.5px}
-.stack{display:flex;gap:2px;height:22px;margin:8px 0 6px}
-.stack i{display:block;min-width:2px;border-radius:2px}
-.stack.thin{height:10px;opacity:.75}
-.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin:0;padding:0;list-style:none}
-.lg li{display:flex;align-items:center;gap:6px}
-.lg i{width:9px;height:9px;border-radius:2px;flex:none}
-.lg b{color:var(--tx);font-weight:400;font-family:var(--mono)}
 .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 0}
 .kv>div{background:var(--bg);padding:14px 14px 12px}
 .kv dt{font-size:12px;color:var(--mut)}
@@ -166,6 +159,94 @@ table.mx{border-collapse:separate;border-spacing:3px;width:100%;min-width:350px;
 .kv.k3>div{padding:12px 10px 10px}
 .kv.k3 dd{font-size:16px}
 .kv.k3 p{font-size:10.5px;line-height:1.5}
+/* ───────── 円（リング）で示す割合：12時から時計回り。外側＝主役、内側＝比べる相手 ───────── */
+.dnt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 20px;margin:14px 0 0}
+.dn-g{position:relative;width:136px;aspect-ratio:1;container-type:inline-size}
+.dn-g svg{display:block;width:100%;height:100%;overflow:visible}
+.dn-t{stroke:#141518}
+.dn-m{stroke-dasharray:277 277}
+.dnt.wait .dn-m{stroke-dashoffset:277}
+.dnt.in .dn-m{animation:dnIn 1.2s cubic-bezier(.55,.08,.12,1) backwards}
+@keyframes dnIn{from{stroke-dashoffset:277}}
+.dn-s{transition:opacity .22s}
+.dnt .ref .dn-s{opacity:.7}
+.dnt.hot .dn-s{opacity:.24}
+.dnt.hot .dn-s.on{opacity:1}
+.dn-c{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:2px;padding:0 28%;text-align:center;pointer-events:none}
+.dn-c small{max-width:100%;font-size:9.500px;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.dn-c b{max-width:100%;overflow:hidden;font-weight:400;font-size:clamp(12px,calc(98px / var(--len,4)),23px);font-size:clamp(11px,calc(70cqw / var(--len,4)),17cqw);line-height:1.15;letter-spacing:-.03em;white-space:nowrap}
+.dn-c span{font-size:9.500px;line-height:1.3;color:var(--dim);white-space:nowrap}
+.dn-c span:empty{display:none}
+.dnt.one .dn-c{padding:0 21%}
+.dnt.one .dn-c b{font-size:clamp(12px,calc(128px / var(--len,4)),23px);font-size:clamp(11px,calc(94cqw / var(--len,4)),17cqw)}
+.dnt.one .dn-c small{font-size:10.500px}
+.dn-l{list-style:none;margin:0;padding:0;font-size:12px;min-width:0}
+.dn-l li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:baseline;gap:0 8px;padding:5px 0;border-bottom:1px solid var(--line);color:var(--mut);transition:color .2s}
+.dn-l.r2 li{grid-template-columns:9px minmax(0,1fr) minmax(3.200em,auto) minmax(3.200em,auto);column-gap:12px}
+.dn-l li:last-child{border-bottom:0}
+.dn-l i{align-self:center;width:9px;height:9px;border-radius:2px}
+.dn-l li>span{min-width:0;overflow-wrap:anywhere;word-break:auto-phrase;line-height:1.45}
+.dn-l b{font-weight:400;color:var(--tx);text-align:right;white-space:nowrap}
+.dn-l b.r{color:var(--mut)}
+.dn-l li.on{color:var(--tx)}
+.dn-l li.on b.r{color:var(--tx)}
+.dn-l .dn-h{padding:0 0 4px;font-size:10px;color:var(--dim)}
+.dn-l .dn-h b{color:var(--dim);font-family:var(--sans);max-width:7em;overflow:hidden;text-overflow:ellipsis}
+.dn-l .dn-h .own{gap:5px;color:var(--mut)}
+.dn-l .dn-h .own::before{width:7px;height:7px}
+.dn-l .dn-sum{border-top:1px solid var(--line2);border-bottom:0}
+.dn-l .dn-sum i{visibility:hidden}
+.rg{display:block;flex:none;width:44px;height:44px;overflow:visible}
+.rg-t{stroke:#1d1f23}
+.rg-v{stroke:#d9b876;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
+.rg-k{stroke:#f3f1ea;stroke-width:.900px;transform-origin:22px 22px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.rg.na .rg-t{stroke-dasharray:1.500 3.200}
+.rg.wait .rg-v{stroke-dashoffset:var(--len)}
+.rg.in .rg-v{animation:rgIn 1s cubic-bezier(.55,.08,.12,1) backwards}
+.rg.in .rg-v.b{animation-delay:.14s}
+@keyframes rgIn{from{stroke-dashoffset:var(--len)}}
+/* 行の中の小さな輪（物件カードの稼働率・NOIマージン・持分割合） */
+.rg.mi{display:inline-block;width:15px;height:15px;margin-right:7px;vertical-align:-2.500px}
+.rg.mi .rg-t,.rg.mi .rg-v{stroke-width:7px}
+/* 数字の枠の中の輪（稼働率・上位5棟への集中） */
+.kv>div.has-rg{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-content:start}
+.kv>div.has-rg>*{grid-column:1}
+.kv>div.has-rg>.rg{grid-column:2;grid-row:1/4;align-self:center;width:42px;height:42px}
+/* 環境認証の輪 */
+.cring{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;margin:14px 0 6px}
+.cring .rg{width:76px;height:76px}
+.cring p{display:grid;gap:2px;margin:0}
+.cring p span{font-size:12px;color:var(--mut)}
+.cring p b{font-weight:400;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.cring p small{font-size:11.500px;color:var(--mut)}
+/* 銘柄一覧：割合の物差しは、輪のタイルで並べる */
+.rank .rg{display:none}
+.rank.pie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rank.pie button{position:relative;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:8px;min-height:0;padding:18px 3px 12px;text-align:center}
+.rank.pie button:hover{background:radial-gradient(60% 50% at 50% 38%,rgba(200,163,95,.1),rgba(200,163,95,0))}
+.rank.pie .tr,.rank.pie .gx{display:none}
+.rank.pie .rg{display:block;grid-area:1/1;width:64px;height:64px}
+.rank.pie .v{grid-area:1/1;align-self:center;justify-self:center;font-size:12.500px;letter-spacing:-.03em;text-align:center}
+.rank.pie .na .v{font-size:9.500px;letter-spacing:0}
+.rank.pie .rk{position:absolute;left:4px;top:7px;font-size:10px;text-align:left}
+.rank.pie .nm{grid-row:2;min-height:2.800em;font-size:10.500px;line-height:1.4;letter-spacing:-.01em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+/* 系列：割合の3項目は、2つの輪を重ねて比べる */
+.duo-k{display:flex;flex-wrap:wrap;gap:4px 22px;margin:16px 0 0;font-size:12.500px;color:var(--mut)}
+.duo-k .own{color:var(--tx);margin-left:4px}
+.duos{display:grid;margin:10px 0 0;border-top:1px solid var(--line)}
+.du{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;padding:16px 2px;border-bottom:1px solid var(--line)}
+.rg.duo{width:84px;height:84px}
+.rg.duo .rg-v.a{stroke:#8fbcff}
+.rg.duo .rg-v.b{stroke:#ecd5a4}
+.du h3{margin:0 0 7px;font-family:var(--sans);font-weight:400;font-size:12.500px;letter-spacing:0;color:var(--mut)}
+.du p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:3px 0 0;font-size:13px}
+.du p b{flex:none;font-weight:400;font-size:18px;letter-spacing:-.02em}
+.duos + .mirror{margin-top:0;border-top:0}
+@media (max-width:599px){
+  .dnt.wide{grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px}
+  .dnt.wide .dn-g{width:168px}
+  .dnt.wide .dn-l{width:100%}
+}
 .two{display:grid;gap:28px}
 .say{font-family:var(--min);font-size:17px;line-height:1.9;margin:14px 0 0;max-width:36em}
 .say b{color:var(--acc2);font-weight:600}
@@ -305,7 +386,7 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
 .top .sbtn:hover{background:rgba(200,163,95,.08)}
 /* 俯瞰：夜景に粒子と周辺減光を重ね、見出しは一行ずつ立ち上げる */
 .hero{height:min(78vh,660px)}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.55;mix-blend-mode:overlay;
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.06;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .hero::after{background:radial-gradient(120% 90% at 62% 34%,rgba(10,10,10,0) 38%,rgba(10,10,10,.5) 100%),linear-gradient(180deg,rgba(10,10,10,0) 28%,rgba(10,10,10,.74) 66%,rgba(10,10,10,.97) 100%)}
 .hud{position:absolute;z-index:2;top:16px;left:20px;margin:0;display:grid;gap:3px;font-size:11px;line-height:1.5;color:var(--mut);opacity:0;transition:opacity .8s ease .6s}
@@ -331,7 +412,7 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
 .qs button:hover{background:linear-gradient(90deg,rgba(200,163,95,.06),rgba(200,163,95,0) 70%)}
 .qs button:hover .qv{opacity:1;transform:translateX(-6px) scale(1.05);color:inherit}
 /* 選択中の切り替えは、金で塗って明示する */
-.chip{transition:color .18s,border-color .18s,background .18s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.chip{transition:color .18s,border-color .18s,background .18s}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0a0a0a;font-weight:600}
 .seg button{transition:color .18s,background .18s}
 .seg button[aria-pressed=true]{background:var(--acc);color:#0a0a0a;font-weight:600}
@@ -342,7 +423,7 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
 .rows>button:hover{background:linear-gradient(90deg,rgba(200,163,95,.07),rgba(200,163,95,0) 80%);padding-left:10px}
 /* 銘柄の並び：順位と、物差しを替えたときの帯の伸縮 */
 .rank button{grid-template-columns:1.5em 1fr auto;gap:7px 10px;padding:11px 2px 12px;transition:background .2s}
-.rank .nm{white-space:normal;line-height:1.45}
+.rank .nm{white-space:normal;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .rank .tr{grid-column:2/4;grid-row:2;height:6px}
 .rank button:hover{background:linear-gradient(90deg,rgba(200,163,95,.07),rgba(200,163,95,0) 80%)}
 .rank .rk{font-size:11px;color:var(--dim);text-align:right}
@@ -360,7 +441,7 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
 .sheet-b h3:first-of-type{margin-top:22px}
 .pos b{transition:left .5s cubic-bezier(.2,.8,.2,1)}
 /* 地図の部品 */
-.map-leg,.map-zoom button,.map-sel select{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* 地図の上に置く部品は、ぼかしを使わない（下の地図が1コマ動くたびに、ぼかしをやり直すことになり、拡大・縮小がかくつく） */
 .map-leg{max-width:calc(100% - 82px)}
 .map-leg .chips{margin:8px 0 6px;padding:0 0 2px;gap:6px}
 .map-leg .chip{font-size:12px;padding:0 11px;background:rgba(22,23,27,.9)}
@@ -452,7 +533,7 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
 .say .own{color:var(--tx)}
 .gmap{position:relative;height:340px;margin:22px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#070708}
 .gmap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-.gmap-k{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:calc(100% - 20px);padding:7px 11px;background:rgba(17,18,20,.88);border:1px solid var(--line);border-radius:8px;font-size:11.5px;color:var(--mut);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.gmap-k{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:calc(100% - 20px);padding:7px 11px;background:rgba(17,18,20,.93);border:1px solid var(--line);border-radius:8px;font-size:11.5px;color:var(--mut)}
 .gmap-k .own{color:var(--tx)}
 .gmap-z{position:absolute;right:10px;bottom:10px;display:flex;gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:8px;overflow:hidden}
 .gmap-z button{min-width:44px;height:40px;padding:0 12px;display:grid;place-items:center;background:rgba(17,18,20,.94);color:var(--tx);font-size:13px}
@@ -470,10 +551,7 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
 .mb.l i{background:linear-gradient(270deg,#8fbcff,#4c7cc2);border-radius:4px 0 0 4px;transform-origin:right}
 .mb.r i{background:linear-gradient(90deg,#b08e50,#e4c98f);border-radius:0 4px 4px 0;transform-origin:left}
 @keyframes grow{from{transform:scaleX(0)}}
-.stack i{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) backwards}
 .three{display:grid;gap:28px}
-.sl{margin:12px 0 -2px;font-size:12px;color:var(--mut)}
-.sl .own{color:var(--tx)}
 .two h3 .own{font-family:var(--sans);font-weight:500;font-size:14px;letter-spacing:0}
 .qs li{display:flex}
 .qs li>button{height:100%}
@@ -489,6 +567,24 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
 @media (min-width:900px){
   .gmap{height:470px}
   .three{grid-template-columns:repeat(3,1fr);gap:28px 40px}
+  .three .dnt{grid-template-columns:minmax(0,1fr);justify-items:center;gap:20px}
+  .three .dn-g{width:188px}
+  .three .dn-l{width:100%}
+  .three .dn-c small{font-size:11.500px}
+  .three .dn-c span{font-size:11px}
+  .dn-g{width:156px}
+  .dnt{gap:10px 28px}
+  .dn-l{font-size:12.500px}
+  .kv>div.has-rg>.rg{width:54px;height:54px}
+  .rank.pie{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .rank.pie button{padding:26px 6px 18px;gap:12px}
+  .rank.pie .rg{width:100px;height:100px}
+  .rank.pie .v{font-size:18px}
+  .rank.pie .na .v{font-size:11.500px}
+  .rank.pie .nm{font-size:13px;letter-spacing:0}
+  .rank.pie .rk{left:8px;top:10px;font-size:11px}
+  .rg.duo{width:104px;height:104px}
+  .du p b{font-size:21px}
   .mr{grid-template-columns:7em 1fr 1fr 7em;padding:14px 2px 16px}
   .mr b{font-size:19px}
   .mr .mk{font-size:13px}
@@ -497,7 +593,7 @@ html{scrollbar-color:#34373d #0a0a0a;scrollbar-width:thin}
 }
 /* ═════ 共通の細部 ═════ */
 .sec{scroll-margin-top:calc(var(--top) + 6px)}
-.two h3 small,.gblk h3 small{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--mut);margin-left:8px;letter-spacing:0}
+.two h3 small,.three h3 small,.gblk h3 small{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--mut);margin-left:8px;letter-spacing:0}
 .sec>.two,.sec>.three{margin-top:22px}
 /* 定義リスト：見出し側が長いときは折り返し、値の側が押し出されて画面からはみ出さないようにする */
 .dl{grid-template-columns:fit-content(54%) minmax(0,1fr)}
@@ -512,226 +608,283 @@ a.ext:hover .t{text-decoration-color:var(--acc2)}
 a.ext .host{font-family:var(--mono);font-size:11px;color:var(--mut)}
 .note.src{overflow-wrap:anywhere}
 
-/* ═════ GRESB：図の部品（星・続けた年・開示評価・前年からの動き） ═════ */
+/* ═════ GRESB：星の数と開示評価 ═════ */
 .stars{display:block;flex:none;height:14px;width:auto;overflow:visible}
-.stars path{fill:none;stroke:#3a3d44;stroke-width:1.5;stroke-linejoin:round}
-.stars path.on{fill:#dcbb78;stroke:#dcbb78}
-.stars.sm{height:13px}
+.stars path{fill:none;stroke:#41444b;stroke-width:1.300;stroke-linejoin:round}
+.stars path.on{fill:#e3c588;stroke:#e3c588}
 .stars.xs{height:10px}
-.stars.lg{height:30px}
+.stars.sm{height:13px}
+.stars.md{height:15px}
+.stars.lg{height:22px}
 .stars.dim path.on{fill:#8f7340;stroke:#8f7340}
-.stars.lg path.on{transform-box:fill-box;transform-origin:center;animation:starIn .6s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:var(--d,0ms)}
+.stars.lg path.on,.th .stars path.on{transform-box:fill-box;transform-origin:center;animation:starIn .6s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:var(--d,0ms)}
 @keyframes starIn{from{opacity:0;transform:scale(.2) rotate(-40deg)}}
-.gl{display:inline-flex;align-items:center;gap:10px;min-width:0}
-.gl-d{display:inline-flex;gap:2px;flex:none}
-.gl-d i{width:3.500px;height:12px;border-radius:1px;background:#26282d}
-.gl-d i.on{background:var(--good)}
-.gl-d.q i.on{background:none;box-shadow:inset 0 0 0 1px var(--good)}
-.gl b{font-weight:400;font-size:12.5px;color:var(--tx);white-space:nowrap}
-.gd{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid rgba(200,163,95,.6);border-radius:5px;font-family:var(--mono);font-size:12px;line-height:1;color:var(--acc2)}
-.gd.no{border-color:var(--line2);color:var(--dim)}
-.gv{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+/* 開示評価の記号：丸の中に A〜E。記載なしは点線の丸 */
+.gd{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border:1px solid rgba(220,187,120,.6);border-radius:50%;font-family:var(--min);font-weight:600;font-size:13px;line-height:1;color:var(--acc2);overflow:hidden}
+.gd.no{border-style:dashed;border-color:var(--line2);color:var(--dim)}
+.gv{display:inline-flex;align-items:center;gap:3px;max-width:100%;overflow:hidden;font-family:var(--mono);font-size:12.500px;white-space:nowrap}
 .gv svg{width:14px;height:14px;flex:none}
 .gv.up{color:var(--good)}
 .gv.up svg{transform:rotate(180deg)}
 .gv.dn{color:var(--bad)}
 .gv.unk{font-family:var(--sans);font-size:11px;color:var(--dim)}
-
-/* 想定外に長い値が入っても、枠からあふれて画面を横に広げないようにする */
-.gd,.gsc i{overflow:hidden}
-.gl b{max-width:6em;overflow:hidden;text-overflow:ellipsis}
-.gv{max-width:100%;overflow:hidden}
-.gc-top .tag{max-width:12em;overflow:hidden;text-overflow:ellipsis}
-.gc-p>span,.gc-b>span,.gc-aw>span,.gc-pos>span{min-width:0;overflow-wrap:anywhere;word-break:auto-phrase}
-.gc-n b{max-width:100%;overflow:hidden}
-.gf-read .rn{min-width:0;overflow-wrap:anywhere}
-.gf-m>*{min-width:0}
-.rank .gx>*{min-width:0}
-/* 全体像：夜のスカイライン（1銘柄＝1棟。灯りのともる階＝星の数、下の緑＝グリーンスターを続けた年、名前は縦書き） */
-.gfig{margin:6px -12px;--gut:24px;--fh:30px;--head:22px;--yh:5px;--gap:4px}
-.gf-read{position:sticky;top:var(--top);z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:8px 12px;min-height:100px;padding:10px 12px 12px;font-size:12.500px;line-height:1.75;color:var(--mut);background:var(--bg);box-shadow:0 12px 14px -8px var(--bg)}
-.gf-read p{grid-column:1/3;margin:0;max-width:60em}
-.gf-read p b{display:block;margin-bottom:2px;font-family:var(--min);font-weight:600;font-size:16px;letter-spacing:.04em;color:var(--tx)}
-.gf-read .rn{grid-area:1/1;font-family:var(--min);font-weight:600;font-size:min(19px,4.500vw);line-height:1.3;color:var(--acc2);letter-spacing:.02em}
-.gf-read .btn{grid-area:1/2;min-height:38px;padding:0 14px;font-size:13px}
-.gf-m{grid-area:2/1/3/3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
-.gf-m .gl{gap:8px}
-.gf-m .gp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px}
-.gf-m .gp>span{color:var(--dim)}
-.gf-plot{position:relative;display:flex;padding:0 6px 4px var(--gut);cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;border-radius:4px}
-.gf-plot::before{content:'';position:absolute;left:var(--gut);right:0;top:var(--head);height:calc(var(--fh) * 5);pointer-events:none;
-  background:radial-gradient(70% 120% at 18% 100%,rgba(200,163,95,.17),rgba(200,163,95,0) 70%),linear-gradient(180deg,rgba(72,98,156,.13),rgba(72,98,156,0) 78%),repeating-linear-gradient(180deg,rgba(255,255,255,.065) 0 1px,rgba(255,255,255,0) 1px var(--fh))}
-.gf-plot::after{content:'';position:absolute;left:var(--gut);right:0;top:calc(var(--head) + var(--fh) * 5);height:1px;pointer-events:none;background:linear-gradient(90deg,var(--acc2),rgba(200,163,95,.3));box-shadow:0 0 14px rgba(236,213,164,.55)}
-.gf-ax{position:absolute;inset:0;pointer-events:none}
-.gf-h{position:absolute;left:0;width:var(--gut);top:calc(var(--head) + var(--fh) * (var(--k) + .5));transform:translateY(-50%);display:grid;justify-items:center;gap:1px}
-.gf-h b{display:flex;align-items:center;gap:1px;font-family:var(--min);font-weight:600;font-size:15px;line-height:1;color:var(--acc2)}
-.gf-h b svg{width:8px;height:8px;color:var(--acc)}
-.gf-h small{display:none;font-size:11px;color:var(--mut);white-space:nowrap}
-.gf-ttl{position:absolute;right:8px;top:1px;font-size:10px;line-height:1.4;letter-spacing:.06em;color:var(--mut);white-space:nowrap}
-.gf-ttl b{margin-right:6px;font-family:var(--min);font-weight:600;font-size:12px;letter-spacing:.12em;color:var(--acc2)}
-.gf-y{position:absolute;left:var(--gut);right:0;top:calc(var(--head) + var(--fh) * 5 + 4px + var(--yh) * var(--n));height:0;border-top:1px dotted rgba(255,255,255,.1)}
-.gf-y span{position:absolute;right:100%;top:0;transform:translateY(-55%);padding-right:3px;font-family:var(--mono);font-size:8.500px;line-height:1;color:var(--dim);white-space:nowrap}
-.gf-c{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;--w:calc(34% + 56% * var(--z));transition:opacity .2s}
-.gf-c.g0{margin-left:var(--gap)}
-.gf-c::before{content:'';position:absolute;inset:0 -1px;opacity:0;pointer-events:none;transition:opacity .2s;
-  background:linear-gradient(180deg,rgba(236,213,164,0),rgba(236,213,164,.13) 34%,rgba(236,213,164,.13) 70%,rgba(236,213,164,0))}
-.gf-tw{position:relative;display:flex;flex-direction:column-reverse;align-items:center;width:100%;height:calc(var(--head) + var(--fh) * 5)}
-.gf-tw i{flex:none;box-sizing:border-box;width:var(--w);height:calc(var(--fh) - 2px);margin-top:2px;border-radius:1.500px;
-  animation:flIn .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 24ms + var(--f) * 90ms)}
-.gf-tw{--mul:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0))}
-.gf-tw i.on{background:var(--mul),var(--g);box-shadow:0 0 9px rgba(236,213,164,.22)}
-.gf-tw i:nth-child(1){--g:linear-gradient(180deg,#a37b3b,#74551f)}
-.gf-tw i:nth-child(2){--g:linear-gradient(180deg,#bd9149,#8f6b30)}
-.gf-tw i:nth-child(3){--g:linear-gradient(180deg,#d5aa60,#a98140)}
-.gf-tw i:nth-child(4){--g:linear-gradient(180deg,#ecc884,#c39b54)}
-.gf-tw i:nth-child(5){--g:linear-gradient(180deg,#fff5d8,#e2be76)}
-.gf-tw i.on:nth-child(5){box-shadow:0 0 14px rgba(255,236,190,.5)}
-.gf-tw i.nw{box-shadow:0 0 0 1px var(--bg),0 0 0 2px var(--good),0 0 10px rgba(158,196,154,.6)}
-.gf-tw i.lo{border:1px dashed var(--bad)}
-.gf-tw i.pv{border:1px dashed #7c818a}
-.gf-tw i.off{background:#191a1e;box-shadow:inset 0 0 0 1px #25272c}
-@keyframes flIn{from{opacity:0;transform:translateY(7px) scaleY(.3)}55%{opacity:1;filter:brightness(1.7)}}
-.gf-mk{flex:none;display:grid;place-items:center;width:100%;height:13px;margin-top:1px;font-family:var(--mono);font-weight:400;font-size:10px;line-height:1;color:var(--mut);animation:vin .5s ease backwards;animation-delay:calc(var(--i) * 24ms + 760ms)}
-.gf-mk svg{width:10px;height:10px}
-.gf-mk.dn{color:var(--bad)}
-.gf-mk.up{color:var(--good)}
-.gf-mk.up svg{transform:rotate(180deg)}
-.gf-rf{display:flex;flex-direction:column;align-items:center;width:100%;height:calc(var(--yh) * var(--yn) + 4px);padding-top:4px}
-.gf-rf i{flex:none;box-sizing:border-box;width:var(--w);height:calc(var(--yh) - 1.500px);margin-bottom:1.500px;border-radius:1px;background:var(--good);opacity:calc(.95 - .03 * var(--j));
-  animation:vin .45s ease backwards;animation-delay:calc(var(--i) * 24ms + 640ms + var(--j) * 26ms)}
-.gf-rf i.q{background:none;border:1px solid var(--good)}
-.gf-nm{flex:none;-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;text-orientation:mixed;height:12.600em;margin-top:9px;overflow:hidden;white-space:nowrap;
-  font-size:min(10px,calc((100vw - 74px) / 28));line-height:1;letter-spacing:.03em;color:#c2c5ca;transition:color .2s;animation:vin .6s ease backwards;animation-delay:calc(var(--i) * 24ms + 260ms)}
-.gf-tw,.gf-rf{transition:opacity .2s}
-.gf-plot.sel .gf-c:not(.on) .gf-tw,.gf-plot.sel .gf-c:not(.on) .gf-rf{opacity:.5}
-.gf-plot.sel .gf-c:not(.on) .gf-nm{color:#878b93}
-.gf-c.on::before{opacity:1}
-.gf-c.on .gf-nm{color:var(--acc2)}
-.gf-c.on .gf-tw i.on{box-shadow:0 0 16px rgba(236,213,164,.7)}
-.gf-plot:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
-.gf-cap{display:flex;flex-wrap:wrap;gap:5px 16px;margin:12px 12px 0;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--mut)}
-.gf-cap span{display:inline-flex;align-items:center;gap:7px}
-.gf-cap i{flex:none}
-.gf-cap .k1{width:8px;height:10px;border-radius:1.500px;background:linear-gradient(180deg,#fbeecb,#c8a35f)}
-.gf-cap .k2{box-sizing:border-box;width:8px;height:10px;border-radius:1.500px;border:1px dashed var(--bad)}
-.gf-cap .k3{width:8px;height:10px;background:repeating-linear-gradient(180deg,var(--good) 0 2px,rgba(0,0,0,0) 2px 4px)}
-.gf-cap .k4{width:15px;height:10px;background:linear-gradient(90deg,#8a8f98 0 3px,rgba(0,0,0,0) 3px 6px,#8a8f98 6px 15px)}
-
-/* 一覧：行そのものを図にする（星・続けた年の並び・開示評価・前年からの矢印） */
+/* 全体像：2つの輪 */
+.ghero{margin:8px 0 0}
+.ghero .say{margin-top:18px}
+.ghero .two{margin-top:26px}
+.ghero .dnt{align-items:start}
+.ghero .dn-l{align-self:center}
+/* 一覧：星の数ごとの段。大きな数字と星、その段の銘柄 */
 .rank .gx{display:none}
-.rank .tier{display:flex;align-items:baseline;gap:10px;padding:24px 2px 8px;border-bottom:1px solid var(--line2)}
-.rank .tier b{font-family:var(--min);font-weight:600;font-size:15px;letter-spacing:.04em}
-.rank .tier b span{margin-right:3px;font-size:28px;line-height:1;color:var(--acc2)}
-.rank .tier b.na{font-size:16px}
-.rank .tier>span:last-child{margin-left:auto;font-size:12px;color:var(--mut)}
-.rank.g{border-top:0;margin-top:18px}
-.rank.g button,.rank .gh{display:grid;grid-template-columns:1fr auto;gap:9px 12px;align-items:center}
-.rank.g button{padding:13px 2px 14px}
-.rank.g .rk,.rank.g .tr{display:none}
-.rank.g .gx,.rank .gh .gx{display:grid;grid-template-columns:72px minmax(0,1fr) 24px;align-items:center;gap:12px;grid-column:1/3;grid-row:2}
-.rank .gh{padding:0 2px 8px;border-bottom:1px solid var(--line);font-size:10.500px;color:var(--mut);align-items:end}
-.rank .gh .gx small{margin-left:6px;color:var(--dim)}
-.rank .gh>span:last-child{margin-left:0;font-size:inherit}
-.rank .gh .nm,.rank .gh .v{font-size:10.500px;color:var(--mut);font-family:var(--sans)}
-.rank .gp{display:inline-flex;align-items:center;gap:8px;font-size:11.500px;color:var(--mut)}
-.rank .gaw{grid-column:1/4;justify-self:start;padding:1px 8px;border:1px solid rgba(200,163,95,.55);border-radius:3px;font-size:11px;color:var(--acc2)}
-.rank.g .v{display:flex;justify-content:flex-end}
-
-/* 銘柄ごとの1枚：左にこの銘柄の1棟。地面より上が星の数、下がグリーンスターを続けた年 */
-.gcard{display:grid;grid-template-columns:auto minmax(0,1fr);margin:14px 0 0;border:1px solid var(--line2);border-radius:12px;overflow:hidden;--w:38px;--fh:23px;--head:8px;--yh:6px;--i:0;
-  background:radial-gradient(90% 60% at 0% 34%,rgba(200,163,95,.16),rgba(200,163,95,0) 70%),var(--panel)}
-.gc-sky{grid-area:1/1;align-self:end;width:74px;margin-top:16px}
-.gc-wat{grid-area:2/1;width:74px;padding-bottom:14px}
-.gc-wat,.gc-low{border-top:1px solid rgba(220,187,120,.6)}
-.gc-top{grid-area:1/2;align-self:center;display:grid;gap:9px;padding:18px 18px 14px 0}
+.rank.g{margin-top:36px;border-top:0}
+.tier{display:grid;grid-template-columns:minmax(0,1fr);padding:0 0 26px;border-top:1px solid var(--line);animation:tierIn .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 90ms)}
+@keyframes tierIn{from{opacity:0;transform:translateY(14px)}}
+.th{display:flex;align-items:center;gap:16px;padding:22px 2px 16px}
+.tn{flex:none;width:.640em;font-family:var(--min);font-weight:600;font-size:72px;line-height:.84;letter-spacing:-.02em;text-align:center;color:var(--acc2);background:linear-gradient(180deg,#fff3d6 6%,#e3c588 46%,#8f7340);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* 結果を確かめられなかった段：数字の代わりに、点線の丸（開示評価の「記載なし」と同じ記号） */
+.tier.na .tn{position:relative;background:none;color:transparent;-webkit-text-fill-color:transparent}
+.tier.na .tn::before{content:'';position:absolute;left:50%;top:50%;box-sizing:border-box;width:.600em;height:.600em;transform:translate(-50%,-50%);border:1px dashed #5a5e66;border-radius:50%}
+.tm{display:grid;justify-items:start;gap:7px;min-width:0}
+.tl{font-family:var(--min);font-weight:600;font-size:15px;line-height:1;letter-spacing:.16em}
+.tc{font-size:12px;line-height:1;color:var(--mut)}
+.tb{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.rank.g .tier:last-of-type{padding-bottom:10px}
+.rank.g button{grid-template-columns:minmax(0,1fr) auto 26px;align-items:center;gap:0 12px;min-height:50px;padding:6px 2px;border-bottom:0;border-top:1px solid var(--line)}
+.rank.g .rk,.rank.g .tr,.rank.g .rg{display:none}
+.rank.g .nm{font-family:var(--min);font-weight:600;font-size:15.500px;line-height:1.4;letter-spacing:.02em}
+.rank.g .gx{display:flex;align-items:center;justify-content:flex-end;min-width:0}
+.rank.g .gx>*{min-width:0}
+.rank.g .v{display:flex;justify-content:flex-end;grid-column:3}
+.rank.g .na .gx{grid-column:2/4}
+.rank.g .na .v{display:none}
+.rank .gp{display:inline-flex;align-items:center;gap:8px;font-size:11.500px;color:var(--mut);white-space:nowrap}
+/* 銘柄ごとの1枚：輪の中に星の数 */
+.gcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 20px;margin:14px 0 0;padding:20px 18px 18px;border:1px solid var(--line2);border-radius:14px;
+  background:radial-gradient(110% 90% at 0% 0%,rgba(200,163,95,.15),rgba(200,163,95,0) 60%),var(--panel)}
+.gseal .dnt{display:block;margin:0}
+.gseal .dn-g{width:118px}
+.gseal .dnt .dn-c{padding:0;gap:4px}
+.gseal .dnt .dn-c small{display:none}
+.gseal .dnt .dn-c b{overflow:visible;font-family:var(--min);font-weight:600;font-size:54px;line-height:.86;letter-spacing:-.02em;color:var(--acc2);background:linear-gradient(180deg,#fff3d6 6%,#e3c588 46%,#8f7340);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gseal.na .dnt .dn-c b{background:none;-webkit-text-fill-color:currentColor;color:#6a6e76}
+.gseal .dnt .dn-c span{font-family:var(--min);font-weight:600;font-size:11px;letter-spacing:.14em;text-indent:.14em;color:var(--tx)}
+.gc-top{display:grid;justify-items:start;gap:10px;min-width:0}
 .gc-top small{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12px;color:var(--mut)}
-.gc-n{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
-.gc-n b{font-family:var(--min);font-weight:600;font-size:58px;line-height:.82;color:var(--acc2)}
-.gc-n .u{margin-left:-6px;font-family:var(--min);font-size:17px;line-height:1.1;letter-spacing:.04em}
-.gc-n .u.na{margin-left:0;font-size:24px;line-height:1.5;color:var(--mut)}
-.gc-n .stars{height:20px;margin-bottom:2px}
+.gc-top .tag{max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.gc-top p{margin:0}
 .gc-p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px}
-.gc-k{font-size:12px;color:var(--mut)}
-.gc-s{font-size:12px;color:var(--mut)}
-.gc-low{grid-area:2/2;display:grid;align-content:start}
-.gc-i{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:4px 8px;min-height:50px;padding:8px 18px 8px 0;font-size:13px}
-.gc-i+.gc-i{border-top:1px solid var(--line)}
-.gc-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
-.gc-b.gn b{margin-right:-9px;font-weight:400;font-size:22px;line-height:1;color:var(--good)}
-.gc-pos{grid-column:1/3;display:grid;gap:9px;padding:15px 18px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
-.gmini{display:flex;align-items:flex-end;gap:2px;height:34px}
-.gmini i{flex:1 1 0;box-sizing:border-box;height:calc(var(--s) * 20%);border-radius:1px;background:#2a2c31}
-.gmini i.sm{background:#6b5a37}
-.gmini i.un{background:none;border:1px dashed #5a5f68}
-.gmini i.on{background:linear-gradient(180deg,#fbeecb,#c8a35f);box-shadow:0 0 10px rgba(236,213,164,.65)}
-.gmini i.on.un{background:none;border-color:var(--acc2)}
-.gc-aw{grid-column:1/3;display:grid;grid-template-columns:5.200em minmax(0,1fr);gap:8px;align-items:baseline;padding:12px 18px;border-top:1px solid var(--line);font-size:13px}
-.gsc{display:inline-flex;gap:3px}
-.gsc i{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line2);border-radius:5px;font-style:normal;font-family:var(--mono);font-size:11px;line-height:1;color:var(--dim)}
-.gsc i.on{border-color:var(--acc);background:var(--acc);color:#0a0a0a;font-weight:600}
+.gc-p>span{min-width:0;overflow-wrap:anywhere}
+.gc-pos{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.gc-k,.gc-s{font-size:12px;color:var(--mut)}
+.gc-d{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.gc-d .gc-s{color:var(--tx);min-width:0;overflow-wrap:anywhere}
+.gsc{display:inline-flex;gap:4px}
+.gsc i{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line2);border-radius:50%;overflow:hidden;font-style:normal;font-family:var(--min);font-weight:600;font-size:11.500px;line-height:1;color:var(--dim)}
+.gsc i.on{border-color:var(--acc);background:var(--acc);color:#0a0a0a}
 .gblk .acts{margin-top:18px}
 @media (min-width:900px){
-  .gfig{margin:14px 0 6px;--gut:92px;--fh:42px;--head:28px;--yh:6.500px;--gap:14px}
-  .gf-read{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 26px;min-height:84px;padding:10px 0 12px;font-size:13.500px}
-  .gf-read p{grid-column:1/4}
-  .gf-read p b{font-size:19px}
-  .gf-read .rn{font-size:24px}
-  .gf-m{grid-area:1/2;gap:6px 22px}
-  .gf-read .btn{grid-area:1/3}
-  .gf-plot{padding-right:0}
-  .gf-h{display:flex;align-items:baseline;gap:9px;padding-left:2px}
-  .gf-h b{font-size:26px;gap:3px}
-  .gf-h b svg{width:13px;height:13px}
-  .gf-h small{display:block}
-  .gf-y span{padding-right:8px;font-size:10px}
-  .gf-ttl{right:2px;top:2px;font-size:12px}
-  .gf-ttl b{font-size:15px;margin-right:9px}
-  .gf-tw i{border-radius:2px;height:calc(var(--fh) - 3px);margin-top:3px}
-  .gf-tw{--mul:repeating-linear-gradient(90deg,rgba(10,10,10,0) 0 5px,rgba(10,10,10,.4) 5px 6px)}
-  .gf-mk{height:16px;font-size:12px}
-  .gf-mk svg{width:13px;height:13px}
-  .gf-rf i{height:calc(var(--yh) - 2px);margin-bottom:2px}
-  .gf-nm{font-size:12.500px;margin-top:12px}
-  .gf-cap{margin:14px 0 0;font-size:12px;gap:6px 26px}
-  .rank.g button,.rank .gh{grid-template-columns:minmax(0,15em) auto 1fr;gap:12px 34px}
-  .rank.g button{padding:12px 2px}
-  .rank.g .gx,.rank .gh .gx{grid-column:auto;grid-row:auto;grid-template-columns:92px 236px 26px;gap:34px}
-  .rank.g .v,.rank .gh .v{justify-content:flex-start;justify-self:start;text-align:left}
-  .rank .gaw{grid-column:auto;position:absolute;right:2px}
-  .rank.g button{position:relative}
-  .rank.g .stars.sm{height:15px}
-  .rank.g .gl-d{gap:3px}
-  .rank.g .gl-d i{width:5px;height:14px}
-  .rank.g .gl b{font-size:13.500px}
-  .rank .gh,.rank .gh .nm,.rank .gh .v{font-size:11.500px}
-  .rank .tier b{font-size:17px}
-  .rank .tier b span{font-size:34px}
-  .gcard{--w:46px;--fh:26px}
-  .gc-sky,.gc-wat{width:96px}
-  .gc-top{padding:22px 22px 18px 0}
-  .gc-n b{font-size:66px}
-  .gc-n .stars{height:24px}
-  .gc-i{padding-right:22px}
-  .gc-pos,.gc-aw{padding-left:22px;padding-right:22px}
+  .stars.md{height:17px}
+  .stars.lg{height:26px}
+  .tier{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px;padding:0 0 44px}
+  .th{align-self:start;gap:22px;padding:30px 0 0}
+  .tn{font-size:116px}
+  .tm{gap:9px}
+  .tl{font-size:17px}
+  .tc{font-size:12.500px}
+  .tb{grid-column:2/4;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-content:start;margin-top:-1px}
+  .rank.g .tier:last-of-type{padding-bottom:36px}
+
+  .rank.g button{min-height:58px}
+  .rank.g .nm{font-size:17px}
+  .gcard{gap:0 28px;padding:26px 26px 22px}
+  .gseal .dn-g{width:148px}
+  .gseal .dnt .dn-c b{font-size:66px}
+  .gseal .dnt .dn-c span{font-size:12.500px}
+  .gc-d{margin-top:22px;padding-top:18px}
 }
 /* 横に流せる切り替えは、スマホでは右端を薄くして続きがあることを示す */
 @media (max-width:899px){
   .ctl>.chips:not(.wrapc),.map-top .chips{-webkit-mask:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 34px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 34px),transparent 100%)}
 }
-@media (max-width:349px){.gf-read{min-height:124px}}
+@media (min-width:700px) and (max-width:899px){
+  .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  .three .dnt{grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px}
+  .three .dn-g{width:150px}
+  .three .dn-l{width:100%}
+}
 @media (min-width:600px) and (max-width:899px){
-  .gfig{--gut:34px;--fh:34px;--head:26px;--yh:6px;--gap:9px}
-  .gf-h b{font-size:19px}
-  .gf-h b svg{width:10px;height:10px}
-  .gf-y span{font-size:9.500px;padding-right:5px}
-  .gf-nm{font-size:12px}
+  .rank.pie{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .tb{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+}
+@media (max-width:899px){.tb{margin-top:0}}
+@media (min-width:900px) and (max-width:1099px){
+  .tn{font-size:100px}
+  .rank.g .nm{font-size:15.500px}
 }
 @media (min-width:1280px){.wrap{max-width:1140px}}
+/* ═════ 縦・横の並びをそろえる ═════
+   ① 左右の端：見出し・本文・行の文字・表を、同じ左端と右端にそろえる（行の内側にあった 2〜3px の字下げをなくす）
+   ② 上部の帯：ロゴと「探す」を、本文の列の左端・右端に合わせる
+   ③ PCの列：2列・3列・数字の枠・入力欄を、同じ6列の格子（間隔40px）にのせる
+   ④ 同じ段に並ぶものは、上端（見出しの位置）と高さをそろえる */
+.top{padding:0 20px}
+.qs button,.rows>button,.rank button,.rank.g button,.mr-h,.mr,.du,.th{padding-left:0;padding-right:0}
+table.mx{margin:0 -3px;width:calc(100% + 6px)}
+.mx th.r{width:34%;word-break:keep-all;overflow-wrap:anywhere}
+.kv.k3 p{letter-spacing:-.01em}
+.qs button{align-items:start}
+.qs .qv{align-self:center}
+/* 数字の枠：箱の罫をやめ、行の一覧と同じ細い横線にする（列の左端が、下の図の列とそろう） */
+.kv{gap:0 20px;background:none;border:0;border-top:1px solid var(--line2)}
+.kv>div{background:none;padding:14px 0 13px;border-bottom:1px solid var(--line)}
+.kv.k3{gap:0 14px}
+.kv.k3>div{padding:12px 0 11px}
+/* 見出しのすぐ下の間隔を、どの部品でも14pxにそろえる */
+.two>div>h3+.note,.three>div>h3+.note{margin-top:14px}
+.two>div>h3+div>.rows:first-child,.two>div>h3+.rows{margin-top:14px}
+/* 凡例：行ごとに列の幅が変わらないよう、表全体でひとつの列割りを使う（数字の右端が縦にそろう） */
+@supports (grid-template-columns:subgrid){
+  .dn-l{display:grid;grid-template-columns:9px minmax(0,1fr) auto;column-gap:8px}
+  .dn-l.r2{grid-template-columns:9px minmax(0,1fr) minmax(3.200em,auto) minmax(3.200em,auto);column-gap:12px}
+  .dn-l li,.dn-l.r2 li{grid-column:1/-1;grid-template-columns:subgrid;column-gap:inherit}
+}
+/* カードと検索：本文と同じ左右の余白（スマホ20px）にそろえる。閉じる印は、印そのものの右端を中身の右端に合わせる */
+.sheet-h{padding-left:20px;padding-right:20px}
+.sheet-b{padding-left:20px;padding-right:20px}
+.x{margin:-8px -12px 0 0}
+.find-h{padding-left:20px;padding-right:20px}
+.find-h .x{margin:0 -12px 0 0}
+.find-b{padding-left:20px;padding-right:20px}
+.find-b h3{margin-left:0;margin-right:0}
+.find-b .hint,.find-b .sugg{padding-left:0;padding-right:0}
+/* カードの下のボタン：2列の格子にそろえる（幅がまちまちにならない）。3つ目だけのときは横いっぱい */
+.sheet .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sheet .acts .btn{width:100%;padding:6px 6px;font-size:12.500px;letter-spacing:-.01em;line-height:1.4;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.sta-l{display:block;margin-top:1px;font-size:12px;line-height:1.55;color:var(--mut)}
+/* 検索：下の画面をぼかして沈める（文字が透けて重ならない） */
+.find{background:rgba(10,10,10,.9);-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.find{background:rgba(10,10,10,.985)}}
+.sheet .acts .btn:last-child:nth-child(odd){grid-column:1/3}
+@media (min-width:900px){
+  .top{padding:0 max(32px,calc(50% - 508px))}
+  .hud{left:max(32px,calc(50% - 508px))}
+  .chips{padding:0;margin:0}
+  .two{gap:28px 40px}
+  .qs{column-gap:40px}
+  .kv,.kv.k3{gap:0 40px}
+  .kv.k3>div{padding:14px 0 13px}
+  .duos{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px}
+  .du{padding:22px 0}
+  .du + .du{padding-left:0;border-left:0}
+  .form{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 40px}
+  .form .w2{grid-column:span 2}
+  .map-top{inset:20px auto auto 20px;max-width:calc(100% - 40px)}
+  .sheet-h{padding-left:26px;padding-right:26px}
+  .sheet-b{padding-left:26px;padding-right:26px}
+  .sheet .acts .btn{font-size:13.500px}
+  /* 検索：入力欄と結果を、同じ幅の列（760px）に収める */
+  .find-h{padding-left:max(20px,calc(50% - 380px));padding-right:max(20px,calc(50% - 380px))}
+  .find-b{max-width:800px}
+}
+@media (min-width:1280px){
+  .top{padding:0 max(32px,calc(50% - 538px))}
+  .hud{left:max(32px,calc(50% - 538px))}
+}
+/* ═════ 演出：使ってみたくなる動き ═════
+   動かすのは位置と透明度だけ。終わったあとの見た目は、動きがない場合と同じ。OSの「視差効果を減らす」設定では下の規則ですべて止まる */
+/* 1) 節の入り：金の罫が左から引かれ、中身がわずかに上がって現れる（2つ目以降の節） */
+.sec{position:relative}
+.sec::before{content:'';position:absolute;left:0;right:0;top:-1px;height:1px;pointer-events:none;opacity:0;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--acc2),rgba(200,163,95,.55) 34%,rgba(200,163,95,0))}
+.sec.in::before{animation:rule 1.7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rule{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.sec.wait>*{opacity:0}
+.sec.in>*{animation:secIn .85s cubic-bezier(.2,.8,.2,1) backwards}
+.sec.in>*:nth-child(2){animation-delay:.07s}
+.sec.in>*:nth-child(3){animation-delay:.14s}
+.sec.in>*:nth-child(n+4){animation-delay:.2s}
+@keyframes secIn{from{opacity:0;transform:translateY(12px)}}
+/* 2) いまいる画面の印：押した先へ滑る */
+.desk{position:relative}
+.tabs button::before,.desk button::after{display:none}
+.ind{position:absolute;left:0;height:2px;border-radius:2px;pointer-events:none;background:var(--acc2);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.tabs .ind{top:-1px;width:28px;transform:translateX(calc(var(--x,0px) + var(--w,0px) / 2 - 14px));box-shadow:0 0 14px 1px rgba(236,213,164,.75);view-transition-name:tabind}
+.desk .ind{bottom:2px;width:calc(var(--w,28px) - 28px);transform:translateX(calc(var(--x,0px) + 14px));box-shadow:0 0 12px rgba(236,213,164,.5);view-transition-name:deskind}
+::view-transition-group(tabind),::view-transition-group(deskind){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.tabs button:active svg{transform:scale(.84)}
+/* 3) 一覧で選んだ銘柄名が、次の画面の見出しになる */
+::view-transition-group(carry){animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(carry),::view-transition-new(carry){width:auto;height:100%;object-fit:contain;object-position:left center}
+/* 4) 手ざわり：押すと沈み、マウスの位置に灯りが落ちる */
+.chip,.seg button,.rows>button,.rank button,.qs button,.ask,.tabs button,.desk button,.back,.hud-b,.btn{-webkit-tap-highlight-color:transparent}
+.chip,.ask{transition:color .18s,border-color .18s,background .18s,box-shadow .3s,transform .15s}
+.chip:active,.ask:active,.seg button:active{transform:scale(.96)}
+.rows>button:active,.rank button:active,.qs button:active{background:rgba(200,163,95,.1)}
+.chip[aria-pressed=true]{animation:lit .36s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lit{from{transform:scale(.92)}}
+.brand svg{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.brand:hover svg{transform:rotate(-14deg) scale(1.08)}
+.qs button,.gcard{position:relative}
+.qs button::after,.gcard::after,.rank.pie button::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(236,213,164,.12),rgba(236,213,164,0) 70%)}
+.qs button:hover,.rank.pie button:hover{background:none}
+@media (hover:hover){.qs button:hover::after,.gcard:hover::after,.rank.pie button:hover::after{opacity:1}}
+.rank.g button .gd{transition:background .2s,color .2s,border-color .2s}
+.rank.g button:hover .gd:not(.no){background:var(--acc);border-color:var(--acc);color:#0a0a0a}
+/* 5) 輪：触れた区分が外へ浮く */
+.dn-s{transform-origin:60px 60px;transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.dnt.hot .dn-a .dn-s.on{transform:scale(1.045)}
+.dnt.hot .dn-b .dn-s.on{transform:scale(.965)}
+/* 6) GRESBの金の数字に、光が一度だけ走る */
+.tn,.gseal .dnt .dn-c b{background-image:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 58%),linear-gradient(180deg,#fff3d6 6%,#e3c588 46%,#8f7340);background-size:260% 100%,100% 100%;background-position:130% 0,0 0;background-repeat:no-repeat}
+.tn{animation:shine 1.5s cubic-bezier(.3,.1,.2,1) calc(var(--i,0) * 90ms + .45s)}
+.gcard .dnt.in .dn-c b{animation:shine 1.5s cubic-bezier(.3,.1,.2,1) .7s}
+@keyframes shine{to{background-position:-30% 0,0 0}}
+.tier.na .tn,.gseal.na .dnt .dn-c b{background-image:none;animation:none}
+/* 7) 俯瞰：いま映している街へ、地図で降りる */
+.hud{justify-items:start;gap:0}
+.hud-b{position:relative;display:inline-flex;align-items:center;gap:14px;min-height:40px;padding:0 0 2px;text-align:left}
+.hud-g{display:inline-flex;align-items:center;gap:3px;color:var(--acc2);font-size:11.500px;letter-spacing:.04em;white-space:nowrap}
+.hud-g svg{width:11px;height:11px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.hud-b:hover .hud-g svg{transform:translateX(4px)}
+.hud-b i{position:absolute;left:0;right:0;bottom:5px;height:1px;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--acc2),rgba(200,163,95,.3))}
+/* 8) 物件カード：帯が開き、このビルの印が中央値から自分の位置へ動く */
+.sheet-b>*{animation:secIn .6s cubic-bezier(.2,.8,.2,1) .12s backwards}
+.pos i{transform-origin:center;animation:band .7s cubic-bezier(.2,.8,.2,1) .2s backwards}
+.pos b{animation:posIn .9s cubic-bezier(.2,.8,.2,1) .3s backwards}
+@keyframes band{from{transform:scaleX(0)}}
+@keyframes posIn{from{left:50%;opacity:0}}
+/* 9) 相場：マスに重ねると、その行と列の見出しが灯る */
+.mx th{transition:color .2s}
+@media (hover:hover){
+  .mx tbody tr:has(td button:hover) th.r{color:var(--acc2)}
+  .mx:has(tbody td:nth-child(2) button:hover) thead th:nth-child(2),.mx:has(tbody td:nth-child(3) button:hover) thead th:nth-child(3),.mx:has(tbody td:nth-child(4) button:hover) thead th:nth-child(4),
+  .mx:has(tbody td:nth-child(5) button:hover) thead th:nth-child(5),.mx:has(tbody td:nth-child(6) button:hover) thead th:nth-child(6),.mx:has(tbody td:nth-child(7) button:hover) thead th:nth-child(7){color:var(--acc2)}
+}
+/* 10) 査定：似たビルの点が、左から順に灯る */
+.dist circle{transform-box:fill-box;transform-origin:center;animation:dot .5s cubic-bezier(.2,1.5,.4,1) backwards}
+.dist circle:nth-of-type(3n+2){animation-delay:.08s}
+.dist circle:nth-of-type(3n){animation-delay:.16s}
+@keyframes dot{from{opacity:0;transform:scale(.2)}}
+/* 12) 俯瞰：問いが順に現れる。読み進めると、見出しは奥へ遠ざかり、夜景へ視点が寄る（対応するブラウザだけ） */
+.sec.in .qs li{animation:secIn .8s cubic-bezier(.2,.8,.2,1) backwards}
+.sec.in .qs li:nth-child(2){animation-delay:.08s}.sec.in .qs li:nth-child(3){animation-delay:.16s}.sec.in .qs li:nth-child(4){animation-delay:.24s}.sec.in .qs li:nth-child(5){animation-delay:.32s}
+.ask span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:scroll()){
+  .hero-copy{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 70vh}
+  .hero canvas{animation:heroIn linear both;animation-timeline:scroll(root);animation-range:0 80vh;transform-origin:50% 40%}
+  @keyframes heroOut{to{opacity:0;transform:translateY(-46px)}}
+  @keyframes heroIn{to{transform:scale(1.08)}}
+}}
+/* 13) 戻る・進むの矢印は、向かう方向へわずかに動く */
+.back svg,.btn svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.back:hover svg{transform:translateX(-4px)}
+/* 11) 地図：操作の部品は、地図が落ち着いてから現れる */
+.map-top,.map-leg,.map-zoom{animation:vin .6s ease .3s backwards}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   #splash svg{animation:none}
   .hero h1 .ln>span,.hero .rise{transform:none;opacity:1}
   .hud{opacity:1}
+  .sec.wait>*{opacity:1}
 }
 @media print{.top,.tabs,#splash,.hero canvas{display:none}main{padding:0}}
 </style>
@@ -984,9 +1137,11 @@ const RK = (function () {
   }
   const ORD5 = ['#f1dcae', '#c8a35f', '#8f7340', '#5d4d2f', '#3a3122'];  // 順序のある区分（築浅→築古、都心→地方）
   const ORD6 = ['#f1dcae', '#d5b575', '#b08e50', '#86693a', '#5d4d2f', '#3a3122'];
-  const CAT = ['#c98500', '#3987e5', '#d95926', '#199e70', '#9085e9'];   // 識別用（検証済みの並び順）
+  /* 輪（円グラフ）用の順序色：いちばん暗い段でも黒地の上で輪の形が読める明るさ（背景との比 3:1 以上）にとどめる */
+  const RING5 = ['#f6e6bd', '#d9b876', '#b99556', '#927642', '#6b5a38'], RING6 = ['#f6e6bd', '#dfc283', '#c5a161', '#a88649', '#8a6f3f', '#6b5a38'];
+  const CAT = ['#b98a2e', '#4d88d9', '#d0633d', '#2a9d78', '#8f84e6'];   // 識別用（検証済みの並び順）
 
-  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, STATIONS, LINES, staText, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, CAT, CERT, certOf, GRESB, srcHost, ext, stars, STAR };
+  return { RAW, CORPS, CORP_BY, AREAS, AGE_L, SIZE_L, FL_L, PROPS, PROP_BY, HELD, DEVS, DEV_BY, DEV_OF, DPROPS, DPROP_BY, side, STATIONS, LINES, staText, nil, vals, quant, median, sum, ratio, agg, mix, F, ND, norm, h, s, put, icon, ramp, ORD5, ORD6, RING5, RING6, CAT, CERT, certOf, GRESB, srcHost, ext, stars, STAR };
 })();
 </script>
 <script>'use strict';
@@ -998,6 +1153,20 @@ RK.geo = (function () {
   const M0 = merc(36);
   const wx = (lng) => lng - 137, wy = (lat) => -(merc(lat) - M0);
   const latOf = (y) => (2 * Math.atan(Math.exp((M0 - y) * R)) - Math.PI / 2) / R;
+  /* 細部の間引き。日本全体が入るほど引いた倍率では、1画素より細かい折れ曲がりを省いた形を使う（市区町村の線の点の数が約1/5〜1/2になる）。
+     段階は倍率 30・60・120 まで用の3つ＋元の形。各段階の誤差は、その段階の上限の倍率でも 0.4 画素以内なので、段階が替わっても形は変わって見えない
+     （元のデータがすでに粗いので、街まで寄った倍率では元の形をそのまま使う） */
+  const LOD = [30, 60, 120], lodOf = (k) => (k <= LOD[0] ? 0 : k <= LOD[1] ? 1 : k <= LOD[2] ? 2 : 3);
+  function simplify(a, tol) {
+    const n = a.length / 2; if (n <= 2) return a;
+    const keep = new Uint8Array(n), st = [0, n - 1], t2 = tol * tol; keep[0] = keep[n - 1] = 1;
+    while (st.length) { const j = st.pop(), i = st.pop(); if (j - i < 2) continue;
+      const ax = a[i * 2], ay = a[i * 2 + 1], bx = a[j * 2] - ax, by = a[j * 2 + 1] - ay, l2 = bx * bx + by * by; let md = -1, mi = -1;
+      for (let q = i + 1; q < j; q++) { const px = a[q * 2] - ax, py = a[q * 2 + 1] - ay; let d; if (l2 === 0) d = px * px + py * py; else { const u = Math.max(0, Math.min(1, (px * bx + py * by) / l2)), ex = px - u * bx, ey = py - u * by; d = ex * ex + ey * ey; } if (d > md) { md = d; mi = q; } }
+      if (md > t2) { keep[mi] = 1; st.push(i, mi, mi, j); } }
+    let m = 0; for (let i = 0; i < n; i++) m += keep[i]; const out = new Float32Array(m * 2); let o = 0;
+    for (let i = 0; i < n; i++) if (keep[i]) { out[o++] = a[i * 2]; out[o++] = a[i * 2 + 1]; } return out;
+  }
   function unpack(pk) {
     const arcs = pk.arcs.map((a) => {
       const out = new Float32Array(a.length); let x = 0, y = 0;
@@ -1005,6 +1174,12 @@ RK.geo = (function () {
       return out;
     });
     const all = new Path2D();
+    const tiers = LOD.map((kk) => arcs.map((a) => simplify(a, 0.4 / kk))).concat([arcs]);   /* 段階ごとの弧（最後が元の形） */
+    /* 境界線は弧ごとに1回だけ引く（面ごとに引くと、隣り合う面の境を2回引くことになる） */
+    const ab = arcs.map((a) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < a.length; i += 2) { if (a[i] < x0) x0 = a[i]; if (a[i] > x1) x1 = a[i]; if (a[i + 1] < y0) y0 = a[i + 1]; if (a[i + 1] > y1) y1 = a[i + 1]; } return [x0, y0, x1, y1]; });
+    const lines = tiers.map((T) => T.map((a) => { const p = new Path2D(); p.moveTo(a[0], a[1]); for (let i = 2; i < a.length; i += 2) p.lineTo(a[i], a[i + 1]); return p; }));
+    const mesh = lines.map((L) => { const p = new Path2D(); for (const q of L) p.addPath(q); return p; });
+    const ringTo = (path, T, ring) => { let first = true; for (const ai of ring) { const a = T[ai < 0 ? ~ai : ai], n = a.length / 2; for (let j = 0; j < n; j++) { const q = ai < 0 ? n - 1 - j : j; if (first) { path.moveTo(a[q * 2], a[q * 2 + 1]); first = false; } else path.lineTo(a[q * 2], a[q * 2 + 1]); } } path.closePath(); };
     const geoms = pk.g.map((g) => {
       const path = new Path2D(); let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9, best = 0, lx = 0, ly = 0;
       for (const poly of g.a) for (const ring of poly) {
@@ -1022,9 +1197,11 @@ RK.geo = (function () {
         if (ar > best) { best = ar; lx = (rx0 + rx1) / 2; ly = (ry0 + ry1) / 2; }
         if (rx0 < bx0) bx0 = rx0; if (rx1 > bx1) bx1 = rx1; if (ry0 < by0) by0 = ry0; if (ry1 > by1) by1 = ry1;
       }
-      return { n: g.n, p: g.p, path, b: [bx0, by0, bx1, by1], lx, ly };
+      /* 段階ごとの面（塗り用）。元の形の面 path は、当たり判定と選択中の輪郭に使う */
+      const lod = LOD.map((_, ti) => { const p = new Path2D(); for (const poly of g.a) for (const ring of poly) ringTo(p, tiers[ti], ring); return p; }).concat([path]);
+      return { n: g.n, p: g.p, path, lod, b: [bx0, by0, bx1, by1], lx, ly };
     });
-    return { geoms, all };
+    return { geoms, all, lines, mesh, ab };
   }
   const muni = unpack(D.m), pref = unpack(D.p);
   const wardBy = new Map(muni.geoms.map((g) => [g.p + g.n, g]));
@@ -1033,16 +1210,18 @@ RK.geo = (function () {
   /* 路線（線）と駅（点）。路線の形状は差分で持っているので、世界座標の Path2D に展開しておく */
   const Q = window.__RAIL__.q;
   const rail = RK.LINES.map((l) => {
-    const path = new Path2D(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const sg of l.segs) { let qx = 0, qy = 0; for (let i = 0; i < sg.length; i += 2) { qx += sg[i]; qy += sg[i + 1]; const x = wx(qx / Q), y = wy(qy / Q); if (i) path.lineTo(x, y); else path.moveTo(x, y); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-    return { path, color: l.color, b: [x0, y0, x1, y1] };
+    const segs = l.segs.map((sg) => { const out = new Float32Array(sg.length); let qx = 0, qy = 0; for (let i = 0; i < sg.length; i += 2) { qx += sg[i]; qy += sg[i + 1]; out[i] = wx(qx / Q); out[i + 1] = wy(qy / Q); } return out; });
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const a of segs) for (let i = 0; i < a.length; i += 2) { if (a[i] < x0) x0 = a[i]; if (a[i] > x1) x1 = a[i]; if (a[i + 1] < y0) y0 = a[i + 1]; if (a[i + 1] > y1) y1 = a[i + 1]; }
+    const mk = (S) => { const p = new Path2D(); for (const a of S) { p.moveTo(a[0], a[1]); for (let i = 2; i < a.length; i += 2) p.lineTo(a[i], a[i + 1]); } return p; };
+    const path = mk(segs), lod = LOD.map((kk) => mk(segs.map((a) => simplify(a, 0.4 / kk)))).concat([path]);
+    return { path, lod, color: l.color, b: [x0, y0, x1, y1] };
   });
   for (const st of RK.STATIONS) { st.x = wx(st.lng); st.y = wy(st.lat); }
-  return { wx, wy, latOf, muni, pref, wardBy, CITY, PRESET, rail };
+  return { wx, wy, latOf, muni, pref, wardBy, CITY, PRESET, rail, lodOf };
 })();
 
 RK.MapView = function (canvas, opt) {
-  const G = RK.geo, ctx = canvas.getContext('2d'), nil = RK.nil;
+  const G = RK.geo, nil = RK.nil; let ctx = canvas.getContext('2d');
   opt = opt || {};
   let W = 0, H = 0, dpr = 1, raf = 0, anim = null, alive = true;
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1059,124 +1238,520 @@ RK.MapView = function (canvas, opt) {
   /* デベロッパー保有ビルの灯りは、青白いにじみで区別する */
   const glowB = document.createElement('canvas'); glowB.width = glowB.height = 64;
   (function () { const g = glowB.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(160,200,255,.30)'); rg.addColorStop(0.4, 'rgba(110,160,235,.09)'); rg.addColorStop(1, 'rgba(110,160,235,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); })();
+  /* にじみは、貼る大きさに近い絵を使う（大きな絵を小さく貼ると、動かしたときにちらつく） */
+  const shrink = (src, n) => { const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(src, 0, 0, n, n); return c; };
+  const glows = [glow, shrink(glow, 32), shrink(glow, 16)], glowsB = [glowB, shrink(glowB, 32), shrink(glowB, 16)];
+  const lbuf = document.createElement('canvas'), lctx = lbuf.getContext('2d'); let bs = 1;
+  /* 丸（デベロッパー保有はひし形）の絵。色・大きさ（0.25px刻み）・形ごとに一度だけ作る */
+  const sprites = new Map();
+  function dotSprite(c, r, dev) {
+    const q = Math.max(1, Math.round(r * 4)), key = (c || '') + '|' + q + (dev ? 'd' : ''); let sp = sprites.get(key);
+    if (!sp) { const rr = q / 4, h = Math.ceil(rr * (dev ? 1.18 : 1) + 1.5), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = cv.height = Math.ceil(h * 2 * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.beginPath(); if (dev) { const e = rr * 1.18; g.moveTo(h, h - e); g.lineTo(h + e, h); g.lineTo(h, h + e); g.lineTo(h - e, h); g.closePath(); } else g.arc(h, h, rr, 0, 6.2832);
+      g.lineWidth = 1; if (c) { g.fillStyle = c; g.fill(); g.strokeStyle = 'rgba(7,7,8,.85)'; g.stroke(); } else { g.fillStyle = 'rgba(7,7,8,.7)'; g.fill(); g.strokeStyle = 'rgba(138,143,152,.75)'; g.stroke(); }
+      if (sprites.size > 2600) sprites.clear(); cv.h = h; cv.rr = rr; sprites.set(key, sp = cv); }
+    return sp;
+  }
   const sizeOf = opt.size || ((p) => p.av);
 
   function setData(list) {
     dots = list.filter((p) => !nil(p.lat)).map((p) => ({ p, x: G.wx(p.lng), y: G.wy(p.lat), s: Math.sqrt((sizeOf(p) || 600) / 1000) }));
-    dots.sort((a, b) => b.s - a.s); invalidate();
+    dots.sort((a, b) => b.s - a.s); ver++; invalidate();
   }
   const sx = (x) => (x - view.x) * view.k + W / 2, sy = (y) => (y - view.y) * view.k + H / 2;
   const zf = () => Math.max(0.5, Math.min(2.4, 0.5 + Math.log10(view.k / 20) * 0.5));
   const rad = (d, z) => (1.15 + d.s * 0.5) * z;
 
-  function draw() {
-    raf = 0; if (!alive || !W) return;
+  /* 倍率で出入りする層（市区町村の境界・路線・駅・地名）は、しきい値で急に切り替えず、倍率の幅の中でなだらかに濃くする。
+     視点が街から街へ移るあいだに、線や文字が「ぱっと出る・消える」ことがなくなる */
+  const fade = (a, b, v) => { const u = Math.max(0, Math.min(1, Math.log(v / a) / Math.log(b / a))); return u * u * (3 - 2 * u); };
+  const mix = (a, b, u) => a + (b - a) * u, FONT = '-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif';
+  const RHO = 1.42;   /* 引き具合（大きいほど深く引いてから寄る） */
+  /* 速さの配分：はじめの約1/3でなめらかに速さを上げ、中ほどは一定の速さで進み、終わりの約1/3でなめらかに落とす。
+     速さの上げ下げは5次の曲線（加速度が0から始まり0で終わる）。山なりの配分より最高速が約2割低く、引きから寄りへ切り替わる中ほどが穏やかになる */
+  const EA = 0.34, ramp = (x) => x * x * x * x * (x * x - 3 * x + 2.5);
+  const ease = (u) => (u < EA ? EA * ramp(u / EA) : u > 1 - EA ? 1 - EA - EA * ramp((1 - u) / EA) : EA / 2 + (u - EA)) / (1 - EA);
+  const sm = (v) => { const u = Math.max(0, Math.min(1, v)); return u * u * (3 - 2 * u); };
+  let fl = 1;   /* 移動中に文字を沈める係数（1＝通常、0＝消す）。重なりを避けて置く文字は、動いているあいだ出たり消えたりして目につくため */
+  let pad = 0;  /* 文字を置く範囲の内側の余白。下絵を画面より広く描くとき、画面の外に置いた文字が画面の中の文字を押しのけないようにする */
+  let used = [], stas = [];
+
+  /* 都市名（引いたときに出る）。置き場所が倍率によらず一定の高さなので、下絵には入れず、毎コマ描く */
+  function cityNames(mul) {
+    const k = view.k, aC = (opt.ambient ? 1 - fade(80, 170, k) : 1 - fade(300, 620, k)) * mul; if (aC <= 0.01) return;
+    const z = zf(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '11px ' + FONT; ctx.fillStyle = 'rgb(138,143,152)';
+    for (const c of G.CITY) { const a = 0.7 * aC * (c[0] === '横浜' ? fade(45, 80, k) : 1); if (a > 0.01) { ctx.globalAlpha = a; ctx.fillText(c[0], sx(G.wx(c[1])), sy(G.wy(c[2])) - 12 - z * 4); } }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 地図の「下の層」：陸地・境界・路線・地名・駅の印・灯りのにじみ。lab＝重なりを避けて置く文字の濃さ、city＝都市名を描くか */
+  function* underG(lab, city) {
     const k = view.k, z = zf();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#070708'; ctx.fillRect(0, 0, W, H);
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - view.x * k), dpr * (H / 2 - view.y * k));
-    ctx.fillStyle = '#121315'; ctx.fill(G.pref.all, 'evenodd');
     const vx0 = view.x - W / 2 / k, vx1 = view.x + W / 2 / k, vy0 = view.y - H / 2 / k, vy1 = view.y + H / 2 / k;
     const vis = (b) => b[2] >= vx0 && b[0] <= vx1 && b[3] >= vy0 && b[1] <= vy1;
-    if (k > MUNI_K) {
-      if (areaColor) { ctx.globalAlpha = 0.2; for (const g of G.muni.geoms) { const c = areaColor.get(g.p + g.n); if (c && vis(g.b)) { ctx.fillStyle = c; ctx.fill(g.path, 'evenodd'); } } ctx.globalAlpha = 1; }
-      ctx.lineWidth = 1 / k; ctx.strokeStyle = '#2b2d32'; ctx.stroke(G.muni.all);
+    /* 陸地と境界は、画面に入っている都道府県・市区町村だけを描く */
+    const aM = fade(MUNI_K * 0.62, MUNI_K * 1.65, k);
+    const ti = G.lodOf(k);
+    /* 線の本数が多いときは1本の道にまとめて引く。どちらで引くかは「画面の中」の本数で決める（余白つきの下絵でも、止まっているときと同じ引き方になる） */
+    const ix0 = vx0 + pad / k, ix1 = vx1 - pad / k, iy0 = vy0 + pad / k, iy1 = vy1 - pad / k;
+    const border = function* (S) { const seen = []; let m = 0; for (let i = 0; i < S.ab.length; i++) { const b = S.ab[i]; if (vis(b)) { seen.push(i); if (b[2] >= ix0 && b[0] <= ix1 && b[3] >= iy0 && b[1] <= iy1) m++; } } if (m > 520) ctx.stroke(S.mesh[ti]); else { const L = S.lines[ti]; for (let i = 0; i < seen.length; i++) { ctx.stroke(L[seen[i]]); if (i % 140 === 139) yield; } } yield; };
+    ctx.fillStyle = '#121315'; for (const g of G.pref.geoms) if (vis(g.b)) ctx.fill(g.lod[ti], 'evenodd');
+    yield;
+    if (aM > 0.004) {
+      if (areaColor) { let n = 0; ctx.globalAlpha = 0.2 * aM; for (const g of G.muni.geoms) { if (!vis(g.b)) continue; const c = areaColor.get(g.p + g.n); if (c) { ctx.fillStyle = c; ctx.fill(g.lod[ti], 'evenodd'); if (++n % 40 === 0) yield; } } yield; }
+      ctx.globalAlpha = aM; ctx.lineWidth = 1 / k; ctx.strokeStyle = '#2b2d32'; yield* border(G.muni);
+      ctx.globalAlpha = 1;
       if (selWard && vis(selWard.b)) { ctx.lineWidth = 2 / k; ctx.strokeStyle = '#ecd5a4'; ctx.stroke(selWard.path); }
     }
-    ctx.lineWidth = (k > MUNI_K ? 1.4 : 0.8) / k; ctx.strokeStyle = k > MUNI_K ? '#44474e' : '#2b2d32'; ctx.stroke(G.pref.all);
-    if (railOn && k > RAIL_K) {
-      ctx.lineJoin = 'round'; ctx.lineWidth = (k > 2600 ? 1.6 : 1.1) / k; ctx.globalAlpha = opt.ambient ? 0.24 : 0.44;
-      for (const l of G.rail) { if (vis(l.b)) { ctx.strokeStyle = l.color; ctx.stroke(l.path); } }
+    ctx.lineWidth = mix(0.8, 1.4, aM) / k; ctx.strokeStyle = 'rgb(' + Math.round(mix(43, 68, aM)) + ',' + Math.round(mix(45, 71, aM)) + ',' + Math.round(mix(50, 78, aM)) + ')';
+    yield* border(G.pref);
+    const aR = railOn ? fade(RAIL_K * 0.6, RAIL_K * 1.7, k) : 0;
+    if (aR > 0.004) {
+      ctx.lineJoin = 'bevel'; ctx.lineWidth = mix(1.1, 1.6, fade(2000, 3400, k)) / k; ctx.globalAlpha = (opt.ambient ? 0.24 : 0.44) * aR;
+      let nr = 0; for (const l of G.rail) { if (vis(l.b)) { ctx.strokeStyle = l.color; ctx.stroke(l.lod[ti]); if (++nr % 30 === 0) yield; } } yield;
       ctx.globalAlpha = 1;
       if (selSta) { ctx.lineWidth = 3.2 / k; for (const l of selSta.lines) { ctx.strokeStyle = G.rail[l.i].color; ctx.stroke(G.rail[l.i].path); } }
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    /* 地名 */
-    const used = [];
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (k > 420) {
-      ctx.font = '11px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif'; ctx.fillStyle = opt.ambient ? 'rgba(138,143,152,.42)' : 'rgba(138,143,152,.82)';
+    /* 地名：寄ると市区町村名、引くと都市名。入れ替わりは重ねてなだらかに */
+    used = []; const aW = fade(300, 620, k);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '11px ' + FONT;
+    if (aW * lab > 0.01) {
+      ctx.fillStyle = 'rgb(138,143,152)'; ctx.globalAlpha = (opt.ambient ? 0.42 : 0.82) * aW * lab;
       for (const g of G.muni.geoms) {
         if (!vis(g.b) || g.n === '所属未定地') continue;
         const x = sx(g.lx), y = sy(g.ly), nm = g.n.replace(/^.+市(?=.+区$)/, ''), w = nm.length * 11 + 6;
-        if ((g.b[2] - g.b[0]) * k < w * 0.8 || x < 0 || x > W || y < 0 || y > H) continue;
+        if ((g.b[2] - g.b[0]) * k < w * 0.8 || x < pad || x > W - pad || y < pad || y > H - pad) continue;
         if (used.some((u) => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < 14)) continue;
         used.push([x, y, w]); ctx.fillText(nm, x, y);
       }
-    } else if (!opt.ambient || k < 120) {
-      ctx.font = '11px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif'; ctx.fillStyle = 'rgba(138,143,152,.7)';
-      for (const c of G.CITY) { if (k < 60 && c[0] === '横浜') continue; ctx.fillText(c[0], sx(G.wx(c[1])), sy(G.wy(c[2])) - 12 - z * 4); }
+      ctx.globalAlpha = 1;
     }
+    if (city) cityNames(1);
+    yield;
 
     /* 駅：四角い印。そこを最寄りとするビルが多いほど大きく、明るい */
-    const stas = [];
-    if (railOn && k > STA_K) for (const st of RK.STATIONS) {
-      const x = sx(st.x), y = sy(st.y); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
-      const n = staN(st), r = n ? 2.3 + Math.min(3.4, Math.sqrt(n) * 0.72) : 1.5;
-      ctx.beginPath(); ctx.rect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = '#0a0a0a'; ctx.fill(); ctx.lineWidth = n ? 1.4 : 1; ctx.strokeStyle = st === selSta ? '#ffffff' : n ? 'rgba(232,230,225,.92)' : 'rgba(138,143,152,.5)'; ctx.stroke();
-      stas.push([st, x, y, r, n]);
+    stas = [];
+    const aS = railOn ? fade(STA_K * 0.72, STA_K * 1.35, k) : 0; ctx.globalAlpha = aS;
+    if (aS > 0.004) {
+      /* 同じ見た目の印は、1本の道にまとめて塗る・縁取る（駅ごとに描くと、寄ったときに数千回の描画になる） */
+      const grp = [[], [], []];
+      for (const st of RK.STATIONS) {
+        const x = sx(st.x), y = sy(st.y); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+        const n = staN(st), r = n ? 2.3 + Math.min(3.4, Math.sqrt(n) * 0.72) : 1.5;
+        grp[st === selSta ? 2 : n ? 1 : 0].push(x - r, y - r, r * 2); stas.push([st, x, y, r, n]);
+      }
+      for (let i = 0; i < 3; i++) { const a = grp[i]; if (!a.length) continue; ctx.beginPath(); for (let j = 0; j < a.length; j += 3) ctx.rect(a[j], a[j + 1], a[j + 2], a[j + 2]);
+        ctx.fillStyle = '#0a0a0a'; ctx.fill(); ctx.lineWidth = i ? 1.4 : 1; ctx.strokeStyle = i === 2 ? '#ffffff' : i ? 'rgba(232,230,225,.92)' : 'rgba(138,143,152,.5)'; ctx.stroke(); }
     }
-    /* 物件の灯り */
-    ctx.globalCompositeOperation = 'lighter';
-    for (const d of dots) { const x = sx(d.x), y = sy(d.y); if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue; const r = rad(d, z) * 3.4 + 3; ctx.drawImage(d.p.isDev ? glowB : glow, x - r, y - r, r * 2, r * 2); }
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1; yield;
+    /* 灯りのにじみ：粗い別のキャンバスにまとめて重ね、最後に1回だけ本体へ加算する（ぼけた光なので粗くても見た目は同じ。塗る画素は約1/4） */
+    if (dots.length) {
+      const L = LB, lc = L.c, bw = Math.max(1, Math.round(W * bs)), bh = Math.max(1, Math.round(H * bs));
+      if (L.cv.width < bw || L.cv.height < bh) { L.cv.width = Math.max(L.cv.width, bw); L.cv.height = Math.max(L.cv.height, bh); L.x1 = 0; } else if (L.x1 > L.x0) lc.clearRect(L.x0, L.y0, L.x1 - L.x0, L.y1 - L.y0);   /* 前に描いた範囲だけを消す。大きさは足りないときだけ広げる */
+      lc.globalCompositeOperation = 'lighter'; let a0 = 1e9, b0 = 1e9, a1 = -1e9, b1 = -1e9, ng = 0;
+      for (const d of dots) { const x = sx(d.x), y = sy(d.y), r = rad(d, z) * 3.4 + 3; if (x < -r || x > W + r || y < -r || y > H + r) continue; if (++ng % 220 === 0) yield; const s = r * 2 * bs, set = d.p.isDev ? glowsB : glows, px = (x - r) * bs, py = (y - r) * bs;
+        lc.drawImage(s > 40 ? set[0] : s > 20 ? set[1] : set[2], px, py, s, s); if (px < a0) a0 = px; if (py < b0) b0 = py; if (px + s > a1) a1 = px + s; if (py + s > b1) b1 = py + s; }
+      L.x0 = Math.max(0, Math.floor(a0) - 1); L.y0 = Math.max(0, Math.floor(b0) - 1); L.x1 = Math.min(bw, Math.ceil(a1) + 1); L.y1 = Math.min(bh, Math.ceil(b1) + 1);
+      if (L.x1 > L.x0 && L.y1 > L.y0) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(L.cv, L.x0, L.y0, L.x1 - L.x0, L.y1 - L.y0, L.x0 / bs, L.y0 / bs, (L.x1 - L.x0) / bs, (L.y1 - L.y0) / bs); ctx.globalCompositeOperation = 'source-over'; }   /* 灯りのある範囲だけを本体へ加算する */
+    }
+  }
+
+  function under(lab, city) { const g = underG(lab, city); while (!g.next().done); }
+
+  /* 灯りの丸：色と大きさごとに一度だけ描いた小さな絵を、貼るだけにする。
+     soft＝動いている最中か。止まっているときは0.25px刻みの絵をそのまま貼る（くっきり）。動いているあいだは絵を伸び縮みさせて、大きさを切れ目なく変える（刻みの切り替わりでちらつかない） */
+  function lights(soft) {
+    if (!dots.length) return; const z = zf();
     for (const d of dots) {
       const x = sx(d.x), y = sy(d.y); if (x < -30 || x > W + 30 || y < -30 || y > H + 30) continue;
       const r = rad(d, z), c = colorOf ? colorOf(d.p) : '#c8a35f';
-      ctx.beginPath();
-      if (d.p.isDev) { const q = r * 1.18; ctx.moveTo(x, y - q); ctx.lineTo(x + q, y); ctx.lineTo(x, y + q); ctx.lineTo(x - q, y); ctx.closePath(); }   /* デベロッパー保有はひし形 */
-      else ctx.arc(x, y, r, 0, 6.2832);
-      if (c) { ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(7,7,8,.85)'; ctx.stroke(); }
-      else { ctx.fillStyle = 'rgba(7,7,8,.7)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,143,152,.75)'; ctx.stroke(); }
+      if (soft) { const sp = dotSprite(c, Math.pow(2, Math.round(Math.log2(r) * 4) / 4), !!d.p.isDev), e = sp.h * r / sp.rr; ctx.drawImage(sp, x - e, y - e, e * 2, e * 2); }   /* 動いているあいだ：大きさを約19%刻みで用意した絵を、ちょうどの大きさに伸び縮みさせて貼る（絵を作り直さない） */
+      else { const sp = dotSprite(c, r, !!d.p.isDev); ctx.drawImage(sp, x - sp.h, y - sp.h, sp.h * 2, sp.h * 2); }
     }
-    if (selected) {
-      const d = dots.find((q) => q.p === selected);
-      if (d) {
-        const x = sx(d.x), y = sy(d.y), r = rad(d, z), ph = still ? 0.35 : (performance.now() % 1900) / 1900;
-        ctx.beginPath(); ctx.arc(x, y, r + 4.5, 0, 6.2832); ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(x, y, r + 6 + ph * 16, 0, 6.2832); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(236,213,164,' + (0.7 * (1 - ph)).toFixed(3) + ')'; ctx.stroke();
-        if (!still && !anim) invalidate();
-      }
-    }
-    if (stas.length && k > (opt.ambient ? 4000 : 3000)) {
-      ctx.font = '500 10.5px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      stas.sort((a, b) => b[4] - a[4]);
-      for (const [st, x, y, r, n] of stas) {
-        if (!n && k < 9000 && st !== selSta) continue;
-        const w = st.name.length * 10.5 + 8, ly = y - r - 9;
-        if (used.some((u) => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - ly) < 13)) continue;
-        used.push([x, ly, w]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(7,7,8,.9)'; ctx.strokeText(st.name, x, ly); ctx.fillStyle = st === selSta ? '#ffffff' : n ? 'rgba(232,230,225,.92)' : 'rgba(138,143,152,.8)'; ctx.fillText(st.name, x, ly);
-      }
-    }
-    if (opt.onMove) opt.onMove(view.x + 137, G.latOf(view.y), k);
   }
-  function invalidate() { if (!raf && alive) raf = requestAnimationFrame(draw); }
-  function resize() {
-    const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
-    W = r.width; H = r.height; dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); invalidate();
+
+  /* 「上の層」：選択中の印（毎コマ描く）と、駅名（灯りの上に重ねる） */
+  function ring() {
+    if (!selected) return;
+    const d = dots.find((q) => q.p === selected); if (!d) return;
+    const z = zf(), x = sx(d.x), y = sy(d.y), r = rad(d, z), ph = still ? 0.35 : (performance.now() % 1900) / 1900;
+    ctx.beginPath(); ctx.arc(x, y, r + 4.5, 0, 6.2832); ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r + 6 + ph * 16, 0, 6.2832); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(236,213,164,' + (0.7 * (1 - ph)).toFixed(3) + ')'; ctx.stroke();
+    if (!still && !(anim && anim.run)) invalidate();
   }
+  const staAlpha = (k) => { const kL = opt.ambient ? 4000 : 3000; return fade(kL * 0.8, kL * 1.3, k) * (railOn ? fade(STA_K * 0.72, STA_K * 1.35, k) : 0); };
+  function staNames(mul) {
+    const k = view.k, aL = staAlpha(k) * mul, aMinor = fade(7500, 11000, k); if (!stas.length || aL <= 0.01) return;
+    ctx.font = '500 10.5px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    stas.sort((a, b) => b[4] - a[4]);
+    for (const [st, x, y, r, n] of stas) {
+      const al = aL * (n || st === selSta ? 1 : aMinor); if (al < 0.01) continue;   /* ビルのない駅の名前は、さらに寄ってから */
+      if (pad && (x < pad - 20 || x > W - pad + 20 || y < pad - 20 || y > H - pad + 20)) continue;   /* 余白つきの絵でも、画面の中の駅名の選び方が変わらないように */
+      const w = st.name.length * 10.5 + 8, ly = y - r - 9;
+      if (used.some((u) => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - ly) < 13)) continue;
+      used.push([x, ly, w]); ctx.globalAlpha = al; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(7,7,8,.9)'; ctx.strokeText(st.name, x, ly); ctx.fillStyle = st === selSta ? '#ffffff' : n ? 'rgba(232,230,225,.92)' : 'rgba(138,143,152,.8)'; ctx.fillText(st.name, x, ly);
+    }
+    ctx.globalAlpha = 1;
+  }
+  const moved = () => { if (opt.onMove) opt.onMove(view.x + 137, G.latOf(view.y), view.k); };
+  /* 1コマをすべて描き直す（下絵が使えないときの描き方） */
+  function drawLive() { under(fl, true); lights(0); ring(); staNames(fl); moved(); }
+
   const clampK = (k) => Math.max(KMIN, Math.min(KMAX, k));
   function natK() { return clampK(Math.min(W / 17, H / 19)); }
-  function to(lng, lat, k, ms) {
+
+  /* ── 絵（下絵）──
+     地図は、いったん別のキャンバスに描いた「絵」を画面に貼って見せる。
+     ・止まっているとき：いまの視点で描いた1枚（文字入り・画面と同じ細かさ）を等倍で貼り、灯りの丸と選択の印を載せる
+     ・動いているとき：手元の絵を拡大・縮小・移動して貼る。陸地・境界・路線を描き直さないので、1コマの手間が小さく、線や光が小数点以下の位置まで連続して動く
+     ・絵が画面を覆えなくなった・伸ばしすぎたら描き直し、古い絵から新しい絵へ溶かして替える（ぱっと切り替えない） */
+  const pool = [];
+  const LBmain = { cv: lbuf, c: lctx, x0: 0, y0: 0, x1: 0, y1: 0 }, LBoff = (() => { const cv = document.createElement('canvas'); return { cv, c: cv.getContext('2d'), x0: 0, y0: 0, x1: 0, y1: 0 }; })();
+  let LB = LBmain, film = null, ver = 0, played = 0, lived = 0, cur = null, xf = null, snap = true, lastMove = 0, lvw = [0, 0, 0], wake = 0, zm = null, ch = null, shots = 0, syncs = 0;
+  const SC = document.createElement('canvas'), sc = SC.getContext('2d'), WC = document.createElement('canvas'); WC.width = WC.height = 300;
+  const inUse = (b) => b === cur || (xf && xf.from === b) || (zm && zm.B === b) || (film && film.bufs.indexOf(b) >= 0);
+  const drop = (b) => { if (!b || inUse(b) || (job && job.b === b)) return; for (const key of ['cv', 'lv']) if (b[key]) { give(b[key]); b[key] = null; } };
+  const sigOf = () => [view.x, view.y, view.k, W, H, dpr, ver].join('|');
+  /* 画面と同じ細かさ・文字入りの絵。まわりに余白をつける（余白×画素の倍率を偶数にして、画素の位置を画面と合わせる）。余白の縁はぼかして消す */
+  function mkS(x, y, k, frac, fef) {
+    const M = Math.ceil(Math.min(W, H) * frac * dpr / 2) * 2 / dpr, pw = Math.ceil((W + 2 * M) * dpr), ph = Math.ceil((H + 2 * M) * dpr);
+    return { x: x - (W / 2 + M) / k, y: y - (H / 2 + M) / k, k, q: dpr, w: W + 2 * M, h: H + 2 * M, pw, ph, dw: pw / dpr, dh: ph / dpr, M, fe: fef ? Math.min(M, Math.min(W, H) * fef) : M, pad: 0 };
+  }
+  /* キャンバスの出し入れ。同じ大きさのものは、作り直さずにそのまま使う（確保と消去の手間を省く）。使い終えたものは4枚までそのまま取っておき、残りは大きさを0にして解放する */
+  const take = (pw, ph) => { for (let i = pool.length - 1; i >= 0; i--) if (pool[i].width === pw && pool[i].height === ph) return pool.splice(i, 1)[0]; const c = pool.shift() || document.createElement('canvas'); c.width = pw; c.height = ph; return c; };
+  const give = (c) => { let kept = 0; for (const p of pool) if (p.width) kept++; if (kept >= 4) c.width = c.height = 0; if (pool.length < 48) pool.push(c); };
+  /* 1枚を描く：視点・大きさ・細かさを一時的に差し替えて、「下の層」を別のキャンバスへ。文字入りの絵は、駅名を別の1枚（灯りの上に重ねる層）に描く */
+  const enter = (b, c, lb) => { const s = [ctx, W, H, dpr, bs, view.x, view.y, view.k, LB, pad, used, stas]; ctx = c; W = b.w; H = b.h; dpr = b.q; bs = Math.max(b.q / 2, Math.min(b.q, 0.5)); view.x = b.x + b.w / 2 / b.k; view.y = b.y + b.h / 2 / b.k; view.k = b.k; LB = lb; pad = b.pad || 0; return s; };
+  const leave = (s) => { ctx = s[0]; W = s[1]; H = s[2]; dpr = s[3]; bs = s[4]; view.x = s[5]; view.y = s[6]; view.k = s[7]; LB = s[8]; pad = s[9]; used = s[10]; stas = s[11]; };
+  const open = (b) => { const cv = b.cv = take(b.pw, b.ph), c = cv.getContext('2d'); if (!c || cv.width !== b.pw || cv.height !== b.ph) throw new Error('canvas'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; shots++; return c; };
+  /* 駅名の層（灯りの上に重ねる）。enter のあと、下の層を描き終えてから呼ぶ。namesA＝層を用意する、namesB＝文字を描く */
+  const namesA = (b) => { if (!(b.M && stas.length && staAlpha(b.k) > 0.01)) return null; const lv = b.lv = take(b.pw, b.ph), lc = lv.getContext('2d'); if (!lc) return null; lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, b.pw, b.ph); return lc; };
+  const namesB = (lc) => { if (!lc) return; ctx = lc; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); staNames(1); };
+  /* 縁をぼかして消しておく（動いている最中に絵の端が画面に入っても、境目が線にならない）。掛けるのは縁の帯だけ */
+  const feather = (b, g) => {
+    if (!g) return; const fw = Math.max(1, Math.min(Math.floor(Math.min(b.pw, b.ph) * 0.49), Math.round(b.fe * b.q)));
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in';
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, fw, 0, 0, 0, fw, b.ph], [b.pw, 0, b.pw - fw, 0, b.pw - fw, 0, fw, b.ph], [0, 0, 0, fw, 0, 0, b.pw, fw], [0, b.ph, 0, b.ph - fw, 0, b.ph - fw, b.pw, fw]]) { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000'); g.save(); g.beginPath(); g.rect(rx, ry, rw, rh); g.clip(); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh); g.restore(); }   /* この重ね方は、塗った形の外側も消す決まりなので、帯の中だけに切り抜いてから塗る */
+    g.globalCompositeOperation = 'source-over';
+  };
+  const flush = (cv) => { if (cv) WC.getContext('2d').drawImage(cv, 0, 0, 4, 4); };   /* いままでの描画を、いま仕上げさせる（描画をためておく方式のブラウザでも、あとでまとめて待たされない） */
+  /* 一度に描く（止まっているとき・動き出す前） */
+  function shot(b) { syncs++; const c = open(b), s = enter(b, c, LBoff); let lc = null; try { under(b.M ? 1 : 0, !!b.M); lc = namesA(b); namesB(lc); } finally { leave(s); } feather(b, c); feather(b, lc); flush(b.cv); flush(b.lv); b.done = true; return b; }
+  /* 時間を分けて描く（動いている最中）。1コマにつき1区切りずつ、画面を描いたあとの空き時間に進める。描いているあいだも、画面は手元の絵で動き続ける */
+  const LBjob = (() => { const cv = document.createElement('canvas'); return { cv, c: cv.getContext('2d'), x0: 0, y0: 0, x1: 0, y1: 0 }; })();
+  let job = null, jraf = 0;
+  function stopJob() { const j = job; job = null; if (j) drop(j.b); }
+  function build(b, cb, key) { stopJob(); let c; try { c = open(b); } catch (e) { cb(null); return; } job = { b, c, it: null, ph: 0, lc: null, used: [], stas: [], cb, key }; kick(); }
+  function kick() { if (jraf || !job || !alive) return; jraf = requestAnimationFrame(() => { jraf = 0; setTimeout(work, 0); }); }
+  function work() {
+    /* 1区切り描くごとに、その分をすぐ仕上げさせて（flush）、かかった時間を測る。軽い区切りが続くときだけ、同じコマでもう1区切り進める（合計で約4ミリ秒まで） */
+    const t0 = performance.now();
+    while (job && alive) {
+      const j = job, b = j.b; let bad = false, fin = false;
+      const s = enter(b, j.c, LBjob); used = j.used; stas = j.stas;
+      try {
+        if (j.ph === 0) { if (!j.it) j.it = underG(b.M ? 1 : 0, !!b.M); if (j.it.next().done) j.ph = 1; }
+        else if (j.ph === 1) { j.lc = namesA(b); j.ph = j.lc ? 2 : 3; }
+        else if (j.ph === 2) { namesB(j.lc); j.ph = 3; }
+        else if (j.ph === 3) { feather(b, j.c); j.ph = j.lc ? 4 : 5; }
+        else if (j.ph === 4) { feather(b, j.lc); j.ph = 5; }
+        else fin = true;
+      } catch (e) { bad = true; }
+      j.used = used; j.stas = stas; leave(s);
+      if (bad) { if (job === j) job = null; drop(b); j.cb(null); break; }
+      flush(b.cv); if (j.ph > 2) flush(b.lv);
+      if (fin) { if (job === j) job = null; b.done = true; j.cb(b); break; }
+      if (performance.now() - t0 > 4) break;
+    }
+    kick();
+  }
+  const stamp = (b, x, y, k, v) => { if (v === undefined) v = ver; b.sig = [x, y, k, W, H, dpr, v].join('|'); b.ver = v; b.wh = W + '|' + H + '|' + dpr; return b; };
+  /* 余白の取り方。操作する地図は、動かし始めてすぐに描き直しが入らないよう、まわりを広く（短辺の18%まで。うち外側5%をぼかす）描いておく。
+     画素が多くなりすぎる大きな画面では余白を詰める。背景として流す地図（冒頭の夜景）は、画面の5%だけ */
+  const margin = () => { if (opt.ambient) return [0.05, 0]; const m = Math.min(W, H), px = W * H * dpr * dpr; let f = 0.18; while (f > 0.07 && px * (1 + 2 * f * m / W) * (1 + 2 * f * m / H) > 6.5e6) f -= 0.02; return [f, 0.05]; };
+  const still1 = (x, y, k) => { const g = margin(), b = mkS(x, y, k, g[0], g[1]); b.pad = b.M; return b; };
+  const sharp = (x, y, k) => stamp(shot(still1(x, y, k)), x, y, k);
+  /* 動いている最中に描き直す絵。引いている最中なら、いまより広い範囲を（その分粗く）描いておき、続けて引いても描き直さずに済むようにする */
+  function roughB() {
+    const dk = Math.log(view.k / (lvw[2] || view.k)), kc = clampK(view.k * (dk < -0.0015 ? 0.6 : 1)), g = margin(), b = mkS(view.x, view.y, kc, Math.max(0.14, g[0]), 0.05), lim = (b.M - b.fe) * 0.6 / kc, ax = (view.x - lvw[0]) * 12, ay = (view.y - lvw[1]) * 12;
+    b.x += Math.max(-lim, Math.min(lim, ax)); b.y += Math.max(-lim, Math.min(lim, ay));   /* 動いている向きへ少し先回りする */
+    b.sig = null; b.ver = ver; b.wh = W + '|' + H + '|' + dpr; return b;
+  }
+  const rough = () => shot(roughB());
+  function swap(b, ms) { const old = cur, f = xf && xf.from; xf = null; cur = b; if (old && old !== b && ms && !still) xf = { from: old, t0: -1, ms }; drop(f); drop(old); }
+  /* その絵の「ぼかしていない部分」が、いまの画面を覆っているか */
+  const lead = (b) => { const s = view.k / b.k, e = b.fe * s, l = (b.x - view.x) * view.k + W / 2, t = (b.y - view.y) * view.k + H / 2; return Math.min(-(l + e), -(t + e), l + b.w * s - e - W, t + b.h * s - e - H); };   /* 画面の端から、絵の「ぼかしていない部分」の端までの余裕（負＝覆えていない） */
+  const covers = (b) => lead(b) >= -0.5;
+  const usable = (b) => { const s = view.k / b.k; return s <= 2.4 && s >= 0.42 && covers(b); };
+  /* 「拡大・縮小しながら半透明で貼る」と、同じ色どうしでも色が1段ずれる描画方式かどうかを、小さな試し描きで一度だけ調べる（GPUで描く環境ではずれない） */
+  const biased = () => {
+    if (RK.MapView.biased === undefined) { let r = false; try { const mk = () => { const c = document.createElement('canvas'); c.width = c.height = 300; return c; }, a = mk(), b = mk(), ga = a.getContext('2d'), gb = b.getContext('2d');
+      ga.fillStyle = gb.fillStyle = 'rgb(18,19,21)'; ga.fillRect(0, 0, 300, 300); gb.fillRect(0, 0, 300, 300); for (const al of [0.9, 0.5, 0.1]) { gb.globalAlpha = al; gb.drawImage(a, -10.3, -7.7, 390, 390); }
+      const p = gb.getImageData(150, 150, 1, 1).data; r = p[0] !== 18 || p[1] !== 19 || p[2] !== 21; a.width = a.height = b.width = b.height = 0; } catch (e) { r = false; } RK.MapView.biased = r; }
+    return RK.MapView.biased;
+  };
+  let twoOff = false;   /* 2段に分けて重ねる方式が、この端末では1コマに収まらなかった → 以後は使わない */
+  const two = () => !twoOff && (opt.two !== undefined ? !!opt.two : biased() && W * H * dpr * dpr <= 1.3e6);
+  /* 1コマを組み立てる：絵を下から順に貼り、都市名・灯りの丸・選択の印・駅名の層を載せる。L＝[[絵, 濃さ], …]
+     濃さを変えて重ねる絵の貼り方は2通り。ふつうは、濃さを指定してそのまま貼る（いちばん軽い）。
+     色が1段ずれる描画方式（上の biased）の端末では、重ね始めと重ね終わりに全体の明るさがわずかに跳ねるので、いったん画面と同じ大きさの下敷きに「そのままの濃さ」で貼り、それを等倍で重ねる（同じ色どうしを重ねた結果が、必ず同じ色になる） */
+  function compose(L, soft, city, two2) {
+    const k = view.k, blit = (c, cv, b) => { const s = k / b.k; c.drawImage(cv, (b.x - view.x) * k + W / 2, (b.y - view.y) * k + H / 2, b.dw * s, b.dh * s); };
+    const over1 = (b, a) => { ctx.globalAlpha = a; blit(ctx, b.cv, b); ctx.globalAlpha = 1; };
+    const over2 = (b, a) => { if (SC.width !== canvas.width || SC.height !== canvas.height) { SC.width = canvas.width; SC.height = canvas.height; } else { sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, SC.width, SC.height); }
+      sc.setTransform(dpr, 0, 0, dpr, 0, 0); blit(sc, b.cv, b); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.drawImage(SC, 0, 0); ctx.globalAlpha = 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    L = L.filter((x) => x[0] && x[0].done);
+    let i0 = 0; for (let i = L.length - 1; i > 0; i--) if (L[i][1] >= 0.997 && covers(L[i][0])) { i0 = i; break; }   /* 全面を覆う絵より下は描かない */
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    ctx.fillStyle = '#070708'; ctx.fillRect(0, 0, W, H);
+    for (let i = i0; i < L.length; i++) { const b = L[i][0], a = L[i][1]; if (a <= 0.003 || !b.cv) continue; if (a >= 0.997) blit(ctx, b.cv, b); else (two2 ? over2 : over1)(b, a); }
+    if (city > 0.01) cityNames(city);
+    lights(soft); ring();
+    for (let i = 0; i < L.length; i++) { const b = L[i][0], a = L[i][1]; if (b.lv && a > 0.003) { ctx.globalAlpha = Math.min(1, a); blit(ctx, b.lv, b); } }
+    ctx.globalAlpha = 1; moved();
+  }
+  const SETTLE = 130;
+  /* いまの視点（または行き先）の絵を、時間を分けて描いてもらう。描き上がったら、手元の絵から溶かして替える */
+  function want(x, y, k, fade) {
+    const v0 = ver, key = [x, y, k, v0].join('|'); if (job && job.key === key) return;
+    build(still1(x, y, k), (b) => { if (!b) { snap = true; invalidate(); return; } stamp(b, x, y, k, v0); if (usable(b) && !(anim && anim.run)) swap(b, fade); else drop(b); invalidate(); }, key);
+  }
+  function wantRough() {
+    if (job && job.key === 'r') return;
+    build(roughB(), (b) => { if (!b) return; if (!(anim && anim.run) && (usable(b) || !cur || lead(b) > lead(cur))) swap(b, 110); else drop(b); invalidate(); }, 'r');
+  }
+  function draw(t) {
+    raf = 0; if (!alive || !W || (anim && anim.run)) return;
+    const now = typeof t === 'number' ? t : performance.now(), sig = sigOf(), wh = W + '|' + H + '|' + dpr;
+    try {
+      if (!cur || snap || cur.wh !== wh) { stopJob(); swap(sharp(view.x, view.y, view.k), 0); snap = false; }
+      else if (cur.sig !== sig) {
+        if (view.x !== lvw[0] || view.y !== lvw[1] || view.k !== lvw[2]) lastMove = now;
+        const s = view.k / cur.k, ld = lead(cur), m = Math.min(W, H);
+        if (cur.ver !== ver) want(view.x, view.y, view.k, 160);                             /* 色分けや選択が変わった：描き上がったら溶かして替える */
+        else if (now - lastMove >= SETTLE && !ch) want(view.x, view.y, view.k, 150);        /* 動きが止まった：くっきりした絵を描いて、溶かして替える */
+        else {
+          if (ld < -0.3 * m || s > 3.4 || s < 0.3) { stopJob(); swap(rough(), 110); }       /* 手元の絵が大きく外れた：その場で描き直す */
+          else if (ld < 0.06 * m || s > 2.1 || s < 0.62 || (view.k < lvw[2] * 0.9985 && cur.k > view.k * 0.8)) wantRough();   /* 引き始めたら、すぐに広い範囲の絵を描き始める */                       /* 外れそう・伸ばしすぎになりそう：先に次の絵を描き始める */
+          clearTimeout(wake); wake = setTimeout(invalidate, Math.max(16, SETTLE + 8 - (now - lastMove)));
+        }
+      }
+    } catch (e) { cur = null; drawLive(); return; }   /* キャンバスを確保できないときは、これまでどおり描く */
+    lvw = [view.x, view.y, view.k];
+    let L = [[cur, 1]], mov = cur.sig !== sig;
+    if (xf) { if (xf.t0 < 0) xf.t0 = now; const p = sm((now - xf.t0) / xf.ms); if (p >= 1) { const f = xf.from; xf = null; drop(f); } else { L = [[xf.from, 1], [cur, p]]; mov = true; invalidate(); } }
+    compose(L, mov ? 1 : 0, 0, L.length > 1 && two());
+  }
+  function invalidate() { if (!raf && alive) raf = requestAnimationFrame(draw); }
+  const drawNow = (t) => { if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(t); };
+  function resize() {
+    const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    if (film && (r.width !== W || r.height !== H)) freeFilm(film);   /* 大きさが変わったら、用意した下絵は使えない */
+    W = r.width; H = r.height; const d0 = dpr; dpr = Math.min(2, window.devicePixelRatio || 1); bs = dpr / 2; if (dpr !== d0) { sprites.clear(); freeFilm(film); }
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); invalidate();
+  }
+  /* 進行中の動きを止める（指で触れた・別の動きが始まった） */
+  function halt() {
+    if (anim) cancelAnimationFrame(anim.id); anim = null; fl = 1;
+    if (zm) { const b = zm.B; zm = null; drop(b); }
+    if (ch) { cancelAnimationFrame(ch.id); ch = null; }
+    if (film && !opt.ambient) freeFilm(film);
+  }
+
+  /* 視点の移動。
+     道筋：van Wijk & Nuij「Smooth and efficient zooming and panning」の最適な道筋。遠い場所へは、いったん引いてから寄る。
+           引き具合と横の動きがつり合うので、画面の上で景色が流れる速さが、移動のあいだほぼ一定になる（途中で急に流れない）
+     速さ　：はじめと終わりの約1/3でなめらかに上げ下げし、中ほどは一定（上の ease）。動き出しと止まる瞬間に「かくっ」とならない
+     時間　：ms に true を渡すと、道のりの長さから決める（近い街は短く、遠い街は長く）
+     途切れ：描画が一瞬遅れたときは、その分だけ時計を止める。遅れを取り戻そうとして視点が飛ぶことがない */
+  function route(x0, y0, k0, tx, ty, tk) {
+    const m = (W + H) / 2, w0 = m / k0, w1 = m / tk, dx = tx - x0, dy = ty - y0, d2 = dx * dx + dy * dy, d1 = Math.sqrt(d2);
+    let S, at;
+    if (d1 * Math.min(k0, tk) < 0.5) {   /* 同じ場所：倍率だけを変える */
+      const L = Math.log(w1 / w0); S = Math.abs(L) / 1.42; at = (u) => [x0 + dx * u, y0 + dy * u, m / (w0 * Math.exp(L * u))];
+    } else {
+      /* 引きすぎない：日本全体が入る倍率より外へは出ない。そうなる道筋では、引く度合い（rho）を弱めて横の動きを増やす */
+      const floorK = natK() * 0.92; let rho = opt.rho || RHO, r0, r1, ch0;
+      for (let i = 0; i < 14; i++) { const r2 = rho * rho, r4 = r2 * r2, b0 = (w1 * w1 - w0 * w0 + r4 * d2) / (2 * w0 * r2 * d1), b1 = (w1 * w1 - w0 * w0 - r4 * d2) / (2 * w1 * r2 * d1);
+        r0 = -Math.asinh(b0); r1 = -Math.asinh(b1); ch0 = Math.cosh(r0);   /* log(√(b²+1)−b) と同じ値。桁落ちしない形 */
+        const wMax = r0 < 0 && r1 > 0 ? w0 * ch0 : Math.max(w0, w1); if (m / wMax >= floorK || rho < 0.5) break; rho *= 0.9; }
+      const r2 = rho * rho, sh0 = Math.sinh(r0), R = r1 - r0; S = R / rho;
+      at = (u) => { const q = R * u + r0, f = w0 / (r2 * d1) * (ch0 * Math.tanh(q) - sh0); return [x0 + f * dx, y0 + f * dy, m * Math.cosh(q) / (w0 * ch0)]; };
+    }
+    return Number.isFinite(S) ? { S, at } : null;
+  }
+  const autoMs = (S) => Math.max(1800, Math.min(6800, 1400 + S * 700));
+
+  /* ── 遠くへの移動の絵（フィルム）──
+     街から街への移動は、動き出す前に、道筋の上の何か所かで「下の層」を描いておく（冒頭の夜景は、街にとどまっているあいだに描く）。
+     移動中の1コマは、前後2枚を重ねて貼り（引いているほうを下に全面、寄っているほうを上に）、灯りの丸を載せるだけ。
+     出発と到着の瞬間は、文字入り・実寸の絵（止まっているときに貼っている絵そのもの）から入り・その絵で終える。
+     絵が用意できない（大きさが変わった・キャンバスを確保できない）ときは、毎コマ描き直して進む */
+  function freeFilm(f) {
+    if (!f || f.freed) return; f.freed = true; if (film === f) film = null;
+    for (const b of f.bufs) drop(b);
+    const c = f.cbs; f.cbs = []; for (const cb of c) cb(null);
+  }
+  function planFilm(key, tx, ty, tk) {
+    const r = route(view.x, view.y, view.k, tx, ty, tk); if (!r || r.S < 0.05) return null;
+    /* 道筋を細かく刻み、絵を置く場所を決める。冒頭の夜景は細かく（倍率の差1.7倍・横の動きは短辺の35%まで）。
+       操作する地図は、待たせないよう枚数を減らす（倍率の差2.6倍・横の動きは短辺の60%まで） */
+    const N = 480, V = []; for (let j = 0; j <= N; j++) { const p = r.at(j / N); V.push([p[0], p[1], clampK(p[2])]); }
+    const ks = [0], RZ = opt.ambient ? 1.7 : 2.6, PAN = (opt.ambient ? 0.35 : 0.6) * Math.min(W, H);
+    for (let j0 = 0; j0 < N;) { let j = j0 + 1, mn = Math.min(V[j0][2], V[j][2]), mx = Math.max(V[j0][2], V[j][2]);
+      while (j < N) { const v = V[j + 1], a = Math.min(mn, v[2]), b = Math.max(mx, v[2]); if (b / a > RZ || Math.hypot(v[0] - V[j0][0], v[1] - V[j0][1]) * a > PAN) break; mn = a; mx = b; j++; }
+      ks.push(j); j0 = j; }
+    const n = ks.length, es = ks.map((j) => j / N), vmax = 1 / (1 - EA), K = [], low = [];
+    const inv = (e) => { let a = 0, b = 1; for (let i = 0; i < 28; i++) { const c = (a + b) / 2; if (ease(c) < e) a = c; else b = c; } return (a + b) / 2; };
+    const speed = (u) => { const a = Math.max(0, u - 0.002), b = Math.min(1, u + 0.002); return (ease(b) - ease(a)) / (b - a); };
+    /* となり合う2枚のうち、引いているほう（粗いほう）を下に全面に貼り、寄っているほう（細かいほう）を上に重ねる。
+       下になる絵は、その区間の視点をすべて覆う。上になる絵は自分の位置の画面ぶんだけあればよく、縁はぼかしてあるので、画面の中に縁が入っても境目が見えない */
+    for (let i = 0; i < n - 1; i++) low.push(V[ks[i]][2] <= V[ks[i + 1]][2] ? i : i + 1);
+    const FE = Math.max(12, Math.round(Math.min(W, H) * 0.07));   /* 縁をぼかす幅（その絵の倍率での画素） */
+    for (let i = 0; i < n; i++) {
+      const kr = V[ks[i]][2]; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      const add = (lo, hi) => { for (let j = lo; j <= hi; j++) { const v = V[j], hw = W / 2 / v[2], hh = H / 2 / v[2]; if (v[0] - hw < x0) x0 = v[0] - hw; if (v[0] + hw > x1) x1 = v[0] + hw; if (v[1] - hh < y0) y0 = v[1] - hh; if (v[1] + hh > y1) y1 = v[1] + hh; } };
+      add(ks[i], ks[i]); if (i > 0 && low[i - 1] === i) add(ks[i - 1], ks[i]); if (i < n - 1 && low[i] === i) add(ks[i], ks[i + 1]);
+      const mg = FE + 2;
+      K.push({ x: x0 - mg / kr, y: y0 - mg / kr, k: kr, w: (x1 - x0) * kr + mg * 2, h: (y1 - y0) * kr + mg * 2, fe: FE, g: 1 - 0.3 * Math.min(1, speed(inv(es[i])) / vmax) });   /* g：速く流れるところほど粗く描いてよい */
+    }
+    /* 細かさは、使う画素の合計が上限に収まるように決める（長い移動ほど枚数が多いので、1枚を粗くする）。止まり際に近い絵ほど細かい */
+    const scr = W * H * dpr * dpr, budget = opt.ambient ? Math.max(9e6, Math.min(20e6, 9 * scr)) : Math.max(4e6, Math.min(9e6, 4 * scr)), cost = (q) => K.reduce((s, b) => { const e = Math.min(dpr, q * b.g); return s + b.w * b.h * e * e; }, 0);
+    let q = dpr * 2; if (cost(q) > budget) { let a = 0.3, b = q; for (let i = 0; i < 24; i++) { const c = (a + b) / 2; if (cost(c) > budget) b = c; else a = c; } q = a; }
+    for (const b of K) { b.q = Math.min(dpr, q * b.g); b.pw = Math.ceil(b.w * b.q); b.ph = Math.ceil(b.h * b.q); b.w = b.pw / b.q; b.h = b.ph / b.q; b.dw = b.w; b.dh = b.h; }
+    /* 出発の絵は、いま貼っている絵をそのまま使う。到着の絵は、着いたあともそのまま貼り続ける */
+    const S0 = cur && cur.sig === sigOf() && cur.cv ? cur : still1(view.x, view.y, view.k), S1 = still1(tx, ty, tk), bufs = K.concat([S0, S1]);
+    return { key, r, K, es, low, S0, S1, bufs, tx, ty, tk, ver, two: two(), todo: bufs.filter((b) => !b.done && (opt.ambient || b !== S1)).reverse(), i: 0, ready: false, busy: false, urgent: false, cbs: [], px: bufs.reduce((s, b) => s + b.pw * b.ph, 0) };
+  }
+  /* 絵を1枚ずつ、手の空いたときに描く。出発を待たせているとき（urgent）は続けて描く */
+  const later = (fn, urgent) => { if (urgent || !window.requestIdleCallback) setTimeout(fn, urgent ? 0 : 24); else window.requestIdleCallback(fn, { timeout: 160 }); };
+  function pump(f) {
+    if (f.busy) return; f.busy = true;
+    later(function run() {
+      f.busy = false; if (f !== film || !alive) return;
+      const b = f.todo.pop(); if (b) { try { shot(b); } catch (e) { freeFilm(f); return; } }
+      if (f.todo.length) { f.busy = true; later(run, f.urgent); } else { f.ready = true; const c = f.cbs; f.cbs = []; for (const cb of c) cb(f); }
+    }, f.urgent);
+  }
+  function makeFilm(tx, ty, tk, cb, urgent) {
+    const key = [view.x, view.y, view.k, tx, ty, tk, W, H, dpr, ver].join('|');
+    if (!film || film.key !== key) { freeFilm(film); let f = null; try { f = planFilm(key, tx, ty, tk); } catch (e) { f = null; } if (!f) { if (cb) cb(null); return; } film = f; }
+    const f = film; if (urgent) f.urgent = true;
+    if (f.ready) { if (cb) cb(f); return; }
+    if (cb) f.cbs.push(cb); pump(f);
+  }
+  /* 移動中の1コマ */
+  function play(f, e, u, T0, T1) {
+    const K = f.K, es = f.es; let i = f.i; while (i < K.length - 2 && es[i + 1] <= e) i++; f.i = i;
+    const t = Math.max(0, Math.min(1, (e - es[i]) / (es[i + 1] - es[i]))), a0 = 1 - sm(u / T0), a1 = sm((u - 1 + T1) / T1);
+    const lo = f.low[i], hi = lo === i ? i + 1 : i, ah = hi === i ? 1 - t : t, soft = 1 - Math.max(a0, a1);
+    compose([[K[lo], 1], [K[hi], ah], [f.S0, Math.min(1, a0 / 0.997)], [f.S1, Math.min(1, a1 / 0.997)]], soft, soft, f.two && !twoOff);
+  }
+  function to(lng, lat, k, ms, done) {
     const tx = G.wx(lng), ty = G.wy(lat), tk = clampK(k || natK());
-    if (anim) cancelAnimationFrame(anim.id);
-    if (!ms || still) { view.x = tx; view.y = ty; view.k = tk; anim = null; invalidate(); return; }
-    const x0 = view.x, y0 = view.y, k0 = view.k, t0 = performance.now(), lk0 = Math.log(k0), lk1 = Math.log(tk);
-    const dip = Math.max(0, Math.log(Math.min(k0, tk) / ((W * 0.5) / Math.max(1e-6, Math.hypot(tx - x0, ty - y0)))));
-    anim = { id: 0 };
-    const step = (t) => {
-      if (!alive) return;
-      let u = Math.min(1, (t - t0) / ms); const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-      /* 画面上の移動が滑らかになるよう、位置は倍率の変化に合わせて補間する */
-      let kk, f;
-      if (dip > 0.3) { kk = Math.exp(lk0 + (lk1 - lk0) * e - dip * Math.sin(Math.PI * e)); f = e; }   /* 遠い場所へは、いったん引いてから寄る */
-      else { kk = Math.exp(lk0 + (lk1 - lk0) * e); f = Math.abs(lk1 - lk0) < 1e-4 ? e : (1 / k0 - 1 / kk) / (1 / k0 - 1 / tk); }
-      view.k = kk; view.x = x0 + (tx - x0) * f; view.y = y0 + (ty - y0) * f; draw();
-      if (u < 1) anim.id = requestAnimationFrame(step); else anim = null;
+    halt();
+    const end = () => { view.x = tx; view.y = ty; view.k = tk; fl = 1; anim = null; };
+    if (!Number.isFinite(tx + ty + tk)) { if (done) done(); return; }   /* 行き先が数でなければ動かない */
+    if (!ms || still || !W) { end(); snap = true; invalidate(); if (done) done(); return; }
+    const me = anim = { id: 0, run: false };
+    const go = (f) => {
+      if (anim !== me || !alive) return;
+      const r = f ? f.r : route(view.x, view.y, view.k, tx, ty, tk);
+      if (!r) { end(); snap = true; invalidate(); if (done) done(); return; }
+      const dur = ms === true ? autoMs(r.S) : ms, hide = r.S > 0.9 && dur > 700, T0 = Math.max(0.08, Math.min(0.2, 450 / dur)), T1 = Math.max(0.12, Math.min(0.3, 700 / dur));
+      let t0 = -1, last = 0, first = 0, nf = 0; me.run = true; if (xf) { const o = xf.from; xf = null; drop(o); }
+      if (f && !f.S1.done) build(f.S1, () => {}, 'film');   /* 到着の絵は、飛んでいるあいだに時間を分けて描く（動き出しを待たせない） */
+      else if (job && job.key !== 'film') stopJob();
+      const step = (t) => {
+        if (!alive || anim !== me) return;
+        if (t0 < 0) t0 = first = t; else if (t - last > 70) t0 += t - last - 17;   /* 描画が遅れた分は、時計を止める */
+        last = t; nf++;
+        const u = Math.min(1, (t - t0) / dur), e = ease(u);
+        if (u >= 1) {
+          if (f && f.two && nf > 30 && (t - first) / (nf - 1) > 19.5) twoOff = true;
+          end();
+          if (job && job.key === 'film') { const j = job; job = null; if (f && j.b === f.S1) { j.b.cv = null; give(j.c.canvas); } }   /* 到着の絵が間に合わなかった：その場で描く */
+          if (f && f === film && f.ver === ver && f.S1.done) { swap(stamp(f.S1, tx, ty, tk), 0); freeFilm(f); } else { freeFilm(f); snap = true; }   /* 到着の絵を、そのまま貼り続ける */
+          drawNow(t); if (done) done(); return;
+        }
+        const p = r.at(e); view.x = p[0]; view.y = p[1]; view.k = clampK(p[2]);
+        if (f && f === film) { played++; RK.MapView.played = (RK.MapView.played || 0) + 1; play(f, e, u, T0, T1); }
+        else { lived++; if (opt.film) RK.MapView.lived = (RK.MapView.lived || 0) + 1; fl = hide ? Math.max(1 - Math.min(1, u / 0.1), Math.max(0, (u - 0.8) / 0.2)) : 1; fl = fl * fl * (3 - 2 * fl); drawLive(); }
+        me.id = requestAnimationFrame(step);
+      };
+      me.id = requestAnimationFrame(step);
     };
-    anim.id = requestAnimationFrame(step);
+    if (opt.film !== false && (ms === true || ms >= 400)) makeFilm(tx, ty, tk, go, true); else go(null);
+  }
+  /* 次の移動の下絵を、先に用意しておく（cb は用意ができたとき。下絵を使わない地図・設定ではすぐ呼ぶ） */
+  function prepare(lng, lat, k, cb) {
+    const tx = G.wx(lng), ty = G.wy(lat), tk = clampK(k || natK());
+    if (opt.film === false || still || !W || anim || !Number.isFinite(tx + ty + tk)) { if (cb) cb(); return; }
+    makeFilm(tx, ty, tk, cb ? () => cb() : null, false);
+  }
+
+  /* ── 拡大・縮小 ──
+     倍率は、目標に向かって「ばね」で引かれるように動かす（行き過ぎないように最も強く減衰させたばね）。
+     ・止まった状態から、速さ0でなめらかに動き出し、目標の手前でなめらかに止まる
+     ・動いている最中に目標が変わっても（続けて押す・回し続ける）、速さを保ったまま向きを変える。刻みごとに跳ばず、ひとつながりの動きになる
+     ボタン・ダブルクリック・キー：行き先の倍率が決まっているので、行き先の絵（文字入り・実寸）を描き、いまの絵から溶かして替える。着いたときには、くっきりした絵になっている
+     ホイール・トラックパッド：回した分だけ目標の倍率を進める。止まったら、くっきりした絵を描いて溶かして替える
+     どれも、指している場所（ボタンとキーは画面の中央）が動かないように拡大・縮小する */
+  const zoomSet = (px, py, k1) => { const wxp = view.x + (px - W / 2) / view.k, wyp = view.y + (py - H / 2) / view.k; view.k = k1; view.x = wxp - (px - W / 2) / k1; view.y = wyp - (py - H / 2) / k1; };
+  function zoomAt(px, py, f) { zoomSet(px, py, clampK(view.k * f)); invalidate(); }
+  /* ばねを1コマ進める。z＝いまの値、zt＝目標、v＝速さ、om＝強さ（1秒あたり）、dt＝ミリ秒。厳密な解なので、コマの間隔が乱れても暴れない */
+  const spring = (o, zt, om, dt) => { const w = om / 1000, d = o.z - zt, e = Math.exp(-w * dt), tmp = (o.v + w * d) * dt; o.z = zt + (d + tmp) * e; o.v = (o.v - w * tmp) * e; };
+  function glide(px, py, f) {
+    if (!(f > 0) || !Number.isFinite(f + px + py)) return;   /* 数でない・0以下の倍率は受け付けない */
+    const cont = zm, kt = clampK((cont ? cont.k1 : view.k) * f); if (Math.abs(Math.log(kt / view.k)) < 1e-4 && !cont) return;
+    if (still || !W || !cur) { halt(); zoomSet(px, py, kt); snap = true; invalidate(); return; }
+    if (!cont) halt();
+    const me = cont || (zm = anim = { id: 0, run: true, B: null, tB: 0, v: 0, last: 0, A: cur });
+    /* 目標を置き直す（動いている最中に重ねて押されたときは、いまの位置と速さから続ける） */
+    me.px = px; me.py = py; me.wx = view.x + (px - W / 2) / view.k; me.wy = view.y + (py - H / 2) / view.k; me.k1 = kt; me.x1 = me.wx - (px - W / 2) / kt; me.y1 = me.wy - (py - H / 2) / kt; me.z0 = Math.log(view.k); me.v0 = ver;
+    if (me.B) { const b = me.B; me.B = null; drop(b); }
+    if (xf) { const o = xf.from; xf = null; drop(o); }
+    /* 行き先の絵。縮小し始めるとき：いまの絵では外側が足りなくなるので、先に描いてから動き出す（縁が欠けたまま動かない）。
+       それ以外：動きながら時間を分けて描き、描き上がりしだい溶かして重ねる（すぐ動き出せる） */
+    const x1 = me.x1, y1 = me.y1, v0 = me.v0;
+    if (!cont && f < 1) { try { me.B = stamp(shot(still1(x1, y1, kt)), x1, y1, kt, v0); me.tB = -1e9; } catch (e) { me.B = null; } }
+    if (!me.B) build(still1(x1, y1, kt), (b) => { if (!b) return; stamp(b, x1, y1, kt, v0); if (zm === me && me.k1 === kt) { me.B = b; me.tB = me.last; } else if (!(anim && anim.run) && usable(b)) { swap(b, 150); invalidate(); } else drop(b); }, [x1, y1, kt, v0].join('|'));
+    if (cont) return;
+    const o = { z: me.z0, v: 0 };
+    const step = (t) => {
+      if (!alive || anim !== me) return;
+      const dt = me.last ? Math.min(34, t - me.last) : 16.7, zt = Math.log(me.k1); me.last = t; spring(o, zt, 17, dt);
+      const tot = Math.abs(zt - me.z0) || 1, p = 1 - Math.min(1, Math.abs(zt - o.z) / tot), aB = me.B ? Math.min(sm(p * 1.15), sm((t - me.tB) / 140)) : 0;
+      if (Math.abs(zt - o.z) < 0.0012 && Math.abs(o.v) < 2e-5 && (!me.B || aB >= 0.99)) {
+        view.x = me.x1; view.y = me.y1; view.k = me.k1; const B = me.B; anim = zm = null;
+        if (B && B.ver === ver) swap(B, 0); else if (B) drop(B);   /* 行き先の絵がまだなら、手元の絵を伸ばしたまま待ち、描き上がったら溶かして替える */
+        drawNow(t); return;
+      }
+      const k = clampK(Math.exp(o.z)); view.k = k; view.x = me.wx - (me.px - W / 2) / k; view.y = me.wy - (me.py - H / 2) / k;
+      compose(me.B ? [[me.A, 1], [me.B, aB]] : [[me.A, 1]], 1, 0, two()); me.id = requestAnimationFrame(step);
+    };
+    me.id = requestAnimationFrame(step);
+  }
+  /* 目標を追いかける動き（ホイールの拡大・縮小、矢印キーの移動）。om＝ばねの強さ（大きいほど指の動きに近い） */
+  function chase(px, py, f, om, ox, oy) {
+    if (!(f > 0) || !Number.isFinite(f + px + py + (ox || 0) + (oy || 0))) return;
+    if (zm) { if (f !== 1) glide(px, py, f); return; } if (anim) halt();
+    if (still || !W) { if (f !== 1) zoomSet(px, py, clampK(view.k * f)); view.x += ox || 0; view.y += oy || 0; invalidate(); return; }
+    if (ch) { ch.tk = clampK(ch.tk * f); ch.px = px; ch.py = py; ch.om = om; ch.ox += ox || 0; ch.oy += oy || 0; return; }
+    const me = ch = { tk: clampK(view.k * f), px, py, om, ox: ox || 0, oy: oy || 0, id: 0 }, o = { z: Math.log(view.k), v: 0 }; let last = 0;
+    const step = (t) => {
+      if (!alive || ch !== me) return;
+      const dt = last ? Math.min(34, t - last) : 16.7, zt = Math.log(me.tk), a = 1 - Math.exp(-dt / 80), rest = Math.hypot(me.ox, me.oy) * view.k; last = t; o.z = Math.log(view.k); spring(o, zt, me.om, dt);
+      if (Math.abs(zt - o.z) < 0.0012 && Math.abs(o.v) < 2e-5 && rest < 0.3) { zoomSet(me.px, me.py, me.tk); view.x += me.ox; view.y += me.oy; ch = null; }
+      else { zoomSet(me.px, me.py, clampK(Math.exp(o.z))); view.x += me.ox * a; view.y += me.oy * a; me.ox -= me.ox * a; me.oy -= me.oy * a; }
+      drawNow(t); if (ch === me) me.id = requestAnimationFrame(step); else invalidate();
+    };
+    me.id = requestAnimationFrame(step);
   }
   function fit(list, ms, maxK) {
     const pts = list.filter((p) => !nil(p.lat)); if (!pts.length) return;
@@ -1201,19 +1776,16 @@ RK.MapView = function (canvas, opt) {
     let f = null; for (const g of G.muni.geoms) if (ctx.isPointInPath(g.path, px * dpr, py * dpr, 'evenodd')) { f = g; break; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return f;
   }
-  function zoomAt(px, py, f) {
-    const k1 = clampK(view.k * f), wxp = view.x + (px - W / 2) / view.k, wyp = view.y + (py - H / 2) / view.k;
-    view.k = k1; view.x = wxp - (px - W / 2) / k1; view.y = wyp - (py - H / 2) / k1; invalidate();
-  }
 
   /* 操作 */
+  const wheelPx = (e) => Math.max(-240, Math.min(240, e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 240 : 1)));   /* 行単位・ページ単位で届く環境をそろえ、1回の量に上限を置く */
   const ac = new AbortController(), sig = { signal: ac.signal };
   if (opt.lite) {      /* ページの途中に置く地図。1本指はページのスクロールに譲り、2本指でピンチ（拡大・縮小）と移動を行う。PCはドラッグと、Ctrl（⌘）＋ホイール */
     const pos = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const pts = new Map(); let d0 = null, pinch = 0, mid = null;
     const two = () => { const a = [...pts.values()]; return { d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), m: [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2] }; };
     canvas.addEventListener('pointerdown', (e) => {
-      const p = pos(e); pts.set(e.pointerId, p); if (anim) { cancelAnimationFrame(anim.id); anim = null; }
+      const p = pos(e); pts.set(e.pointerId, p); halt();
       if (e.pointerType === 'mouse') { try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* 取り込めなくても続行できる */ } }
       if (pts.size === 1) d0 = { p, t: performance.now(), moved: false }; else { d0 = null; const t = two(); pinch = t.d; mid = t.m; }
     }, sig);
@@ -1231,8 +1803,8 @@ RK.MapView = function (canvas, opt) {
       d0 = null; pinch = 0;
     };
     canvas.addEventListener('pointerup', up, sig); canvas.addEventListener('pointercancel', up, sig);
-    canvas.addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); const p = pos(e); zoomAt(p[0], p[1], Math.exp(-e.deltaY * 0.01)); } else if (opt.onHint) opt.onHint('wheel'); }, { passive: false, signal: ac.signal });
-    canvas.addEventListener('dblclick', (e) => { const p = pos(e); zoomAt(p[0], p[1], 2); }, sig);
+    canvas.addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); const p = pos(e); chase(p[0], p[1], Math.exp(-wheelPx(e) * 0.01), 36); } else if (opt.onHint) opt.onHint('wheel'); }, { passive: false, signal: ac.signal });
+    canvas.addEventListener('dblclick', (e) => { const p = pos(e); glide(p[0], p[1], 2); }, sig);
     canvas.addEventListener('pointerleave', () => { if (opt.onHover) opt.onHover(null); }, sig);
     /* 2本指のあいだは、ブラウザによるページ全体の拡大を止める（地図だけが拡大・縮小する） */
     canvas.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false, signal: ac.signal });
@@ -1240,7 +1812,7 @@ RK.MapView = function (canvas, opt) {
   } else if (!opt.ambient) {
     const pts = new Map(); let down = null, pinch = 0;
     const pos = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    canvas.addEventListener('pointerdown', (e) => { try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* 取り込めない環境でも操作は続行できる */ } const p = pos(e); pts.set(e.pointerId, p); if (anim) { cancelAnimationFrame(anim.id); anim = null; } if (pts.size === 1) down = { p, t: performance.now(), moved: false }; else { down = null; const a = [...pts.values()]; pinch = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); } }, sig);
+    canvas.addEventListener('pointerdown', (e) => { try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* 取り込めない環境でも操作は続行できる */ } const p = pos(e); pts.set(e.pointerId, p); halt(); if (pts.size === 1) down = { p, t: performance.now(), moved: false }; else { down = null; const a = [...pts.values()]; pinch = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); } }, sig);
     canvas.addEventListener('pointermove', (e) => {
       const prev = pts.get(e.pointerId);
       if (!prev) { if (e.pointerType === 'mouse') { const q = pos(e), hp = hit(q[0], q[1]); canvas.style.setProperty('cursor', hp ? 'pointer' : ''); if (opt.onHover) opt.onHover(hp, q[0], q[1]); } return; }
@@ -1254,28 +1826,29 @@ RK.MapView = function (canvas, opt) {
       down = null; pinch = 0;
     };
     canvas.addEventListener('pointerup', up, sig); canvas.addEventListener('pointercancel', up, sig);
-    canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = pos(e); zoomAt(p[0], p[1], Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018))); }, { passive: false, signal: ac.signal });
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = pos(e); chase(p[0], p[1], Math.exp(-wheelPx(e) * (e.ctrlKey ? 0.01 : 0.0018)), e.ctrlKey ? 36 : 15); }, { passive: false, signal: ac.signal });
     canvas.addEventListener('pointerleave', () => { if (opt.onHover) opt.onHover(null); }, sig);
-    canvas.addEventListener('dblclick', (e) => { const p = pos(e); zoomAt(p[0], p[1], 2); }, sig);
+    canvas.addEventListener('dblclick', (e) => { const p = pos(e); glide(p[0], p[1], 2); }, sig);
     canvas.addEventListener('keydown', (e) => {
       const st = 60 / view.k, m = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
-      if (m) { view.x += m[0]; view.y += m[1]; invalidate(); e.preventDefault(); }
-      else if (e.key === '+' || e.key === '=') zoomAt(W / 2, H / 2, 1.5); else if (e.key === '-') zoomAt(W / 2, H / 2, 1 / 1.5);
+      if (m) { chase(W / 2, H / 2, 1, 20, m[0], m[1]); e.preventDefault(); }
+      else if (e.key === '+' || e.key === '=') glide(W / 2, H / 2, 1.5); else if (e.key === '-') glide(W / 2, H / 2, 1 / 1.5);
     }, sig);
   }
   const ro = new ResizeObserver(resize); ro.observe(canvas);
   resize(); view.k = natK();
   return {
-    setData, to, fit, resize, invalidate,
-    preset(name, ms) { const p = G.PRESET[name]; if (p) to(p[0], p[1], p[2] || natK(), ms); },
-    setColor(fn, areaMap) { colorOf = fn; areaColor = areaMap || null; invalidate(); },
+    setData, to, fit, resize, invalidate, prepare,
+    get stat() { return { played, lived, shots, syncs, twoOff, biased: RK.MapView.biased, sharp: !!(cur && cur.sig === sigOf()), busy: !!(xf || zm || ch || job || (anim && anim.run)), view: [view.x, view.y, view.k], film: film ? { ready: film.ready, two: film.two, n: film.K.length, px: film.px, q: film.K.map((b) => +b.q.toFixed(2)) } : null }; },
+    preset(name, ms, done) { const p = G.PRESET[name]; if (p) to(p[0], p[1], p[2] || natK(), ms, done); },
+    setColor(fn, areaMap) { colorOf = fn; areaColor = areaMap || null; ver++; invalidate(); },
     select(p) { selected = p || null; invalidate(); },
-    selectWard(g) { selWard = g || null; invalidate(); },
-    selectStation(st) { selSta = st || null; invalidate(); },
-    setRail(on) { railOn = !!on; invalidate(); },
-    zoom(f) { zoomAt(W / 2, H / 2, f); },
+    selectWard(g) { if (selWard !== (g || null)) ver++; selWard = g || null; invalidate(); },
+    selectStation(st) { if (selSta !== (st || null)) ver++; selSta = st || null; invalidate(); },
+    setRail(on) { railOn = !!on; ver++; invalidate(); },
+    zoom(f) { glide(W / 2, H / 2, f); },
     get k() { return view.k; },
-    destroy() { alive = false; ac.abort(); ro.disconnect(); if (raf) cancelAnimationFrame(raf); if (anim) cancelAnimationFrame(anim.id); },
+    destroy() { alive = false; ac.abort(); ro.disconnect(); if (raf) cancelAnimationFrame(raf); if (anim) cancelAnimationFrame(anim.id); clearTimeout(wake); if (jraf) cancelAnimationFrame(jraf); stopJob(); if (ch) cancelAnimationFrame(ch.id); const fm = film; film = null; if (fm) { for (const b of fm.bufs) drop(b); } const o = [cur, xf && xf.from, zm && zm.B]; cur = xf = zm = ch = null; o.forEach(drop); for (const c of pool) c.width = c.height = 0; pool.length = 0; SC.width = SC.height = WC.width = WC.height = 0; },
   };
 };
 </script>
@@ -1328,6 +1901,7 @@ RK.ui = (function () {
     window.scrollTo(0, 0);
     for (const nav of [document.getElementById('tabs'), document.getElementById('desk')]) for (const b of nav.children) { if (b.dataset.v === r.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     document.title = '利瞰 RIKAN｜' + TITLE[r.view];
+    navInd(); fx(st.cur.el);
   }
   function route() {
     const r = parse();
@@ -1337,7 +1911,8 @@ RK.ui = (function () {
         /* 切り替えの演出は、画面の回転などで中断されることがある。中断されても画面自体は差し替わるので、通知だけを受け流す */
         const t = document.startViewTransition(render), quiet = () => {};
         if (t) for (const k of ['ready', 'finished', 'updateCallbackDone']) if (t[k] && t[k].catch) t[k].catch(quiet);
-      } else render();
+        if (t && t.finished && t.finished.then) t.finished.then(drop, drop); else drop();
+      } else { render(); drop(); }
     }
     if (r.prop !== st.prop) { st.prop = r.prop; if (r.prop) showProp(PROP_BY.get(r.prop) || DPROP_BY.get(r.prop)); else hideProp(); }
   }
@@ -1375,18 +1950,112 @@ RK.ui = (function () {
     wrap.appendChild(more); fill(limit || 30); return wrap;
   }
   /* 位置づけの帯：同条件の物件の中でどこにいるか（5〜95%点を軸、箱は25〜75%点、線は中央値） */
+  /* 最寄り駅：1行目に駅と距離、2行目に路線名（路線名は「・」の位置だけで折り返す） */
+  const staDD = (p) => { const [a, b] = RK.staText(p).split('｜'); return b ? [h('span', { class: 'nb' }, a), h('span', { class: 'sr' }, '｜'), h('small', { class: 'sta-l' }, b.split('・').reduce((acc, x, i) => acc.concat(i ? ['・', h('wbr'), h('span', { class: 'nb' }, x)] : [h('span', { class: 'nb' }, x)]), []))] : a; };
   function posBar(v, a) {
     const lo = RK.quant(a, 0.05), hi = RK.quant(a, 0.95), sp = hi - lo || 1, pc = (x) => Math.max(0, Math.min(100, ((x - lo) / sp) * 100)) + '%';
     const q1 = RK.quant(a, 0.25), q3 = RK.quant(a, 0.75);
     return h('div', { class: 'pos', 'aria-hidden': 'true' }, h('i', { css: { left: pc(q1), width: 'calc(' + pc(q3) + ' - ' + pc(q1) + ')' } }), h('u', { css: { left: pc(RK.quant(a, 0.5)) } }), h('b', { css: { left: pc(v) } }));
   }
-  function stack(parts, colors, thin) {
-    const box = h('div', { class: 'stack' + (thin ? ' thin' : ''), 'aria-hidden': 'true' });
-    parts.forEach((v, i) => { if (v > 0.0005) box.appendChild(h('i', { css: { width: v * 100 + '%', background: colors[i] } })); });
-    return box;
+  /* ---------- 円（リング）で示す割合 ----------
+     割合（全体に占める比率・内訳）は、棒ではなく輪で示す。決まりは3つ：
+     ① 12時の位置から時計回り　② 外側の輪＝主役、内側の輪＝比べる相手（全体・もう一方）　③ 数字は凡例に必ず文字でも出す（色と形だけに頼らない） */
+  const TAU = Math.PI * 2;
+  /* 画面に入ったときに一度だけ描き出す（動きを減らす設定・古いブラウザでは最初から完成形） */
+  const onIn = new WeakMap();
+  const io = !calm && 'IntersectionObserver' in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const el = e.target, f = onIn.get(el); el.classList.remove('wait'); el.classList.add('in'); io.unobserve(el); if (f) { onIn.delete(el); f(el); } } }, { rootMargin: '0px 0px -8% 0px' }) : null;
+  const seen = (el, f) => { if (io && !el.classList.contains('wait') && !el.classList.contains('in')) { el.classList.add('wait'); if (f) onIn.set(el, f); io.observe(el); } return el; };
+
+  /* ---------- 演出：使ってみたくなる動き ----------
+     決まり：① 動きは「何が起きたか」を伝えるためだけに使う（数字が出た・場所が変わった・選べる）　② 動かすのは位置と透明度だけ（レイアウトを揺らさない）
+     ③ OSの「視差効果を減らす」設定では、すべて止めて最初から完成形を出す　④ 終わったあとの文字と位置は、動きがない場合と必ず同じ */
+  /* 数字を0から立ち上げる。文字ノードの中の数字だけを書き換え、最後は必ず元の文字列に戻す（桁区切りと小数の桁数は保つ） */
+  function count(el, ms) {
+    if (calm || !el) return el;
+    const nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (/\d/.test(n.nodeValue)) nodes.push({ n, t: n.nodeValue });
+    if (!nodes.length) return el;
+    const part = (m, k) => { const v = parseFloat(m.replace(/,/g, '')) * k, dec = (m.split('.')[1] || '').length; let o = v.toFixed(dec); if (m.indexOf(',') >= 0) { const a = o.split('.'); a[0] = a[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); o = a.join('.'); } return o; };
+    const t0 = performance.now(), dur = ms || 900;
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      for (const o of nodes) { if (!o.n.isConnected) continue; o.n.nodeValue = k >= 1 ? o.t : o.t.replace(/\d[\d,]*(?:\.\d+)?/g, (m) => part(m, e)); }
+      if (k < 1) requestAnimationFrame(step); };
+    for (const o of nodes) o.n.nodeValue = o.t.replace(/\d[\d,]*(?:\.\d+)?/g, (m) => part(m, 0));
+    requestAnimationFrame(step); return el;
   }
-  function legend(labels, parts, colors, fmt) {
-    return h('ul', { class: 'lg' }, labels.map((l, i) => h('li', null, h('i', { css: { background: colors[i] } }), l, h('b', null, (fmt || ((v) => F.pct(v, 0)))(parts[i])))));
+  /* 画面を作ったあとに、動きの対象をまとめて結ぶ（各画面のコードに演出を散らさない） */
+  function fx(root) {
+    if (calm || !root) return root;
+    const vh = window.innerHeight; for (const e of root.querySelectorAll('.sec')) if (e.getBoundingClientRect().top > vh * 0.5) seen(e);   /* 画面の下にある節：入ってきたときに金の罫が左から引かれ、中身が現れる（最初から見えている節は、画面の切り替えの動きに任せる） */
+    for (const e of root.querySelectorAll('.kv dd, .est .big, .cring b, .du p b, .mr b')) seen(e, (x) => count(x));   /* 主要な数字：画面に入ったら0から立ち上がる */
+    return root;
+  }
+  /* いま開いている画面の印（下のタブ・上のメニュー）を、押した先へ滑らせる */
+  function navInd() {
+    for (const id of ['tabs', 'desk']) { const nav = document.getElementById(id), cur = nav.querySelector('[aria-current=page]'), ind = nav.querySelector('.ind'); if (!ind) continue;
+      if (!cur || !cur.offsetWidth) { ind.style.setProperty('opacity', '0'); continue; }
+      ind.style.setProperty('opacity', '1'); ind.style.setProperty('--x', cur.offsetLeft + 'px'); ind.style.setProperty('--w', cur.offsetWidth + 'px'); }
+  }
+  /* 一覧で選んだ名前が、そのまま次の画面の見出しになる（対応するブラウザだけ。ほかは通常の切り替え） */
+  let carried = null;
+  const carry = (el) => { if (calm || !document.startViewTransition || !el) return; drop(); carried = { from: el }; el.style.setProperty('view-transition-name', 'carry'); };
+  const land = (el) => { if (carried && !carried.to && el) { carried.to = el; el.style.setProperty('view-transition-name', 'carry'); } return el; };
+  const drop = () => { if (!carried) return; for (const e of [carried.from, carried.to]) if (e) e.style.removeProperty('view-transition-name'); carried = null; };
+  /* マウスの位置を「灯り」として、カードの上に薄く落とす（マウスのある環境だけ） */
+  function pointerLight() {
+    if (calm || !matchMedia('(hover:hover)').matches) return; let raf = 0, ev = null;
+    document.addEventListener('pointermove', (e) => { ev = e; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const el = ev.target && ev.target.closest ? ev.target.closest('.qs button, .gcard, .rank.pie button, .map-card') : null; if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (ev.clientX - r.left).toFixed(0) + 'px'); el.style.setProperty('--my', (ev.clientY - r.top).toFixed(0) + 'px'); }); }, { passive: true });
+  }
+  /* 輪の1区分。a0〜a1（0〜1、12時起点・時計回り）を、半径 r・太さ w で描く */
+  const arc = (a0, a1, r, w, color, gap) => {
+    const span = a1 - a0; if (span >= 0.9995) return s('circle', { cx: 60, cy: 60, r, fill: 'none', stroke: color, 'stroke-width': w });
+    const g = Math.min(gap / (TAU * r), span * 0.3), x0 = a0 + g, x1 = a1 - g, P = (t) => (60 + r * Math.sin(t * TAU)).toFixed(3) + ' ' + (60 - r * Math.cos(t * TAU)).toFixed(3);
+    return s('path', { d: 'M' + P(x0) + 'A' + r + ' ' + r + ' 0 ' + (x1 - x0 > 0.5 ? 1 : 0) + ' 1 ' + P(x1), fill: 'none', stroke: color, 'stroke-width': w });
+  };
+  let dnSeq = 0;
+  /* 内訳の輪。o = { labels, parts（値。合計で割って割合にする）, colors, fmt(値, 番号), ref（比べる相手の値）, refFmt, cols:[主役の名前, 相手の名前], twin（2つの輪を同じ太さに）, center:{k, v}（中央の既定表示。なければ最大の区分）, total:[主役, 相手]（凡例の最後に出す合計）, wide（凡例の値が長いので、狭い画面では輪の下に凡例を置く） } */
+  function donut(o) {
+    const pos = (a) => a.map((v) => (v > 0 ? v : 0)), A = pos(o.parts), tA = A.reduce((x, y) => x + y, 0) || 1, B = o.ref ? pos(o.ref) : null, tB = B ? B.reduce((x, y) => x + y, 0) || 1 : 1;
+    const fmt = o.fmt || ((v) => F.pct(v, 0)), rfmt = o.refFmt || fmt, id = 'dn' + ++dnSeq;
+    const R = o.twin ? [51.5, 11, 38, 11] : B ? [50, 14, 36.5, 5] : [48, 16], segs = [], rsegs = [];
+    const ring = (vals, tot, r, w, out, cls) => { const g = s('g', { class: cls, 'data-r': r }); let acc = 0; vals.forEach((v, i) => { const sh = v / tot; if (sh > 0.0005) { const e = arc(acc, acc + sh, r, w, o.colors[i], 2.2); e.setAttribute('class', 'dn-s'); e.setAttribute('data-i', i); g.appendChild(e); out[i] = e; } acc += sh; }); return g; };
+    const svg = s('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true', focusable: 'false' },
+      s('mask', { id }, s('circle', { class: 'dn-m', cx: 60, cy: 60, r: 44, fill: 'none', stroke: '#fff', 'stroke-width': 36, transform: 'rotate(-90 60 60)' })),
+      s('circle', { class: 'dn-t', cx: 60, cy: 60, r: R[0], fill: 'none', 'stroke-width': R[1] }), B && s('circle', { class: 'dn-t', cx: 60, cy: 60, r: R[2], fill: 'none', 'stroke-width': R[3] }),
+      s('g', { mask: 'url(#' + id + ')' }, ring(A, tA, R[0], R[1], segs, 'dn-a'), B && ring(B, tB, R[2], R[3], rsegs, 'dn-b' + (o.twin ? '' : ' ref'))));
+    const top = A.indexOf(Math.max(...A)), ck = h('small'), cv = h('b', { class: 'num' }), cr = h('span'), lis = [];
+    const center = h('div', { class: 'dn-c', 'aria-hidden': 'true' }, ck, cv, cr);
+    const set = (i) => { const d = i < 0 && o.center;
+      ck.textContent = d ? o.center.k : o.labels[i < 0 ? top : i]; cv.textContent = d ? o.center.v : F.pct(A[i < 0 ? top : i] / tA, 0);
+      cv.style.setProperty('--len', String(Math.max(4, Math.ceil([...cv.textContent].reduce((n, ch) => n + (ch.charCodeAt(0) > 0x2e7f ? 1.72 : 1), 0)))));   /* 全角は半角の約1.7倍の幅として、穴に収まる大きさにする */
+      cr.textContent = d ? o.center.s || '' : B && o.cols ? (o.refShort || o.cols[1]) + ' ' + F.pct(B[i < 0 ? top : i] / tB, 0) : '';
+      box.classList.toggle('hot', i >= 0); [segs, rsegs, lis].forEach((l) => l.forEach((e, j) => e && e.classList.toggle('on', j === i))); };
+    const list = h('ul', { class: 'dn-l' + (B ? ' r2' : '') },
+      o.cols && B && h('li', { class: 'dn-h', 'aria-hidden': 'true' }, h('span'), h('span'), h('b', null, o.heads ? o.heads[0] : o.cols[0]), h('b', null, o.heads ? o.heads[1] : o.cols[1])),
+      o.labels.map((l, i) => (lis[i] = h('li', { 'data-i': i }, h('i', { css: { background: o.colors[i] } }), h('span', null, l), h('b', { class: 'num' }, fmt(o.parts[i], i)), B && h('b', { class: 'num r' }, B && o.cols && h('span', { class: 'sr' }, o.cols[1]), rfmt(o.ref[i], i))))),
+      o.total && h('li', { class: 'dn-sum' }, h('i'), h('span', null, '合計'), h('b', { class: 'num' }, o.total[0]), B && h('b', { class: 'num r' }, o.total[1])));
+    const box = seen(h('div', { class: 'dnt' + (o.twin ? ' twin' : B ? '' : ' one') + (B || o.wide ? ' wide' : '') + (o.bare ? ' bare' : ''), 'aria-hidden': o.bare ? 'true' : null }, h('div', { class: 'dn-g' }, svg, center), !o.bare && list));
+    if (o.bare) { set(-1); return box; }   /* 輪だけ（凡例なし・触れても変わらない）。飾りとして使う */
+    /* マウスは重ねている間だけ。指は触れた区分が選ばれたまま残り、同じ区分にもう一度触れると元に戻る（指は離した瞬間に「外へ出た」扱いになるため、マウスと分ける） */
+    let cur = -1, byTouch = false; const pick = (i, touch) => { cur = i; byTouch = !!touch && i >= 0; set(i); };
+    const hit = (e) => { const t = e.target.closest ? e.target.closest('[data-i]') : null; if (!t || !box.contains(t)) return; const i = +t.getAttribute('data-i');
+      if (e.type === 'pointerover') { if (e.pointerType === 'mouse' && !byTouch) pick(i, false); } else if (e.pointerType !== 'mouse') pick(byTouch && cur === i ? -1 : i, true); };   /* 指で選んだものだけ、同じ区分にもう一度触れると外れる（マウスが重なっていただけの区分は、触れると選ばれる） */
+    box.addEventListener('pointerover', hit); box.addEventListener('pointerdown', hit); box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !byTouch) pick(-1, false); });
+    set(-1); return box;
+  }
+  /* 割合ひとつの輪。v＝0〜1。ref を渡すと、比べる相手（全体など）の位置に印を打つ。set(v, ref) で値を差し替えられる */
+  function ring(v, ref, cls) {
+    const C = TAU * 18, val = s('circle', { class: 'rg-v', cx: 22, cy: 22, r: 18, fill: 'none', 'stroke-width': 5, transform: 'rotate(-90 22 22)' }), tick = s('line', { class: 'rg-k', x1: 22, x2: 22, y1: 1, y2: 7 });
+    const svg = s('svg', { class: 'rg' + (cls ? ' ' + cls : ''), viewBox: '0 0 44 44', 'aria-hidden': 'true', focusable: 'false' }, s('circle', { class: 'rg-t', cx: 22, cy: 22, r: 18, fill: 'none', 'stroke-width': 5 }), val, tick);
+    svg.set = (x, r) => { const na = nil(x), u = na ? 0 : Math.max(0, Math.min(1, +x || 0)), k = nil(r) ? null : Math.max(0, Math.min(1, +r || 0));
+      svg.classList.toggle('na', na); val.style.setProperty('stroke-dasharray', (u * C).toFixed(2) + ' ' + (C + 1).toFixed(2)); val.style.setProperty('--len', (u * C).toFixed(2));
+      if (k === null || na) tick.setAttribute('visibility', 'hidden'); else { tick.removeAttribute('visibility'); tick.style.setProperty('transform', 'rotate(' + (k * 360).toFixed(2) + 'deg)'); } };
+    svg.set(v, ref); return svg;
+  }
+  /* 2つの割合を重ねた輪（外側＝a、内側＝b） */
+  function duo(a, b, ca, cb) {
+    const mk = (v, r, w, c, cls) => { const C = TAU * r, u = nil(v) ? 0 : Math.max(0, Math.min(1, v)), e = s('circle', { class: 'rg-v ' + cls, cx: 40, cy: 40, r, fill: 'none', stroke: c, 'stroke-width': w, transform: 'rotate(-90 40 40)' }); e.style.setProperty('stroke-dasharray', (u * C).toFixed(2) + ' ' + (C + 1).toFixed(2)); e.style.setProperty('--len', (u * C).toFixed(2)); return [s('circle', { class: 'rg-t', cx: 40, cy: 40, r, fill: 'none', 'stroke-width': w }), e]; };
+    return seen(s('svg', { class: 'rg duo', viewBox: '0 0 80 80', 'aria-hidden': 'true', focusable: 'false' }, mk(a, 34, 8, ca, 'a'), mk(b, 23, 8, cb, 'b')));
   }
 
   /* ---------- シート共通 ---------- */
@@ -1425,17 +2094,17 @@ RK.ui = (function () {
     b.appendChild(h('h3', null, '帳簿価額', h('small', null, d.period + '末')));
     const parts = [['土地', p.bkl], ['建物', p.bkb], ['その他', p.bko]], tot = parts.reduce((a, c) => a + (c[1] || 0), 0);
     b.appendChild(h('dl', { class: 'dl' }, dd('期末帳簿価額', F.oku(p.bk)), dd('延床あたり（参考）', nil(p.ppm) ? RK.ND : F.n(p.ppm) + '万円/㎡')));
-    if (tot > 0) { b.appendChild(stack(parts.map((c) => (c[1] || 0) / tot), [RK.CAT[0], RK.CAT[1], RK.CAT[4]])); b.appendChild(legend(parts.map((c) => c[0]), parts.map((c) => c[1]), [RK.CAT[0], RK.CAT[1], RK.CAT[4]], (v) => (nil(v) ? '開示なし' : F.oku(v)))); }
+    if (tot > 0) b.appendChild(donut({ labels: parts.map((c) => c[0]), parts: parts.map((c) => c[1]), colors: [RK.CAT[0], RK.CAT[1], RK.CAT[2]], fmt: (v) => (nil(v) ? '開示なし' : F.oku(v)), center: { k: '内訳の合計', v: F.oku(tot) } }));
     b.appendChild(h('p', { class: 'note' }, '帳簿価額は取得時の価格から償却を引いた会計上の値で、時価ではありません。古くから持つビルほど低く出ます。'));
     b.appendChild(h('h3', null, '建物'));
     b.appendChild(h('dl', { class: 'dl' }, dd('竣工', p.by ? F.ym(p.by) : nil(p.yr) ? RK.ND : p.yr + '年'), dd('階数', nil(p.fl) ? RK.ND : '地上' + p.fl + '階' + (p.bf ? '・地下' + p.bf + '階' : '')),
       dd('延床面積（有価証券報告書）', F.m2(p.gfa)), dd('面積の基準', p.basis || RK.ND), dd('延床面積（建物全体）', nil(p.gfa_all) ? '未収録' : F.m2(p.gfa_all)), dd('敷地面積', F.m2(p.site)),
-      dd('最寄り駅（目安）', RK.staText(p)), dd('用途', p.use || '記載なし'), dd('保有会社', p.hold || RK.ND), p.own && dd('権利の付記', p.own)));
+      dd('最寄り駅（目安）', staDD(p)), dd('用途', p.use || '記載なし'), dd('保有会社', p.hold || RK.ND), p.own && dd('権利の付記', p.own)));
     if (p.same.length) {
       b.appendChild(h('h3', null, '同じ名前のJ-REIT保有ビル', h('small', null, '名称の一致による参考。持分の関係は未確認')));
       b.appendChild(h('div', { class: 'rows' }, p.same.map((q) => propRow(q, 'av'))));
     }
-    b.appendChild(h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: () => go('group', d.id, null) }, d.short + 'と' + d.reit.short + 'を比べる')));
+    b.appendChild(h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: () => go('group', d.id, null) }, h('span', null, d.short + 'と', h('wbr'), d.reit.short + 'を比べる'))));
     b.appendChild(h('p', { class: 'note' }, '出典：' + d.name + ' ' + d.period + 'の有価証券報告書「主要な設備の状況」。番地・竣工年月・建物全体の面積は各社の公式サイト等で補完（DB ' + RK.RAW.ver + '）。位置は町丁目の代表点です。'));
     layer.appendChild(propEl); syncLock();
     propEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else trap(e, propEl); });
@@ -1458,7 +2127,7 @@ RK.ui = (function () {
     const rowsDef = [['up', '鑑定評価額の坪単価'], ['yn', 'NOI利回り（鑑定評価額ベース）'], ['rpt', '月坪収入単価'], ['occ', '期末稼働率'], ['ugr', '含み損益率（帳簿価額比）']];
     for (const [k, lab] of rowsDef) {
       const m = MET[k], v = m.f(p), a = RK.vals(peers, m.f);
-      const row = h('div', null, h('div', { class: 'hd' }, h('span', null, lab), h('b', null, nil(v) ? RK.ND : m.fmt(v))));
+      const row = h('div', null, h('div', { class: 'hd' }, h('span', null, lab), h('b', null, nil(v) ? RK.ND : k === 'occ' ? [ring(v, null, 'mi'), m.fmt(v)] : m.fmt(v))));
       if (!nil(v) && a.length >= 5) { row.appendChild(posBar(v, a)); row.appendChild(h('div', { class: 'ft' }, h('span', null, area + 'の中央値 ' + m.fmt(RK.quant(a, 0.5))), h('span', null, 'n=' + F.n(a.length)))); }
       else if (nil(v)) row.appendChild(h('div', { class: 'ft' }, h('span', null, why(p, k))));
       met.appendChild(row);
@@ -1480,14 +2149,13 @@ RK.ui = (function () {
       const lv = { A: '収入と費用の内訳まで開示', B: '収入のみ開示', C: 'NOI・損益のみ開示', D: '物件別の収支は非開示', E: '対象外' }[p.lv];
       const k = (v) => (nil(v) ? RK.ND : F.n(v / 1000) + '百万円');
       b.appendChild(h('dl', { class: 'dl' }, dd('開示の水準', lv), dd('賃貸事業収入', k(p.rev)), dd('賃貸事業費用（償却込）', k(p.exp)), dd('NOI', k(p.noi)), dd('減価償却費', k(p.dep)), dd('資本的支出', k(p.cap)),
-        dd('NOIマージン', F.pct(p.mg)), dd('粗利回り（鑑定評価額ベース）', F.pct(p.yg, 2)), dd('NOI利回り（取得価格ベース）', F.pct(p.yna, 2))));
+        dd('NOIマージン', nil(p.mg) ? RK.ND : [ring(p.mg, null, 'mi'), F.pct(p.mg)]), dd('粗利回り（鑑定評価額ベース）', F.pct(p.yg, 2)), dd('NOI利回り（取得価格ベース）', F.pct(p.yna, 2))));
       if (p.ann === 0) b.appendChild(h('p', { class: 'warn' }, '年換算に使えない期のため、利回りと単価は算定していません（' + (p.nr || '期中の異動') + '）。'));
       const cs = [['外注委託費', p.x_out], ['水道光熱費', p.x_ut], ['公租公課', p.x_tx], ['修繕費', p.x_rp], ['その他', nil(p.x_ot) && nil(p.x_in) ? null : (p.x_ot || 0) + (p.x_in || 0)]];
       const tot = cs.reduce((a, c) => a + (c[1] || 0), 0);
       if (p.lv === 'A' && tot > 0) {
         b.appendChild(h('p', { class: 'note' }, '費用の内訳（減価償却費を除く、6か月間）'));
-        b.appendChild(stack(cs.map((c) => (c[1] || 0) / tot), RK.CAT));
-        b.appendChild(legend(cs.map((c) => c[0]), cs.map((c) => c[1]), RK.CAT, (v) => (nil(v) ? '開示なし' : v === 0 ? '計上なし' : F.n(v / 1000) + '百万円')));
+        b.appendChild(donut({ labels: cs.map((c) => c[0]), parts: cs.map((c) => c[1]), colors: RK.CAT, fmt: (v) => (nil(v) ? '開示なし' : v === 0 ? '計上なし' : F.n(v / 1000) + '百万円'), center: { k: '5費目の合計', v: F.n(tot / 1000) + '百万円' } }));
         b.appendChild(h('p', { class: 'note' }, '「計上なし」はテナントの直接負担などで、費用が掛かっていないという意味ではありません。その他には損害保険料を含みます。'));
       }
     }
@@ -1496,7 +2164,7 @@ RK.ui = (function () {
     b.appendChild(h('h3', null, '建物'));
     b.appendChild(h('dl', { class: 'dl' }, dd('竣工', F.ym(p.by) + (nil(p.age) ? '' : '（築' + F.n(p.age, 1) + '年）')), dd('階数', nil(p.fl) ? RK.ND : '地上' + p.fl + '階' + (p.bf ? '・地下' + p.bf + '階' : '')),
       dd('延床面積（建物全体）', F.m2(p.gfa)), dd('賃貸可能面積', F.m2(p.nla) + (nil(p.tsubo) ? '' : '（' + F.tsubo(p.tsubo) + '）')), dd('敷地面積', F.m2(p.site)),
-      dd('最寄り駅（目安）', RK.staText(p)), dd('所有形態', p.own || RK.ND), dd('持分割合', nil(p.sh) ? '未収録' : F.pct(p.sh, 1)), dd('テナント数', nil(p.tn) ? RK.ND : F.n(p.tn)), dd('地震PML', F.pct(p.pml, 1))));
+      dd('最寄り駅（目安）', staDD(p)), dd('所有形態', p.own || RK.ND), dd('持分割合', nil(p.sh) ? '未収録' : [ring(p.sh, null, 'mi'), F.pct(p.sh, 1)]), dd('テナント数', nil(p.tn) ? RK.ND : F.n(p.tn)), dd('地震PML', F.pct(p.pml, 1))));
 
     /* 認証・PM */
     b.appendChild(h('h3', null, '環境認証とPM会社'));
@@ -1515,9 +2183,9 @@ RK.ui = (function () {
     const spo = RK.DEV_OF.get(p.corp.id);
     b.appendChild(h('div', { class: 'acts' },
       p.held && !nil(p.up) && h('button', { class: 'btn', type: 'button', onclick: () => go('comps', p.id, null) }, '似たビルを探す'),
-      spo && h('button', { class: 'btn q', type: 'button', onclick: () => go('group', spo.id, null) }, 'スポンサーの' + spo.short + 'と比べる'),
+      spo && h('button', { class: 'btn q', type: 'button', onclick: () => go('group', spo.id, null) }, h('span', null, 'スポンサーの' + spo.short, h('wbr'), 'と比べる')),
       h('button', { class: 'btn q', type: 'button', onclick: () => { RK.ui.focus = { prop: p }; go('map', null, null); } }, '地図で見る'),
-      h('button', { class: 'btn q', type: 'button', onclick: () => go('reit', p.corp.id, null) }, p.corp.short + 'の保有物件')));
+      h('button', { class: 'btn q', type: 'button', onclick: () => go('reit', p.corp.id, null) }, h('span', null, p.corp.short, h('wbr'), 'の保有物件'))));
     b.appendChild(h('p', { class: 'note' }, '出典：' + p.corp.name + ' ' + p.corp.period + 'の決算短信・有価証券報告書・公式サイト（DB ' + RK.RAW.ver + '）。位置は町丁目の代表点で、番地の位置ではありません。'));
 
     layer.appendChild(propEl); syncLock();
@@ -1559,7 +2227,7 @@ RK.ui = (function () {
     closeFind();
     const input = h('input', { type: 'search', placeholder: 'ビル名・住所・エリア・銘柄', 'aria-label': '検索語', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: '40', enterkeyhint: 'search' });
     const out = h('div', { class: 'find-b' });
-    findEl = h('div', { class: 'find', role: 'dialog', 'aria-modal': 'true', 'aria-label': '検索' }, h('div', { class: 'find-h' }, icon('search'), input, h('button', { class: 'x', type: 'button', 'aria-label': '検索を閉じる', css: { margin: '0' }, onclick: closeFind }, icon('x'))), out);
+    findEl = h('div', { class: 'find', role: 'dialog', 'aria-modal': 'true', 'aria-label': '検索' }, h('div', { class: 'find-h' }, icon('search'), input, h('button', { class: 'x', type: 'button', 'aria-label': '検索を閉じる', onclick: closeFind }, icon('x'))), out);
     const pick = (p) => { closeFind(); if (onPick) onPick(p); else openProp(p); };
     function draw() {
       const q = RK.norm(input.value); out.replaceChildren();
@@ -1574,7 +2242,7 @@ RK.ui = (function () {
       const pool = onPick ? HELD.filter((p) => !nil(p.up)) : PROPS.concat(DPROPS);
       const ps = pool.filter((p) => p.key.includes(q)); ps.sort((a, b) => (RK.norm(b.n).startsWith(q) - RK.norm(a.n).startsWith(q)) || (b.av || b.bk || 0) - (a.av || a.bk || 0));
       /* 「GRESB」「ESG」などの語には、銘柄をGRESBで並べた一覧への近道を出す */
-      const gq = !onPick && q.length >= 2 && ['gresb', 'esg', 'グリンスタ', 'greenstar'].some((k) => q.includes(k) || k.startsWith(q));
+      const gq = !onPick && q.length >= 2 && ['gresb', 'esg'].some((k) => q.includes(k) || k.startsWith(q));
       if (gq) { out.appendChild(h('h3', null, '評価')); out.appendChild(h('div', { class: 'rows' }, h('button', { type: 'button', onclick: () => { closeFind(); go('reit', 'gresb', null); } }, h('span', { class: 'pn' }, 'GRESBの評価を' + CORPS.length + '銘柄で並べる'), h('span', { class: 'pv num' }, RK.GRESB.year + '年'), h('span', { class: 'pm' }, h('span', null, '星の数'), h('span', null, 'グリーンスター'), h('span', null, '開示評価'), h('span', null, '前年からの変化'))))); }
       if (ds.length) { out.appendChild(h('h3', null, 'デベロッパー')); out.appendChild(h('div', { class: 'rows' }, ds.map((d) => h('button', { type: 'button', onclick: () => { closeFind(); go('group', d.id, null); } }, h('span', { class: 'pn' }, d.name), h('span', { class: 'pv num' }, d.code), h('span', { class: 'pm' }, h('span', null, d.reit.short + 'のスポンサー'), h('span', null, '自社保有とグループREITを比べる')))))); }
       if (cs.length) { out.appendChild(h('h3', null, '銘柄')); out.appendChild(h('div', { class: 'rows' }, cs.map((c) => h('button', { type: 'button', onclick: () => { closeFind(); go('reit', c.id, null); } }, h('span', { class: 'pn' }, c.name), h('span', { class: 'pv num' }, c.code), h('span', { class: 'pm' }, h('span', null, c.type), h('span', null, 'スポンサー：' + c.sponsor)))))); }
@@ -1593,7 +2261,7 @@ RK.ui = (function () {
   /* ---------- 起動 ---------- */
   function boot() {
     for (const [nav, withIcon] of [[document.getElementById('tabs'), true], [document.getElementById('desk'), false]])
-      for (const [k, t, ic] of VIEWS) nav.appendChild(h('button', { type: 'button', 'data-v': k, onclick: () => go(k, null, null) }, withIcon && icon(ic), h('span', null, t)));
+    { for (const [k, t, ic] of VIEWS) nav.appendChild(h('button', { type: 'button', 'data-v': k, onclick: () => go(k, null, null) }, withIcon && icon(ic), h('span', null, t))); nav.appendChild(h('i', { class: 'ind', 'aria-hidden': 'true' })); }
     document.getElementById('brand').addEventListener('click', () => go('home', null, null));
     const sb = document.getElementById('sbtn'); sb.insertBefore(icon('search'), sb.firstChild); sb.addEventListener('click', () => openFind());
     document.addEventListener('keydown', (e) => { if (e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && !findEl) { e.preventDefault(); openFind(); } });
@@ -1602,12 +2270,13 @@ RK.ui = (function () {
     const meter = () => { tick = 0; const max = document.documentElement.scrollHeight - window.innerHeight; prog.style.setProperty('transform', 'scaleX(' + (max > 40 ? Math.min(1, window.scrollY / max) : 0).toFixed(4) + ')'); };
     window.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(meter); }, { passive: true });
     window.addEventListener('hashchange', route);
+    window.addEventListener('resize', navInd); pointerLight();
     route();
     const sp = document.getElementById('splash');
     const quick = matchMedia('(prefers-reduced-motion:reduce)').matches;
     setTimeout(() => { if (sp) { sp.classList.add('done'); setTimeout(() => sp.remove(), 460); } if (RK.ui.onReady) RK.ui.onReady(); RK.ui.ready = true; }, quick ? 200 : 1180);
   }
-  return { MET, tOf, ALL, WARDS, builders, st, go, href, openProp, openList, openFind, chips, seg, propRow, propList, posBar, stack, legend, boot, calm, focus: null, ready: false, onReady: null };
+  return { MET, tOf, ALL, WARDS, builders, st, go, href, openProp, openList, openFind, chips, seg, propRow, propList, posBar, donut, ring, duo, seen, count, fx, carry, land, boot, calm, focus: null, ready: false, onReady: null };
 })();
 </script>
 <script>'use strict';
@@ -1630,8 +2299,10 @@ RK.ui = (function () {
   function mini(kind) {
     const svg = s('svg', { class: 'qv', viewBox: '0 0 96 56', 'aria-hidden': 'true', focusable: 'false' });
     if (kind === 'reit') {
-      const top = CORPS.map((c) => AGG.get(c.id).av).sort((a, b) => b - a).slice(0, 6);
-      top.forEach((v, i) => svg.appendChild(s('rect', { x: 0, y: 2 + i * 9, width: Math.max(3, (v / top[0]) * 96), height: 5, rx: 2.5, fill: RK.ramp(1 - i * 0.14) })));
+      /* 28銘柄全体の立地の内訳（鑑定評価額ベース）を輪で描く。行き先の画面と同じ描き方 */
+      const m = RK.mix(HELD, (p) => p.ar, 6); let acc = 0;
+      m.forEach((v, i) => { if (v > 0.0005) { const a0 = acc + 0.006, a1 = acc + v - 0.006, P = (x, r) => (48 + r * Math.sin(x * 2 * Math.PI)).toFixed(2) + ' ' + (28 - r * Math.cos(x * 2 * Math.PI)).toFixed(2);
+        if (a1 > a0) svg.appendChild(s('path', { d: 'M' + P(a0, 22) + 'A22 22 0 ' + (a1 - a0 > 0.5 ? 1 : 0) + ' 1 ' + P(a1, 22), fill: 'none', stroke: RK.RING6[i], 'stroke-width': 9 })); } acc += v; });
     } else if (kind === 'area') {
       const vs = []; for (let a = 0; a < 6; a++) for (let b = 0; b < 5; b++) { const v = RK.vals(HELD.filter((p) => p.ar === a && p.ageB === b), (p) => p.rpt); vs.push(v.length >= 3 ? RK.quant(v, 0.5) : null); }
       const ok = vs.filter((v) => v !== null), lo = Math.min(...ok), hi = Math.max(...ok);
@@ -1653,7 +2324,8 @@ RK.ui = (function () {
   }
   B.home = function () {
     const G = RK.geo, cv = h('canvas', { 'aria-hidden': 'true' });
-    const hudPos = h('span', { class: 'num' }), hudCap = h('span', { class: 'hud-c' });
+    const hudPos = h('span', { class: 'num', 'aria-hidden': 'true' }), hudCap = h('span', { class: 'hud-c' }), hudBar = h('i', { 'aria-hidden': 'true' }), cnt = h('span', null, F.n(HELD.length) + '棟を、');
+    const hudGo = h('button', { class: 'hud-b', type: 'button', onclick: () => { U.focus = { preset: stops[ti][1] }; U.go('map'); } }, hudCap, h('span', { class: 'hud-g' }, '地図で見る', icon('chev')), hudBar);
     const Q = [
       ['reit', 'この銘柄は、どんなビルを持っている？', '古いビルや地方のビルが多くないか。含み益やGRESBの評価はどうか。' + CORPS.length + '銘柄を同じ物差しで並べます。', () => U.go('reit')],
       ['area', 'このエリアの賃料や坪単価は、いくらが相場？', 'エリアと築年数の掛け合わせで、賃料水準・評価単価・利回りを一覧にします。', () => U.go('area')],
@@ -1661,12 +2333,16 @@ RK.ui = (function () {
       ['group', 'デベロッパーは、良いビルを手元に残している？', '三菱地所や三井不動産など' + RK.DEVS.length + '社が自社で持つビルと、グループのJ-REITが持つビルを、立地・築年数・高さで比べます。', () => U.go('group')],
       ['map', 'あのビルやあの街を、数字で話したい。', '取引先の入るビルや話題のエリアを、名前で探すか地図から選びます。', () => U.go('map')],
     ];
+    /* 探す欄の文字：何を入れられるかを、実在の名前で順に見せる（動きを減らす設定では出さない） */
+    const ASK = 'ビル名・エリア・銘柄で探す', askT = h('span', null, ASK), top1 = HELD.slice().sort((a, b) => (b.av || 0) - (a.av || 0))[0];
+    const EX = [ASK, 'たとえば「' + top1.n + '」', 'たとえば「' + cityList[0].name + '」', 'たとえば「' + CORPS[0].short + '」', 'たとえば「GRESB」'];
+    let ei = 0, askTimer = 0;
     const hero = h('section', { class: 'hero' }, cv,
-      h('p', { class: 'hud', 'aria-hidden': 'true' }, hudPos, hudCap),
+      h('div', { class: 'hud' }, hudPos, hudGo),
       h('div', { class: 'hero-copy' }, h('div', { class: 'wrap' },
-        h('h1', null, h('span', { class: 'ln' }, h('span', null, 'J-REITのオフィスビル')), h('span', { class: 'ln' }, h('span', null, F.n(HELD.length) + '棟を、')), h('span', { class: 'ln' }, h('span', null, '一棟ずつ俯瞰する。'))),
+        h('h1', null, h('span', { class: 'ln' }, h('span', null, 'J-REITのオフィスビル')), h('span', { class: 'ln' }, cnt), h('span', { class: 'ln' }, h('span', null, '一棟ずつ俯瞰する。'))),
         h('p', { class: 'rise' }, CORPS.length + 'の投資法人が決算で開示した数字を、物件ごとにそろえました。灯りのひとつひとつが保有ビルで、大きさは鑑定評価額です。'),
-        h('button', { class: 'ask rise', type: 'button', onclick: () => U.openFind() }, icon('search'), h('span', null, 'ビル名・エリア・銘柄で探す')))));
+        h('button', { class: 'ask rise', type: 'button', 'aria-label': ASK, onclick: () => U.openFind() }, icon('search'), askT))));
     const el = h('div', { class: 'view' }, hero,
       h('div', { class: 'wrap' },
         h('section', { class: 'sec' }, head('知りたいことから始める'),
@@ -1678,16 +2354,31 @@ RK.ui = (function () {
     /* 俯瞰の巡回：東京から主要都市へ、ゆっくり視点を移す */
     const stops = [['東京都心', '東京都心', 1, C5], ['横浜', '横浜', 1.5, HELD.filter((p) => p.ci === '横浜市')], ['名古屋', '名古屋', 1.7, HELD.filter((p) => p.ci === '名古屋市')], ['大阪', '大阪', 1.6, HELD.filter((p) => p.ci === '大阪市')], ['福岡', '福岡', 1.8, HELD.filter((p) => p.ci === '福岡市')], ['札幌', '札幌', 1.8, HELD.filter((p) => p.ci === '札幌市')], ['仙台', '仙台', 1.8, HELD.filter((p) => p.ci === '仙台市')]];
     let ti = 0, timer = 0, seen = true;
-    const map = RK.MapView(cv, { ambient: true, onMove: (lng, lat) => { hudPos.textContent = lat.toFixed(3) + '°N  ' + lng.toFixed(3) + '°E'; } }); map.setData(HELD);
-    const fly = (i, ms) => {
-      const st = stops[i], pr = G.PRESET[st[1]], W = cv.clientWidth, H = cv.clientHeight, k = Math.max(520, Math.min(1500, W * 1.15)) * st[2];
-      map.to(pr[0] - (W >= 900 ? (W * 0.13) / k : 0), G.latOf(G.wy(pr[1]) + (H * 0.14) / k), k, ms);
-      hudCap.textContent = st[0] + '　' + F.n(st[3].length) + '棟　' + F.oku(RK.sum(st[3], (p) => p.av));
+    const map = RK.MapView(cv, { ambient: true, film: true, onMove: (lng, lat) => { hudPos.textContent = lat.toFixed(3) + '°N  ' + lng.toFixed(3) + '°E'; } }); map.setData(HELD);
+    /* 街から街へ：着いたらしばらく止まり（細い線が残り時間を示す）、次の街へ向かう。移動の時間は道のりで決まるので、間隔ではなく「着いてから」数える */
+    const DWELL = 4800; let dead = false, prep = 0;
+    const cap = (st) => { hudCap.textContent = st[0] + '　' + F.n(st[3].length) + '棟　' + F.oku(RK.sum(st[3], (p) => p.av)); hudGo.setAttribute('aria-label', st[0] + 'を地図で見る（' + F.n(st[3].length) + '棟、' + F.oku(RK.sum(st[3], (p) => p.av)) + '）'); };
+    /* 行き先（経度・緯度・倍率）。見出しに隠れない位置に街が来るよう、中心を少しずらす */
+    const aim = (i) => { const st = stops[i], pr = G.PRESET[st[1]], W = cv.clientWidth, H = cv.clientHeight, k = Math.max(520, Math.min(1500, W * 1.15)) * st[2]; return [pr[0] - (W >= 900 ? (W * 0.13) / k : 0), G.latOf(G.wy(pr[1]) + (H * 0.14) / k), k]; };
+    const fly = (i, first) => {
+      const st = stops[i], a = aim(i);
+      if (first || U.calm || !hudCap.animate) cap(st);
+      else {   /* 行き先の名前は、出発と同時にいったん沈めてから替える */
+        const an = hudCap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { cap(st); an.cancel(); hudCap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' }); };
+        hudBar.getAnimations().forEach((x) => x.cancel()); hudBar.animate([{ transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 420, easing: 'ease-out' });
+      }
+      map.to(a[0], a[1], a[2], true, arrive);
     };
+    /* 着いたら、とどまっているあいだに次の移動の下絵を用意しておく（移動中は貼るだけになり、なめらかに動く） */
+    const ahead = () => { if (dead || U.calm || !seen || document.hidden) return; const a = aim((ti + 1) % stops.length); map.prepare(a[0], a[1], a[2]); };
+    const arrive = () => { if (dead || U.calm) return; if (hudBar.animate) { hudBar.getAnimations().forEach((x) => x.cancel()); hudBar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: DWELL, easing: 'linear', fill: 'forwards' }); } timer = setTimeout(next, DWELL); prep = setTimeout(ahead, 500); };
+    const next = () => { if (dead) return; if (!seen || document.hidden) { timer = setTimeout(next, 1200); return; } const n = (ti + 1) % stops.length, a = aim(n); map.prepare(a[0], a[1], a[2], () => { if (dead) return; ti = n; fly(n, false); }); };
     const io = new IntersectionObserver((es) => { seen = es[0].isIntersecting; }); io.observe(hero);
-    const begin = () => { hero.classList.add('in'); fly(0, 3400); if (!U.calm) timer = setInterval(() => { if (seen && !document.hidden) { ti = (ti + 1) % stops.length; fly(ti, 3600); } }, 8200); };
-    setTimeout(() => { map.resize(); map.preset('全国', 0); if (U.ready) setTimeout(begin, 250); else U.onReady = () => setTimeout(begin, 200); }, 0);
-    return { el, destroy() { U.onReady = null; clearInterval(timer); io.disconnect(); map.destroy(); } };
+    const swap = () => { if (!seen || document.hidden || !askT.animate) return; ei = (ei + 1) % EX.length; const a = askT.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-7px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+      a.onfinish = () => { askT.textContent = EX[ei]; a.cancel(); askT.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); }; };
+    const begin = () => { hero.classList.add('in'); U.count(cnt, 1500); if (!U.calm) askTimer = setInterval(swap, 3400); fly(0, true); };
+    setTimeout(() => { map.resize(); map.preset('全国', 0); if (!U.calm) { const a = aim(0); map.prepare(a[0], a[1], a[2]); } if (U.ready) setTimeout(begin, 250); else U.onReady = () => setTimeout(begin, 200); }, 0);
+    return { el, destroy() { dead = true; U.onReady = null; clearTimeout(timer); clearTimeout(prep); clearInterval(askTimer); io.disconnect(); map.destroy(); } };
   };
 
   /* ═════════ 地図 ═════════ */
@@ -1770,7 +2461,7 @@ RK.ui = (function () {
       } else {
         const m = MET[metric], am = new Map();
         for (const w of U.WARDS) { const a = RK.vals(w.list, m.f); if (a.length >= 3) am.set(w.key, RK.ramp(U.tOf(m, RK.quant(a, 0.5)))); }
-        map.setColor((p) => { const t = U.tOf(m, m.f(p)); return t === null ? null : RK.ramp(t); }, am);
+        map.setColor((p) => { const t = U.tOf(m, m.f(p)); return t === null ? null : RK.ramp(Math.round(t * 40) / 40); }, am);
         RK.put(leg, h('b', null, m.long), h('div', { class: 'ramp' }, h('span', { class: 'num' }, m.fmt(m.lo)), h('i'), h('span', { class: 'num' }, m.fmt(m.hi))), h('p', null, '大きさ＝鑑定評価額　白抜き＝開示なし　区の色＝3棟以上の中央値'));
       }
     }
@@ -1778,6 +2469,7 @@ RK.ui = (function () {
       map.resize(); map.setRail(keep.rail); paint(); const f = U.focus; U.focus = null;
       if (f && f.prop) { map.to(f.prop.lng, f.prop.lat, 5200, 0); pickProp(f.prop); }
       else if (f && f.station) { keep.rail = true; railBtn.setAttribute('aria-pressed', 'true'); map.setRail(true); map.to(f.station.lng, f.station.lat, 6400, 0); pickSta(f.station); }
+      else if (f && f.preset && RK.geo.PRESET[f.preset]) { map.preset('全国', 0); map.preset(f.preset, 1500); }
       else if (f && f.ward) { map.preset('全国', 0); map.fit(f.ward.list, 0, 7000); pickWard(RK.geo.wardBy.get(f.ward.key) || null); }
       else if (corp) { map.preset('全国', 0); map.fit(list(), 1000, 6000); }
       else { map.preset('全国', 0); map.preset('東京都心', 1300); }
@@ -1813,8 +2505,8 @@ RK.ui = (function () {
       RK.put(box, 
         h('div', { class: 'mxwrap' }, h('table', { class: 'mx' },
           h('caption', { class: 'sr' }, m.long + '（' + m.su + '）のエリア×築年数の表'),
-          h('thead', null, h('tr', null, h('th', { class: 'r', scope: 'col' }, h('span', { class: 'sr' }, 'エリア')), ['築10年未満', '10–20年', '20–30年', '30–40年', '40年以上'].map((a) => h('th', { scope: 'col' }, a)), h('th', { scope: 'col' }, '全体'))),
-          h('tbody', null, data.map((d) => h('tr', null, h('th', { class: 'r', scope: 'row' }, d.r.name, h('small', null, F.n(d.r.list.length) + '棟')), d.cells.map((c, i) => td(c, d.r.name + '・築' + AGE_L[i], false)), td(d.all, d.r.name + '（全築年）', true)))))),
+          h('thead', null, h('tr', null, h('th', { class: 'r', scope: 'col' }, h('span', { class: 'sr' }, 'エリア')), [['築10年', '未満'], ['10–20', '年'], ['20–30', '年'], ['30–40', '年'], ['40年', '以上']].map(([a, b]) => h('th', { scope: 'col' }, h('span', { class: 'nb' }, a), h('span', { class: 'nb' }, b))), h('th', { scope: 'col' }, '全体'))),
+          h('tbody', null, data.map((d) => h('tr', null, h('th', { class: 'r', scope: 'row' }, d.r.name.split(/(?<=以外)(?=の)/).reduce((acc, x, i) => acc.concat(i ? [h('wbr'), x] : [x]), []), h('small', null, F.n(d.r.list.length) + '棟')), d.cells.map((c, i) => td(c, d.r.name + '・築' + AGE_L[i], false)), td(d.all, d.r.name + '（全築年）', true)))))),
         h('div', { class: 'ramp' }, h('span', null, '低い'), h('i'), h('span', null, '高い')), h('p', { class: 'note', css: { margin: '6px 0 0' } }, '単位は' + m.su + '。小さな数字は棟数で、3棟未満のマスは表示していません。'),
         h('p', { class: 'note' }, mk === 'rpt' ? '賃料水準は、半年間の賃貸事業収入を月・坪あたりに直した「実際の収入」です。共益費・駐車場・水道光熱費の収入を含むため、募集賃料や契約賃料とは一致しません。'
           : mk === 'up' ? '評価単価は、期末の鑑定評価額を賃貸可能面積（坪）で割った値です。区分所有や共有のビルは、分子と分母の範囲が法人の開示基準によって異なります。'
@@ -1832,135 +2524,106 @@ RK.ui = (function () {
   const RM = {
     av: ['資産規模', (a) => a.av, (v) => F.oku(v), 'オフィスの鑑定評価額の合計'],
     ugr: ['含み益率', (a) => a.ugr, (v) => F.spct(v, 1), '鑑定評価額÷帳簿価額−1。帳簿価額を物件別に開示しているビルで計算'],
-    c5: ['都心5区比率', (a) => a.c5, (v) => F.pct(v, 0), '鑑定評価額に占める千代田・中央・港・新宿・渋谷の割合'],
-    old: ['築30年以上の比率', (a) => a.old, (v) => F.pct(v, 0), '鑑定評価額に占める築30年以上のビルの割合'],
+    c5: ['都心5区比率', (a) => a.c5, (v) => F.pct(v, 0), '鑑定評価額に占める千代田・中央・港・新宿・渋谷の割合', 1],
+    old: ['築30年以上の比率', (a) => a.old, (v) => F.pct(v, 0), '鑑定評価額に占める築30年以上のビルの割合', 1],
     yn: ['NOI利回り', (a) => a.yn, (v) => F.pct(v, 2), '年換算NOIの合計÷鑑定評価額の合計。NOIを物件別に開示していない銘柄は空欄'],
-    occ: ['稼働率', (a) => a.occ, (v) => F.pct(v, 1), '賃貸可能面積で重みづけした期末稼働率'],
-    certV: ['環境認証の比率', (a) => (a.certK ? a.certV : null), (v) => F.pct(v, 0), '鑑定評価額に占める認証取得ビルの割合。認証を収録していない銘柄は空欄'],
+    occ: ['稼働率', (a) => a.occ, (v) => F.pct(v, 1), '賃貸可能面積で重みづけした期末稼働率', 1],
+    certV: ['環境認証の比率', (a) => (a.certK ? a.certV : null), (v) => F.pct(v, 0), '鑑定評価額に占める認証取得ビルの割合。認証を収録していない銘柄は空欄', 1],
     gresb: ['GRESB', (a, c) => c.gr.s, (v) => v + 'スター', ''],
-    pmS: ['スポンサー系PM', (a) => a.pmS, (v) => F.pct(v, 0), 'PM会社が判明したビルのうち、スポンサーグループの会社が管理する割合（棟数）'],
+    pmS: ['スポンサー系PM', (a) => a.pmS, (v) => F.pct(v, 0), 'PM会社が判明したビルのうち、スポンサーグループの会社が管理する割合（棟数）', 1],
   };
   B.reit = function (arg) { return arg && arg !== 'gresb' ? reitProfile(CORP_BY.get(arg)) : reitList(arg === 'gresb'); };
-  /* ═════ GRESB：図で読む（星＝形、グリーンスター＝続けた年の並び、開示評価＝目盛り、前年からの動き＝線と矢印） ═════ */
-  /* 一覧の並び：星の数が多い順。同じ星の中は、グリーンスターを続けた年が長い順 */
-  const gOrder = () => CORPS.map((c) => ({ c, v: c.gr.s })).sort((a, b) => (b.v || 0) - (a.v || 0) || (b.c.gr.gn || 0) - (a.c.gr.gn || 0) || (b.c.gr.dn || 0) - (a.c.gr.dn || 0) || a.c.i - b.c.i);
-  const YN = Math.max(10, ...G0.rows.map((o) => o.gn || 0)), Y1 = G0.year - YN + 1;      // 年の並びの長さ（最も長い連続年数に合わせる）
-  /* 図は読み上げから外すので、同じ内容を言葉でも持つ */
-  const gWord = (c) => { const g = c.gr, d = c.gd; return g.s ? g.s + 'スター、グリーンスター' + (g.gn ? g.gn + '年連続' : '取得') + '、開示評価' + (g.d || 'は記載なし') + '、' + (nil(d) ? '前年は未確認' : d === 0 ? '前年と同じ' : '前年の' + c.gp.s + 'スターから' + (d > 0 ? '上昇' : '低下')) : G0.year + '年評価の結果は未確認、' + G0.prev + '年評価は' + (c.gp.s ? c.gp.s + 'スター' : '未確認'); };
-  const gsDots = (o) => { const off = G0.year - o.y, n = o.gs ? Math.min(YN - off, o.gn || 1) : 0; return h('span', { class: 'gl-d' + (o.gs && !o.gn ? ' q' : ''), 'aria-hidden': 'true' }, Array.from({ length: YN }, (_, i) => h('i', { class: i >= YN - off - n && i < YN - off ? 'on' : null }))); };
-  const gsLine = (o) => h('span', { class: 'gl' }, gsDots(o), h('b', { class: 'num' }, o.gs ? (o.gn ? o.gn + '年' : '取得') : RK.ND));
+  /* ═════ GRESB：星の数と開示評価だけを見せる ═════
+     表示するのは「GRESBスター（1〜5、前年からの動き）」と「開示評価（A〜E）」の2つ。連続年数・表彰などは出さない */
+  const st5 = (v) => Math.max(0, Math.min(5, v | 0));
+  const G_UNK = '#5f636b', G_NONE = '#8a8f98';   /* 結果は未確認／出典に記載なし（灰色。金の濃淡は評価のある区分だけに使う） */
+  /* 一覧の並び：星の数が多い順。同じ星の中は、オフィスの鑑定評価額が大きい順（「資産規模」の並びと同じ） */
+  const gOrder = () => CORPS.map((c) => ({ c, v: st5(c.gr.s) || null })).sort((a, b) => (b.v || 0) - (a.v || 0) || (AGG.get(b.c.id).av || 0) - (AGG.get(a.c.id).av || 0) || a.c.i - b.c.i);
+  /* 図や記号は読み上げから外すので、同じ内容を言葉でも持つ */
+  const gWord = (c) => { const g = c.gr, d = c.gd; return g.s ? g.s + 'スター（' + (nil(d) ? '前年は未確認' : d === 0 ? '前年と同じ' : '前年の' + c.gp.s + 'スターから' + (d > 0 ? '上昇' : '低下')) + '）、開示評価' + (g.d || 'は出典に記載なし') : G0.year + '年評価の結果は未確認、' + G0.prev + '年評価は' + (c.gp.s ? c.gp.s + 'スター' : '未確認'); };
   const gBadge = (o) => h('span', { class: 'gd' + (o.d ? '' : ' no'), 'aria-hidden': 'true' }, o.d || '–');
   const gArrow = () => s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: 'M12 4v14m0 0l-5.500-5.500m5.500 5.500l5.500-5.500', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   const gDelta = (c) => { const d = c.gd; return !c.gr.s || d === 0 ? null : nil(d) ? h('span', { class: 'gv unk' }, '前年は未確認') : h('span', { class: 'gv ' + (d > 0 ? 'up' : 'dn') }, gArrow(), c.gp.s + '→' + c.gr.s); };
-
-  /* 全体像：夜のスカイライン。1銘柄＝1棟。灯りのともる階の数＝星の数、点線の階＝前年の位置、
-     地面から下にのびる緑＝グリーンスターを続けた年（1目盛り1年）、棟の幅＝オフィスの鑑定評価額。銘柄名は棟の下に縦書きで置く */
-  function gFigure(open) {
-    const av = (c) => AGG.get(c.id).av || 0, avMax = Math.max(...CORPS.map(av)), list = gOrder().map((r) => r.c);
-    const okN = CORPS.filter((c) => c.gr.s).length, moved = CORPS.filter((c) => c.gd).length, cnt = (v) => CORPS.filter((c) => c.gr.s === v).length;
-    const read = h('div', { class: 'gf-read', role: 'status' }), els = new Map(); let cur = null, plot;
-    const idle = () => { cur = null; els.forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-selected', 'false'); }); plot.classList.remove('sel'); plot.removeAttribute('aria-activedescendant');
-      RK.put(read, h('p', null, h('b', null, '灯りのともる階が、星の数。'), okN + '銘柄が結果を公表し、前年から星が動いたのは' + moved + '銘柄。ビルに触れると、その銘柄の内容が出ます。')); };
-    const show = (c) => { if (cur === c) return; cur = c; els.forEach((b, id) => { b.classList.toggle('on', id === c.id); b.setAttribute('aria-selected', String(id === c.id)); }); plot.classList.add('sel'); plot.setAttribute('aria-activedescendant', 'gf-' + c.id);
-      RK.put(read, h('b', { class: 'rn' }, c.short),
-        h('span', { class: 'gf-m' }, c.gr.s ? [RK.stars(c.gr.s, 'sm'), gsLine(c.gr), gBadge(c.gr), gDelta(c)] : [RK.stars(0, 'sm'), h('span', { class: 'gp' }, G0.year + '年は未確認', h('span', null, G0.prev + '年は'), c.gp.s ? RK.stars(c.gp.s, 'xs dim') : '未確認')]),
-        h('button', { class: 'btn q', type: 'button', onclick: () => open(c) }, 'くわしく見る')); };
-    const col = (c, i) => { const g = c.gr, n = st5(g.s), fl = gFloors(c, false);
-      const mk = c.gd ? h('b', { class: 'gf-mk ' + (c.gd > 0 ? 'up' : 'dn') }, gArrow()) : !n ? h('b', { class: 'gf-mk q' }, '?') : null;
-      const yr = n ? gYears(g, false) : null;
-      const b = h('span', { class: 'gf-c s' + n + (i && (list[i - 1].gr.s || 0) !== n ? ' g0' : ''), role: 'option', id: 'gf-' + c.id, 'aria-selected': 'false', 'aria-label': c.short + '、' + gWord(c), 'data-id': c.id, 'data-s': n, css: { '--z': Math.sqrt(av(c) / avMax), '--i': i, '--s': n } },
-        h('span', { class: 'gf-tw' }, fl, mk), h('span', { class: 'gf-rf' }, yr), h('span', { class: 'gf-nm' }, c.short));
-      els.set(c.id, b); return b; };
-    plot = h('div', { class: 'gf-plot', role: 'listbox', tabindex: '0', 'aria-orientation': 'horizontal', 'aria-label': CORPS.length + '銘柄のGRESB。左右の矢印キーで銘柄を選び、Enterで開きます', css: { '--yn': YN } },
-      h('div', { class: 'gf-ax', 'aria-hidden': 'true' },
-        [5, 4, 3, 2, 1].map((v) => h('span', { class: 'gf-h', css: { '--k': 5 - v } }, h('b', null, String(v), s('svg', { viewBox: '0 0 24 25', focusable: 'false' }, s('path', { d: RK.STAR, fill: 'currentColor' }))), h('small', null, cnt(v) + '銘柄'))),
-        h('span', { class: 'gf-ttl' }, h('b', null, 'GRESB'), G0.year + '年評価'),
-        [5, 10, 15, 20, 25].filter((n) => n <= YN).map((n) => h('span', { class: 'gf-y', css: { '--n': n } }, h('span', null, n + '年')))),
-      list.map(col));
-    /* 選び方：マウスは重ねると内容・押すと開く。指は触れる（なぞる）と内容・選ばれている棟にもう一度触れると開く。キーボードは左右で選び、Enterで開く */
-    const at = (x) => { let best = null, bd = 1e9; els.forEach((b, id) => { const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - x); if (d < bd) { bd = d; best = id; } }); return CORP_BY.get(best); };
-    let ptype = '', pre = null, x0 = 0, drag = false;
-    plot.addEventListener('pointerdown', (e) => { ptype = e.pointerType; pre = cur; x0 = e.clientX; drag = false; if (ptype !== 'mouse') show(at(e.clientX)); });
-    plot.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { show(at(e.clientX)); return; } if (Math.abs(e.clientX - x0) > 8) drag = true; if (drag) show(at(e.clientX)); });
-    plot.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== plot) idle(); });
-    plot.addEventListener('click', (e) => { const c = at(e.clientX), touch = ptype && ptype !== 'mouse'; ptype = ''; if (!touch || (!drag && pre === c)) open(c); });
-    plot.addEventListener('keydown', (e) => { const i = cur ? list.indexOf(cur) : -1, k = e.key;
-      const j = k === 'ArrowRight' || k === 'ArrowDown' ? Math.min(list.length - 1, i + 1) : k === 'ArrowLeft' || k === 'ArrowUp' ? Math.max(0, i - 1) : k === 'Home' ? 0 : k === 'End' ? list.length - 1 : -1;
-      if (j >= 0) { e.preventDefault(); show(list[j]); } else if ((k === 'Enter' || k === ' ') && cur) { e.preventDefault(); open(cur); } });
-    plot.addEventListener('focus', () => { if (!cur && plot.matches(':focus-visible')) show(list[0]); });
-    const key = (cls, t) => h('span', null, h('i', { class: cls }), t);
-    const el = h('figure', { class: 'gfig', 'aria-label': 'GRESB ' + G0.year + '年評価。' + CORPS.length + '銘柄を、星の数の高さのビルで並べた図' }, read, plot,
-      h('figcaption', { class: 'gf-cap' }, key('k1', '灯りのともる階＝星の数'), key('k2', '点線＝前年（' + G0.prev + '年評価）の位置'), key('k3', '下の緑＝グリーンスターを続けた年'), key('k4', '幅＝オフィスの鑑定評価額')));
-    idle(); return el;
+  const gCount = (v) => CORPS.filter((c) => st5(c.gr.s) === v).length;
+  /* 全体像：星の数の分布と、開示評価の分布を、2つの輪で並べる */
+  function gHero() {
+    const okN = CORPS.length - gCount(0), up = CORPS.filter((c) => c.gd > 0).length, dn = CORPS.filter((c) => c.gd < 0).length, T = [5, 4, 3, 2, 1];
+    const GR = ['A', 'B', 'C', 'D', 'E'], dc = (x) => CORPS.filter((c) => c.gr.s && c.gr.d === x).length, none = CORPS.filter((c) => c.gr.s && !c.gr.d).length, use = GR.filter((x) => dc(x) > 0);
+    const dL = use.map((x) => x + '評価').concat(none ? ['出典に記載なし'] : [], gCount(0) ? ['結果は未確認'] : []), dP = use.map(dc).concat(none ? [none] : [], gCount(0) ? [gCount(0)] : []), dC = use.map((x) => RK.RING5[GR.indexOf(x)]).concat(none ? [G_NONE] : [], gCount(0) ? [G_UNK] : []);
+    const all = '全' + CORPS.length + '銘柄', n = (v) => v + '銘柄';
+    return h('div', { class: 'ghero' },
+      h('p', { class: 'say' }, h('b', null, n(okN)), 'が' + G0.year + '年評価の結果を公表。最高位の5スターは', h('b', null, n(gCount(5))), '、前年から星が動いたのは', h('b', null, n(up + dn)), '（上がった' + up + '・下がった' + dn + '）です。'),
+      h('div', { class: 'two' },
+        h('div', null, h('h3', null, 'GRESBスター', h('small', null, '星の数の分布')), U.donut({ labels: T.map((v) => v + 'スター').concat(gCount(0) ? ['結果は未確認'] : []), parts: T.map(gCount).concat(gCount(0) ? [gCount(0)] : []), colors: RK.RING5.concat(G_UNK), fmt: n, center: { k: '結果を公表', v: n(okN), s: all } })),
+        h('div', null, h('h3', null, '開示評価', h('small', null, 'A〜Eの5段階')), U.donut({ labels: dL, parts: dP, colors: dC, fmt: n, center: { k: use.length ? use[0] + '評価' : '開示評価', v: n(use.length ? dc(use[0]) : 0), s: all } }))));
   }
+  /* 銘柄名の折り返し位置：語の切れ目（「・」のあと、「不動産」「オフィス」などの前）だけで折り返す。語の途中では切らない */
+  const NM_CUT = /(?<=・)|(?<=.)(?=不動産|オフィス|リアルティ|リアル(?=エステ)|エステート|エステイト|ファンド|マスター|リート|ハウス|エクセレント|アーバン|ワン$|ヒルズ|トラスト|都市開発|阪神$|証券)/;
+  const nmParts = (name) => name.split(NM_CUT).filter(Boolean).reduce((acc, x, i) => acc.concat(i ? [h('wbr'), x] : [x]), []);
   function reitList(asG) {
     let mk = asG ? 'gresb' : keep.reitMetric; const box = h('div'); keep.fromG = keep.toG = false;
     let ch;
     const pick = (k) => { mk = k; if (k !== 'gresb') keep.reitMetric = k; const a = k === 'gresb' ? 'gresb' : null; if (U.st.arg !== a) { U.st.arg = a; history.replaceState(null, '', U.href('reit', a)); } draw(true); };
-    const open = (c) => { keep.fromG = keep.toG = mk === 'gresb'; U.go('reit', c.id); };
+    const open = (c) => { keep.fromG = keep.toG = mk === 'gresb'; const o = els.get(c.id); if (o && !keep.toG) U.carry(o.btn.querySelector('.nm')); U.go('reit', c.id); };
     const el = h('div', { class: 'view' }, h('div', { class: 'wrap' }, h('section', { class: 'sec' },
       head(CORPS.length + '銘柄を同じ物差しで並べる', '銘柄を選ぶと、保有ビルの中身（立地・築年・含み益・費用・PM会社・環境への評価）が開きます。'),
       h('div', { class: 'ctl' }, ch = U.chips(Object.keys(RM).map((k) => [k, RM[k][0]]), mk, pick, '並べる物差し')), box)));
     ch.classList.add('wrapc');
     const fig = h('div'), rank = h('div', { class: 'rank' }), foot = h('p', { class: 'note' }), els = new Map();
-    for (const c of CORPS) { const o = { rk: h('span', { class: 'rk num' }), bar: h('i'), mark: h('u'), gx: h('span', { class: 'gx' }), val: h('span', { class: 'v num' }) }; o.btn = h('button', { type: 'button', onclick: () => open(c) }, o.rk, h('span', { class: 'nm' }, c.short), h('span', { class: 'tr' }, o.bar, o.mark), o.gx, o.val); els.set(c.id, o); }
+    for (const c of CORPS) { const o = { rk: h('span', { class: 'rk num' }), bar: h('i'), mark: h('u'), ring: U.ring(null, null), gx: h('span', { class: 'gx' }), val: h('span', { class: 'v num' }) }; o.btn = h('button', { type: 'button', onclick: () => open(c) }, o.rk, h('span', { class: 'nm' }, nmParts(c.short)), h('span', { class: 'tr' }, o.bar, o.mark), o.ring, o.gx, o.val); els.set(c.id, o); }
     RK.put(box, fig, rank, foot);
     function draw(move) {
-      const g = mk === 'gresb', [, f, fmt, note] = RM[mk];
+      const g = mk === 'gresb', [, f, fmt, note, pie] = RM[mk];
       const rows = g ? gOrder() : CORPS.map((c) => ({ c, v: f(AGG.get(c.id), c) })).sort((a, b) => (nil(b.v) ? -1e18 : b.v) - (nil(a.v) ? -1e18 : a.v));
       const max = g ? 5 : Math.max(...rows.map((r) => r.v || 0)), all = mk === 'av' || g ? null : f(ALL);
-      const from = new Map(); if (move) els.forEach((o, id) => from.set(id, o.btn.getBoundingClientRect().top));
+      const from = new Map(); if (move) els.forEach((o, id) => from.set(id, o.btn.getBoundingClientRect()));
+      rank.classList.toggle('pie', !!pie);   /* 割合の物差し＝輪のタイル、それ以外＝棒の行 */
       for (const t of rank.querySelectorAll('.tier')) t.remove();
-      if (g !== rank.classList.contains('g')) { rank.classList.toggle('g', g); RK.put(fig, g && gFigure(open)); }
-      if (g) rank.appendChild(h('div', { class: 'tier gh', 'aria-hidden': 'true' }, h('span', { class: 'nm' }, '銘柄'), h('span', { class: 'gx' }, h('span', null, '星の数'), h('span', null, 'グリーンスターを続けた年', h('small', { class: 'num' }, Y1 + '–' + G0.year)), h('span', null, '開示')), h('span', { class: 'v' }, '前年から')));
+      if (g !== rank.classList.contains('g')) { rank.classList.toggle('g', g); RK.put(fig, g && gHero()); }
+      let tb = rank, ti = 0;
       rows.forEach((r, i) => {
         const o = els.get(r.c.id), na = nil(r.v), gr = r.c.gr, gp = r.c.gp;
-        if (g && (i === 0 || rows[i - 1].v !== r.v)) rank.appendChild(h('div', { class: 'tier', role: 'heading', 'aria-level': '3' }, h('b', { class: na ? 'na' : null }, na ? '結果を確かめられなかった銘柄' : [h('span', null, String(r.v)), 'スター']), h('span', null, rows.filter((x) => x.v === r.v).length + '銘柄')));
+        /* GRESB：星の数ごとの段。左に大きな数字と星、右にその段の銘柄 */
+        if (g && (i === 0 || rows[i - 1].v !== r.v)) { const k = rows.filter((x) => x.v === r.v).length;
+          rank.appendChild(h('div', { class: 'tier' + (na ? ' na' : ''), 'data-s': String(st5(r.v)), css: { '--i': ti++ } },
+            h('div', { class: 'th', role: 'heading', 'aria-level': '3', 'aria-label': (na ? G0.year + '年評価の結果を確かめられなかった銘柄' : r.v + 'スター') + '、' + k + '銘柄' },
+              h('b', { class: 'tn', 'aria-hidden': 'true' }, na ? '–' : String(r.v)),
+              h('span', { class: 'tm', 'aria-hidden': 'true' }, h('span', { class: 'tl' }, na ? '結果は未確認' : 'スター'), !na && RK.stars(r.v, 'md'), h('span', { class: 'tc' }, k + '銘柄'))),
+            (tb = h('div', { class: 'tb' })))); }
         o.rk.textContent = na || g ? '' : String(i + 1); o.btn.classList.toggle('na', na);
         o.bar.style.setProperty('width', na ? '0%' : Math.max(0.5, (Math.max(0, r.v) / max) * 100) + '%');
         o.mark.hidden = nil(all); if (!nil(all)) o.mark.style.setProperty('left', Math.min(100, (all / max) * 100) + '%');
+        o.ring.set(pie && !na ? r.v : null, pie ? all : null);
         if (g) {
-          o.btn.setAttribute('aria-label', r.c.short + '、' + gWord(r.c)); o.btn.dataset.s = String(gr.s || 0);
-          RK.put(o.gx, RK.stars(gr.s, 'sm'), na ? h('span', { class: 'gp' }, G0.prev + '年は', gp.s ? RK.stars(gp.s, 'xs dim') : '未確認') : [gsLine(gr), gBadge(gr)], !na && gr.aw && h('span', { class: 'gaw', title: gr.aw }, 'セクターリーダー'));
-          RK.put(o.val, gDelta(r.c));
+          o.btn.setAttribute('aria-label', r.c.short + '、' + gWord(r.c)); o.btn.dataset.s = String(st5(gr.s));
+          RK.put(o.gx, na ? h('span', { class: 'gp' }, G0.prev + '年', h('span', { class: 'sr' }, '評価は'), gp.s ? [RK.stars(gp.s, 'xs dim'), h('span', { class: 'sr' }, gp.s + 'スター')] : '未確認') : gDelta(r.c));
+          RK.put(o.val, na ? null : gBadge(gr));
         } else { o.val.textContent = na ? '収録なし' : fmt(r.v); o.btn.removeAttribute('aria-label'); delete o.btn.dataset.s; o.gx.textContent = ''; }
-        rank.appendChild(o.btn);
+        (g ? tb : rank).appendChild(o.btn);
       });
-      if (move && !U.calm) els.forEach((o, id) => { const d = from.get(id) - o.btn.getBoundingClientRect().top; if (d) o.btn.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
-      foot.textContent = g ? 'GRESBリアルエステイト評価（' + G0.year + '年、10月公表）。星は総合スコアの世界順位による5段階で、5スターが上位20%です。対象は投資法人のポートフォリオ全体（オフィス以外を含む）で、ほかの物差し（オフィスのみ）とは範囲が違います。グリーンスターは、体制と実績の両面で一定の得点を得た参加者に付きます。点数は各社とも公表していません。印のない銘柄は、前年（' + G0.prev + '年評価）と同じ星の数です。各投資法人の適時開示・公式サイトによります（' + F.ymd(G0.asof) + '時点）。'
-        : note + '。' + (nil(all) ? '' : '細い縦線は' + CORPS.length + '銘柄全体の値（' + fmt(all) + '）です。') + '数字はオフィス物件だけで計算しています。決算期は銘柄により' + span + 'と異なります。';
+      if (move && !U.calm) els.forEach((o, id) => { const r0 = from.get(id), r1 = o.btn.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; if (dx || dy) o.btn.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+      foot.textContent = g ? 'GRESBリアルエステイト評価（' + G0.year + '年、10月公表）。星は総合スコアの世界順位による5段階で、5スターが上位20%です。丸の中の文字は開示評価で、ESG情報の開示の充実度をA〜Eの5段階で示します（「–」は出典に記載なし）。矢印は前年（' + G0.prev + '年評価）からの星の動きで、印のない銘柄は前年と同じです。同じ星の中は、オフィスの鑑定評価額が大きい順に並べています。対象は投資法人のポートフォリオ全体（オフィス以外を含む）で、ほかの物差し（オフィスのみ）とは範囲が違います。点数は各社とも公表していません。各投資法人の適時開示・公式サイトによります（' + F.ymd(G0.asof) + '時点）。'
+        : note + '。' + (nil(all) ? '' : (pie ? '輪の外側の白い印は' : '細い縦線は') + CORPS.length + '銘柄全体の値（' + fmt(all) + '）です。') + '数字はオフィス物件だけで計算しています。決算期は銘柄により' + span + 'と異なります。';
     }
     draw(); return { el };
   }
   /* 棟の階（一覧の図と、銘柄ごとの1枚で共通）。灯り＝今年の星、点線＝前年の位置。full のときは、灯りのない階も5階まで薄く描く */
-  const st5 = (v) => Math.max(0, Math.min(5, v | 0));
-  const gFloors = (c, full) => { const n = st5(c.gr.s), p = st5(c.gp.s), top = n ? (c.gd < 0 ? p : n) : p, fl = [];
-    for (let f = 1; f <= (full ? 5 : top); f++) fl.push(h('i', { class: f <= n ? (c.gd > 0 && f > p ? 'on nw' : 'on') : f > top ? 'off' : n ? 'lo' : 'pv', css: { '--f': f } }));
-    return fl; };
-  const gYears = (o, hollow) => (o.gs ? (o.gn ? Array.from({ length: Math.min(YN, o.gn) }, (_, j) => h('i', { class: hollow ? 'q' : null, css: { '--j': j } })) : h('i', { class: 'q', css: { '--j': 0 } })) : null);
-  /* 28銘柄の中の位置：一覧の図と同じ並びの小さなスカイライン。この銘柄だけを灯す */
-  const gMini = (c) => h('span', { class: 'gmini', 'aria-hidden': 'true' }, gOrder().map((r) => h('i', { class: (r.c === c ? 'on' : (r.c.gr.s || 0) === (c.gr.s || 0) ? 'sm' : '') + (r.c.gr.s ? '' : ' un') || null, css: { '--s': st5(r.c.gr.s || r.c.gp.s) || 1 } })));
-  /* 銘柄ごとのGRESB：この銘柄の1棟を左に立て、地面より上に星の数、下にグリーンスターを続けた年を置く */
+  /* 銘柄ごとのGRESB：輪（28銘柄の星の分布。この銘柄の段だけを灯す）の中に星の数。右に前年との比較、下に開示評価の目盛り */
   function gresbBlock(c) {
-    const g = c.gr, p = c.gp, d = c.gd, src = g.doc ? g : p, o = g.s ? g : p, suf = g.s ? '' : '（' + G0.prev + '年）';
+    const g = c.gr, p = c.gp, d = c.gd, src = g.doc ? g : p, o = g.s ? g : p, n = st5(g.s), T = [5, 4, 3, 2, 1, 0], same = gCount(n);
+    const seal = U.donut({ labels: T.map(String), parts: T.map(gCount), colors: T.map((v) => (v === n ? (n ? '#ecd5a4' : G_NONE) : '#26282d')), center: { k: '', v: n ? String(n) : '–', s: n ? 'スター' : '未確認' }, bare: true });
     const scale = h('span', { class: 'gsc', 'aria-hidden': 'true' }, ['E', 'D', 'C', 'B', 'A'].map((x) => h('i', { class: o.d === x ? 'on' : null }, x)));
-    const same = CORPS.filter((x) => (x.gr.s || 0) === (g.s || 0)).length;
     return h('div', { class: 'gblk' }, h('h3', null, 'GRESB', h('small', null, '投資法人全体への評価')),
-      h('div', { class: 'gcard', role: 'group', 'aria-label': c.name + 'のGRESB。' + gWord(c) + (g.aw ? '、' + g.aw : ''), css: { '--yn': YN } },
-        h('div', { class: 'gc-sky gf-tw', 'aria-hidden': 'true' }, gFloors(c, true)),
+      h('div', { class: 'gcard', role: 'group', 'aria-label': c.name + 'のGRESB。' + gWord(c) },
+        h('div', { class: 'gseal' + (n ? '' : ' na') }, seal),
         h('div', { class: 'gc-top' },
-          h('small', null, G0.year + '年評価', g.sk && h('span', { class: 'tag g' }, g.sk)),
-          h('div', { class: 'gc-n' }, g.s ? [h('b', null, String(g.s)), h('span', { class: 'u' }, 'スター')] : h('span', { class: 'u na' }, '未確認'), RK.stars(g.s, 'lg')),
-          h('div', { class: 'gc-p' }, h('span', { class: 'gc-k' }, G0.prev + '年評価'), h('span', null, p.s ? p.s + 'スター' : '星の数は未確認'),
-            !g.s || nil(d) ? null : d === 0 ? h('span', { class: 'gc-s' }, '変わらず') : h('span', { class: 'gv ' + (d > 0 ? 'up' : 'dn') }, gArrow(), Math.abs(d) + 'つ' + (d > 0 ? '上がった' : '下がった')))),
-        h('div', { class: 'gc-wat gf-rf', 'aria-hidden': 'true' }, gYears(o, !g.s)),
-        h('div', { class: 'gc-low' },
-          h('div', { class: 'gc-i' }, h('span', { class: 'gc-k' }, 'グリーンスター' + suf), h('span', { class: 'gc-b gn' }, o.gs ? (o.gn ? [h('b', { class: 'num' }, String(o.gn)), '年連続'] : '取得（年数の記載なし）') : '未確認')),
-          h('div', { class: 'gc-i' }, h('span', { class: 'gc-k' }, '開示評価' + suf), h('span', { class: 'gc-b' }, scale, h('span', null, o.d ? (o.dn ? o.dn + '年連続' : '') : '出典に記載なし')))),
-        h('div', { class: 'gc-pos' }, gMini(c), h('span', null, CORPS.length + '銘柄のうち、' + (g.s ? g.s + 'スターは' : G0.year + '年評価の結果を確かめられなかったのは') + same + '銘柄')),
-        g.aw && h('div', { class: 'gc-aw' }, h('span', { class: 'gc-k' }, '表彰'), h('span', null, g.aw))),
+          h('small', null, G0.year + '年評価'),
+          RK.stars(g.s, 'lg'),
+          h('p', { class: 'gc-p' }, h('span', null, G0.prev + '年評価は' + (p.s ? p.s + 'スター' : '未確認')), !g.s || nil(d) ? null : d === 0 ? h('span', { class: 'gc-s' }, '変わらず') : h('span', { class: 'gv ' + (d > 0 ? 'up' : 'dn') }, gArrow(), Math.abs(d) + 'つ' + (d > 0 ? '上がった' : '下がった'))),
+          h('p', { class: 'gc-pos' }, CORPS.length + '銘柄のうち、' + (n ? n + 'スターは' : '結果を確かめられなかったのは') + same + '銘柄')),
+        h('div', { class: 'gc-d' }, h('span', { class: 'gc-k' }, '開示評価' + (g.s ? '' : '（' + G0.prev + '年）')), scale, h('span', { class: 'gc-s' }, o.d ? o.d + '評価' : '出典に記載なし'))),
       !g.s && h('p', { class: 'warn' }, G0.year + '年評価の結果は、公表を確かめられていません（' + F.ymd(G0.asof) + '時点）。適時開示・決算資料・公式サイトのいずれにも、GRESBの記載がありませんでした。'),
-      h('p', { class: 'note' }, '左の図は、灯りのともる階が星の数、地面から下の緑がグリーンスターを続けた年（1目盛り1年）です。オフィス以外も含むポートフォリオ全体への評価で、星は総合スコアの世界順位による5段階です。点数は公表されていません。' + (g.st === 2 ? 'この銘柄は出典に評価年の明記がなく、連続年数の進み方から' + G0.year + '年評価と判定しています。' : '')),
+      h('p', { class: 'note' }, '輪は' + CORPS.length + '銘柄の星の数の分布で、明るい部分がこの銘柄の段です。GRESBはオフィス以外も含むポートフォリオ全体への評価で、星は総合スコアの世界順位による5段階、開示評価はESG情報の開示の充実度（A〜E）です。点数は公表されていません。' + (g.st === 2 ? 'この銘柄は出典に評価年の明記がなく、連続年数の進み方から' + G0.year + '年評価と判定しています。' : '')),
       src.doc && h('p', { class: 'note src' }, (src === g ? '出典：' : G0.prev + '年評価の出典：') + src.doc + '（' + src.kind + (src.dt ? '、' + F.ymd(src.dt) : '') + '）', RK.ext(src.url, '資料を開く')),
       h('div', { class: 'acts' }, h('button', { class: 'btn q', type: 'button', onclick: () => U.go('reit', 'gresb') }, CORPS.length + '銘柄のGRESBを並べて見る')));
   }
@@ -1968,7 +2631,7 @@ RK.ui = (function () {
     const list = byCorp.get(c.id), a = AGG.get(c.id);
     const mA = RK.mix(list, (p) => p.ar, 6), mAll = RK.mix(HELD, (p) => p.ar, 6), mG = RK.mix(list, (p) => p.ageB, 5), mGall = RK.mix(HELD, (p) => p.ageB, 5), mS = RK.mix(list, (p) => p.sizeB, 4), mSall = RK.mix(HELD, (p) => p.sizeB, 4);
     const vs = (x, y, d) => (nil(x) || nil(y) ? '' : Math.abs(x - y) < d ? '全体並み' : x > y ? '全体より高い' : '全体より低い');
-    const kv = (k, v, sub) => h('div', null, h('dt', null, k), h('dd', null, v), sub && h('p', null, sub));
+    const kv = (k, v, sub, share, ref) => h('div', { class: nil(share) ? null : 'has-rg' }, h('dt', null, k), h('dd', null, v), sub && h('p', null, sub), !nil(share) && U.seen(U.ring(share, ref)));
     const top = list.slice().sort((x, y) => (y.av || 0) - (x.av || 0));
     const top5 = RK.sum(top.slice(0, 5), (p) => p.av) / (a.av || 1);
     /* PM会社 */
@@ -1990,38 +2653,37 @@ RK.ui = (function () {
     const el = h('div', { class: 'view' }, h('div', { class: 'wrap' },
       h('section', { class: 'sec' },
         h('button', { class: 'back', type: 'button', onclick: () => U.go('reit', keep.fromG ? 'gresb' : null) }, icon('back'), '銘柄の一覧へ'),
-        h('h2', null, c.name.split('投資法人').reduce((acc, t, i) => acc.concat(i ? [h('span', { class: 'nb' }, '投資法人'), t] : [t]), [])), h('p', { class: 'lead' }, '証券コード ' + c.code + '｜' + c.type + '｜スポンサー：' + c.sponsor),
+        U.land(h('h2', null, c.name.split('投資法人').reduce((acc, t, i) => acc.concat(i ? [h('span', { class: 'nb' }, '投資法人'), t] : [t]), []))), h('p', { class: 'lead' }, '証券コード ' + c.code + '｜' + c.type + '｜スポンサー：' + c.sponsor),
         h('p', { class: 'say' }, 'オフィスは', h('b', null, F.n(a.n) + '棟・' + F.oku(a.av)), '。鑑定評価額の', h('b', null, F.pct(a.c5, 0)), 1 - a.tk < 0.005 ? 'が都心5区で、すべて東京圏にあります。築30年以上は' : ['が都心5区、', h('b', null, F.pct(1 - a.tk, 0)), 'が東京圏の外にあります。築30年以上は'], h('b', null, F.pct(a.old, 0)), '、含み益率は', h('b', null, F.spct(a.ugr, 1)), 'です。'),
         h('dl', { class: 'kv' },
           kv('含み益率', F.spct(a.ugr, 1), '全体 ' + F.spct(ALL.ugr, 1)), kv('NOI利回り', nil(a.yn) ? RK.ND : F.pct(a.yn, 2), nil(a.yn) ? 'NOIの物件別開示なし' : '全体 ' + F.pct(ALL.yn, 2) + '（' + a.ynN + '棟で算定）'),
-          kv('稼働率', F.pct(a.occ, 1), '全体 ' + F.pct(ALL.occ, 1)), kv('粗利回り', nil(a.yg) ? RK.ND : F.pct(a.yg, 2), nil(a.yg) ? '収入の物件別開示なし' : '全体 ' + F.pct(ALL.yg, 2)),
-          kv('1棟あたりの鑑定評価額', F.oku(a.avg), '全体 ' + F.oku(ALL.avg)), kv('上位5棟への集中', F.pct(top5, 0), '鑑定評価額に占める割合')),
+          kv('稼働率', F.pct(a.occ, 1), '全体 ' + F.pct(ALL.occ, 1), a.occ, ALL.occ), kv('粗利回り', nil(a.yg) ? RK.ND : F.pct(a.yg, 2), nil(a.yg) ? '収入の物件別開示なし' : '全体 ' + F.pct(ALL.yg, 2)),
+          kv('1棟あたりの鑑定評価額', F.oku(a.avg), '全体 ' + F.oku(ALL.avg)), kv('上位5棟への集中', F.pct(top5, 0), '鑑定評価額ベース', top5)),
         h('p', { class: 'note' }, '収録決算期：' + c.period + '（期末 ' + c.end.replace(/-/g, '/') + '）。利回りと含み益は期末の鑑定評価額が基準です。')),
-      h('section', { class: 'sec' }, head('どこに、どんなビルを持っているか', '上の帯がこの銘柄、下の細い帯が' + CORPS.length + '銘柄全体です（鑑定評価額ベース）。'),
-        h('div', { class: 'two' },
-          h('div', null, h('h3', null, '立地'), U.stack(mA, RK.ORD6), U.stack(mAll, RK.ORD6, true), U.legend(AREAS, mA, RK.ORD6)),
-          h('div', null, h('h3', null, '築年数'), U.stack(mG, RK.ORD5), U.stack(mGall, RK.ORD5, true), U.legend(AGE_L, mG, RK.ORD5)),
-          h('div', null, h('h3', null, 'ビルの規模（賃貸可能面積）'), U.stack(mS, RK.ORD5), U.stack(mSall, RK.ORD5, true), U.legend(SIZE_L, mS, RK.ORD5)),
-          h('div', null, h('h3', null, '鑑定評価額の大きいビル'), h('div', { class: 'rows' }, top.slice(0, 5).map((p) => U.propRow(p, 'av'))))),
+      h('section', { class: 'sec' }, head('どこに、どんなビルを持っているか', '外側の輪がこの銘柄、内側の細い輪が' + CORPS.length + '銘柄全体です（鑑定評価額ベース）。輪や凡例に触れると、その区分の割合が中央に出ます。'),
+        h('div', { class: 'three' },
+          h('div', null, h('h3', null, '立地'), U.donut({ labels: AREAS, parts: mA, colors: RK.RING6, ref: mAll, cols: ['この銘柄', '全体'] })),
+          h('div', null, h('h3', null, '築年数'), U.donut({ labels: AGE_L, parts: mG, colors: RK.RING5, ref: mGall, cols: ['この銘柄', '全体'] })),
+          h('div', null, h('h3', null, 'ビルの規模', h('small', null, '賃貸可能面積')), U.donut({ labels: SIZE_L, parts: mS, colors: RK.RING5, ref: mSall, cols: ['この銘柄', '全体'] }))),
         h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: () => U.go('map', c.id) }, '保有ビルを地図で見る'), RK.DEV_OF.has(c.id) && h('button', { class: 'btn q', type: 'button', onclick: () => U.go('group', RK.DEV_OF.get(c.id).id) }, 'スポンサーの' + RK.DEV_OF.get(c.id).short + 'の自社保有と比べる'))),
       h('section', { class: 'sec' }, head('だれが管理し、いくら掛かっているか'),
         h('div', { class: 'two' },
           h('div', null, h('h3', null, 'PM会社'),
-            a.pmK ? [U.stack([a.pmS, 1 - a.pmS], [RK.CAT[0], RK.CAT[1]]), U.legend(['スポンサー系', '第三者'], [a.pmS, 1 - a.pmS], [RK.CAT[0], RK.CAT[1]]),
+            a.pmK ? [U.donut({ labels: ['スポンサー系', '第三者'], parts: [a.pmS, 1 - a.pmS], colors: [RK.CAT[0], RK.CAT[1]], ref: [ALL.pmS, 1 - ALL.pmS], cols: ['この銘柄', '全体'], center: { k: 'スポンサー系', v: F.pct(a.pmS, 0), s: '全体 ' + F.pct(ALL.pmS, 0) } }),
               h('dl', { class: 'dl pm' }, pms.slice(0, 6).map(([n, o]) => [h('dt', null, n), h('dd', null, o.n + '棟・' + (o.s === 'S' ? 'スポンサー系' : '第三者'))])),
-              h('p', { class: 'note' }, '有価証券報告書の個別物件表に記載された管理会社です（' + a.pmK + '棟で判明）。全体のスポンサー系比率は' + F.pct(ALL.pmS, 0) + '。')]
+              h('p', { class: 'note' }, '有価証券報告書の個別物件表に記載された管理会社です（' + a.pmK + '棟で判明。割合は棟数）。')]
               : h('p', { class: 'note' }, 'この銘柄のPM会社は、物件別には収録されていません。')),
-          h('div', null, h('h3', null, '費用のかかり方', h('small', { css: { 'font-family': 'var(--sans)', 'font-weight': '400', 'font-size': '12px', color: 'var(--mut)', 'margin-left': '8px' } }, '賃貸可能面積1㎡・年あたり')),
-            ccT > 0 ? [h('div', { css: { width: (ccT / cMax) * 100 + '%' } }, U.stack(cc.map((v) => (v || 0) / ccT), RK.CAT)), h('div', { css: { width: (caT / cMax) * 100 + '%' } }, U.stack(ca.map((v) => (v || 0) / caT), RK.CAT, true)),
-              U.legend(CK.map((x) => x[0]), cc, RK.CAT, (v) => (nil(v) ? '開示なし' : F.yen(v))),
-              h('p', { class: 'note' }, '各費目はビルごとの値の中央値で、帯の長さは5費目の合計（この銘柄 ' + F.yen(ccT) + '、全体 ' + F.yen(caT) + '）。減価償却費は含みません。費目の定義は法人により異なるため、優劣ではなく目安として読んでください。')]
+          h('div', null, h('h3', null, '費用のかかり方', h('small', null, '賃貸可能面積1㎡・年あたり')),
+            ccT > 0 ? [U.donut({ labels: CK.map((x) => x[0]), parts: cc, colors: RK.CAT, ref: ca, cols: ['この銘柄', '全体'], fmt: (v) => (nil(v) ? '開示なし' : F.yen(v)), center: { k: '5費目の合計', v: F.yen(ccT), s: '全体 ' + F.yen(caT) }, total: [F.yen(ccT), F.yen(caT)], wide: true }),
+              h('p', { class: 'note' }, '各費目はビルごとの値の中央値で、輪はその内訳です（外側がこの銘柄、内側が全体）。減価償却費は含みません。費目の定義は法人により異なるため、優劣ではなく目安として読んでください。')]
               : h('p', { class: 'note' }, 'この銘柄は、費用の内訳を物件別には開示していません。')))),
       gsec = h('section', { class: 'sec' }, head('環境への取り組みは、どう評価されているか', 'ビルごとの環境認証と、投資法人全体に対するGRESBの評価を並べます。'),
         h('div', { class: 'two' },
           h('div', null, h('h3', null, '環境認証', h('small', null, 'ビルごと')),
-            a.certK ? [h('dl', { class: 'dl' }, [h('dt', null, '認証のあるビル'), h('dd', null, a.certK + '棟（棟数の' + F.pct(a.certN, 0) + '、鑑定評価額の' + F.pct(a.certV, 0) + '）')],
+            a.certK ? [h('div', { class: 'cring' }, U.seen(U.ring(a.certV, ALL.certV)), h('p', null, h('span', null, '認証のあるビル（鑑定評価額に占める割合）'), h('b', { class: 'num' }, F.pct(a.certV, 0)), h('small', null, a.certK + '棟・棟数では' + F.pct(a.certN, 0) + '｜全体 ' + F.pct(ALL.certV, 0)))),
+              h('dl', { class: 'dl' },
               certRows, zebN ? [h('dt', null, 'ZEB評価のあるビル'), h('dd', null, zebN + '棟')] : null),
-              h('p', { class: 'note' }, '全体では鑑定評価額の' + F.pct(ALL.certV, 0) + 'が認証取得ビルです（認証を収録していない銘柄を含む）。')]
+              h('p', { class: 'note' }, '輪の外側の白い印は' + CORPS.length + '銘柄全体の値です（認証を収録していない銘柄を含む）。')]
               : h('p', { class: 'note' }, 'この銘柄の環境認証は、本データベースに収録されていません（取得していないという意味ではありません）。')),
           gresbBlock(c))),
       h('section', { class: 'sec' }, head('保有ビルの一覧', F.n(list.length) + '棟。行を選ぶと、ビルごとの数字が開きます。'),
@@ -2059,14 +2721,15 @@ RK.ui = (function () {
     const key = (cls, t) => h('span', { class: 'own ' + cls }, t);
     const rows = [
       ['収録している棟数', a.n, b.n, (v) => F.n(v) + '棟'], ['帳簿価額の合計', a.bk, b.bk, F.oku], ['1棟あたりの帳簿価額（中央値）', a.bkMed, b.bkMed, F.oku],
-      ['都心5区にある割合', a.c5, b.c5, pct0, 1], ['築年数（中央値）', a.age, b.age, yrs], ['築30年以上の割合', a.old, b.old, pct0, 1],
-      ['地上階数（中央値）', a.fl, b.fl, fls], ['地上20階以上の割合', a.tall, b.tall, pct0, 1], ['含み益率（範囲が異なる参考値）', d.ugr, ra.ugr, (v) => F.spct(v, 0)],
+      ['築年数（中央値）', a.age, b.age, yrs], ['地上階数（中央値）', a.fl, b.fl, fls], ['含み益率（範囲が異なる参考値）', d.ugr, ra.ugr, (v) => F.spct(v, 0)],
     ];
+    /* 割合の3項目は、2つの輪を重ねて比べる（外側＝デベロッパー、内側＝REIT） */
+    const shares = [['都心5区にある割合', a.c5, b.c5], ['築30年以上の割合', a.old, b.old], ['地上20階以上の割合', a.tall, b.tall]];
+    const duos = h('div', { class: 'duos' }, shares.map(([k, x, y]) => h('div', { class: 'du' }, U.duo(x, y, DEVC, REITC), h('div', null, h('h3', null, k), h('p', null, key('d', d.short), h('b', { class: 'num' }, nil(x) ? RK.ND : pct0(x))), h('p', null, key('r', c.short), h('b', { class: 'num' }, nil(y) ? RK.ND : pct0(y)))))));
     const w = (v, m) => (nil(v) ? '0%' : Math.max(1.5, Math.min(100, (Math.max(0, v) / m) * 100)) + '%');
     const mirror = h('div', { class: 'mirror' }, h('div', { class: 'mr-h' }, key('d', d.short + 'の自社保有'), key('r', c.short)),
       rows.map(([k, x, y, f, max], i) => { const m = max || Math.max(x || 0, y || 0) || 1; return h('div', { class: 'mr', css: { '--d': i * 60 + 'ms' } }, h('span', { class: 'mk' }, k), h('b', { class: 'ml num' }, nil(x) ? RK.ND : f(x)), h('span', { class: 'mb l' }, h('i', { css: { width: w(x, m) } })), h('span', { class: 'mb r' }, h('i', { css: { width: w(y, m) } })), h('b', { class: 'mv num' }, nil(y) ? RK.ND : f(y))); }));
-    const dist = (title, labels, ma, mb, colors) => h('div', null, h('h3', null, title), h('p', { class: 'sl' }, key('d', d.short)), U.stack(ma, colors), h('p', { class: 'sl' }, key('r', c.short)), U.stack(mb, colors),
-      U.legend(labels, ma.map((v, i) => [v, mb[i]]), colors, (v) => F.pct(v[0], 0) + '｜' + F.pct(v[1], 0)));
+    const dist = (title, labels, ma, mb, colors) => h('div', null, h('h3', null, title), U.donut({ labels, parts: ma, colors, ref: mb, cols: [d.short, c.short], heads: [key('d', '外側'), key('r', '内側')], refShort: '内側', twin: true }));
     const byBk = (l) => l.slice().sort((x, y) => (y.bk || 0) - (x.bk || 0));
     const shared = L.filter((p) => p.same.length);
     const el = h('div', { class: 'view' }, h('div', { class: 'wrap' },
@@ -2079,10 +2742,11 @@ RK.ui = (function () {
           h('div', { class: 'gmap-z' }, h('button', { type: 'button', onclick: () => fitCore(900) }, '都心'), h('button', { type: 'button', onclick: () => fitAll(900) }, '全体'), h('button', { type: 'button', 'aria-label': '拡大', onclick: () => map.zoom(1.7) }, '+'), h('button', { type: 'button', 'aria-label': '縮小', onclick: () => map.zoom(1 / 1.7) }, '−'))),
         h('p', { class: 'note' }, '地図は2本の指で動かし、ピンチで拡大・縮小できます（PCはドラッグと、Ctrl＋スクロール）。四角い印は駅で、選ぶと最寄りのビルの数が出ます。'),
         h('p', { class: 'note' }, 'デベロッパー側は、有価証券報告書が「主要な設備」として個別に開示したビルだけです（全保有物件ではなく、大型のビルに偏ります）。REIT側は保有するオフィスの全件です。')),
-      h('section', { class: 'sec' }, head('同じ物差しで比べる', '割合はすべて棟数で数えています。帯の長さは、左右の大きいほうを基準にしています。'), mirror,
+      h('section', { class: 'sec' }, head('同じ物差しで比べる', '割合は輪で、量と中央値は帯で比べます。割合はすべて棟数で数え、帯の長さは左右の大きいほうを基準にしています。'),
+        h('p', { class: 'duo-k' }, h('span', null, '外側の輪 ', key('d', d.short + 'の自社保有')), h('span', null, '内側の輪 ', key('r', c.short))), duos, mirror,
         h('p', { class: 'note' }, '帳簿価額は取得時の価格から償却を引いた会計上の値で、古くから持つビルほど低く出ます。含み益率は、' + d.short + 'が会社全体の賃貸等不動産（オフィス以外や海外を含む）の時価注記、' + c.short + 'がオフィスの鑑定評価額によるもので、範囲が違うため目安としてご覧ください。' + d.short + 'は' + d.period + '、' + c.short + 'は' + c.period + 'の値です。')),
-      h('section', { class: 'sec' }, head('中身の分布', '凡例の数字は「' + d.short + '｜' + c.short + '」の順です（棟数の割合）。'),
-        h('div', { class: 'three' }, dist('立地', AREAS, a.mixA, b.mixA, RK.ORD6), dist('築年数', AGE_L, a.mixG, b.mixG, RK.ORD5), dist('地上階数', RK.FL_L, a.mixF, b.mixF, RK.ORD5))),
+      h('section', { class: 'sec' }, head('中身の分布', '外側の輪が' + d.short + '、内側の輪が' + c.short + 'です（棟数の割合）。輪や凡例に触れると、その区分の割合が中央に出ます。'),
+        h('div', { class: 'three' }, dist('立地', AREAS, a.mixA, b.mixA, RK.RING6), dist('築年数', AGE_L, a.mixG, b.mixG, RK.RING5), dist('地上階数', RK.FL_L, a.mixF, b.mixF, RK.RING5))),
       h('section', { class: 'sec' }, head('帳簿価額の大きいビル', '行を選ぶと、ビルごとの数字が開きます。'),
         h('div', { class: 'two' }, h('div', null, h('h3', null, key('d', d.short + 'の自社保有')), U.propList(byBk(L), 'bk', 8)), h('div', null, h('h3', null, key('r', c.short)), U.propList(byBk(R), 'bk', 8)))),
       shared.length ? h('section', { class: 'sec' }, head('デベロッパーとREITの両方に名前があるビル', '同じ建物の持分を、デベロッパーとJ-REITが分け合っている可能性があるビルです（名称の一致による参考。持分の関係は未確認）。'),
@@ -2134,14 +2798,15 @@ RK.ui = (function () {
           dist,
           h('dl', { class: 'kv k3' },
             h('div', null, h('dt', null, '評価単価（坪）'), h('dd', null, F.man(Q(up, 0.5))), h('p', null, F.man(Q(up, 0.25)) + '〜' + F.man(Q(up, 0.75)))),
-            h('div', null, h('dt', null, 'NOI利回り'), h('dd', null, yn.length >= 3 ? F.pct(Q(yn, 0.5), 2) : RK.ND), h('p', null, yn.length >= 3 ? F.pct(Q(yn, 0.25), 2) + '〜' + F.pct(Q(yn, 0.75), 2) + '（' + yn.length + '棟）' : '算定できるビルが3棟未満')),
+            h('div', null, h('dt', null, 'NOI利回り'), h('dd', null, yn.length >= 3 ? F.pct(Q(yn, 0.5), 2) : RK.ND), h('p', null, yn.length >= 3 ? [h('span', { class: 'nb' }, F.pct(Q(yn, 0.25), 2) + '〜' + F.pct(Q(yn, 0.75), 2)), h('span', { class: 'nb' }, '（' + yn.length + '棟）')] : '算定できるビルが3棟未満')),
             h('div', null, h('dt', null, '月坪収入単価'), h('dd', null, rp.length >= 3 ? F.yen(Q(rp, 0.5)) : RK.ND), h('p', null, rp.length >= 3 ? F.yen(Q(rp, 0.25)) + '〜' + F.yen(Q(rp, 0.75)) : '算定できるビルが3棟未満'))),
           noi > 0 && yn.length >= 3 && h('p', { class: 'say' }, '年間NOI ', h('b', null, F.n(noi) + '百万円'), ' を似たビルの利回りで割ると、', h('b', null, F.oku(noi / Q(yn, 0.75)) + '〜' + F.oku(noi / Q(yn, 0.25))), '（中央値 ' + F.oku(noi / Q(yn, 0.5)) + '）になります。'),
           h('p', { class: 'note' }, '範囲は似たビルの中央の50%（25〜75%点）です。鑑定評価額は実際の売買価格ではなく、REITが持つビルは市場の平均より質が高い傾向があります。個別の査定には、建物の状態・契約内容・権利関係の確認が欠かせません。')),
         h('h3', { css: { 'margin-top': '28px' } }, '比較に使ったビル'),
         h('div', { class: 'rows' }, pick.map((x) => U.propRow(x.p, 'up', sim(x.d)))));
+      if (ran) { U.count(out.querySelector('.big'), 520); for (const e of out.querySelectorAll('.kv dd')) U.count(e, 520); } ran = true;
     }
-    run();
+    let ran = false; run();
     return { el };
   };
 
